@@ -1,8 +1,8 @@
 /* ==========================================================================
    City Garage - phone and small-window layout
-   Loaded after script.js. It adds a stylesheet and one small button, and it
-   only changes anything when the window is narrow (under 760px) or short.
-   The desktop layout is exactly as it was.
+   Loaded after script.js. It adds a stylesheet, one small button and a row of
+   tap buttons, and it only changes anything when the window is narrow (under
+   760px) or short. The desktop layout is exactly as it was.
    ========================================================================== */
 (function () {
   "use strict";
@@ -11,7 +11,7 @@
   var compact = window.matchMedia(COMPACT);
 
   var css = `
-#mhudbtn { display: none; }
+#mhudbtn, #mtouch { display: none; }
 
 @media (max-width: 759px), (max-height: 520px) {
 
@@ -22,7 +22,7 @@
   }
   #hud h1 { font-size: 15px; letter-spacing: 3px; margin: 0; }
   #hud h1 span { display: none; }
-  #hud ul { display: none; margin-top: 8px; max-height: 38vh; overflow-y: auto; }
+  #hud ul { display: none; margin-top: 8px; max-height: 34vh; overflow-y: auto; }
   #hud.open ul { display: block; }
 
   #mhudbtn {
@@ -34,10 +34,10 @@
   }
   #mhudbtn.on { color: #04121f; background: rgba(90, 210, 255, .92); }
 
-  /* live status: a full-width card at the bottom, numbers kept large */
+  /* live status: a full-width card above the tap row, numbers kept large */
   #stats {
-    top: auto; bottom: 8px; left: 8px; right: 8px; width: auto;
-    max-height: 52vh; overflow-y: auto; padding: 10px 13px 9px;
+    top: auto; bottom: 62px; left: 8px; right: 8px; width: auto;
+    max-height: 46vh; overflow-y: auto; padding: 10px 13px 9px;
   }
   #stats .big em { font-size: 30px; }
   #stats .row { font-size: 12px; }
@@ -46,8 +46,27 @@
   /* matrix inspector: under the title bar, never over the status card */
   #mpanel {
     top: 56px; left: 8px; right: 8px; width: auto;
-    max-height: calc(100vh - 300px); overflow-y: auto;
+    max-height: calc(100vh - 330px); overflow-y: auto;
   }
+
+  /* the keys the garage needs, as buttons a thumb can hit */
+  #mtouch {
+    display: flex; position: fixed; left: 8px; right: 8px; bottom: 8px;
+    height: 46px; gap: 6px; z-index: 9;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    padding: 0;
+  }
+  #mtouch::-webkit-scrollbar { display: none; }
+  .mtbtn {
+    flex: 0 0 auto; min-width: 44px; height: 46px; padding: 0 11px;
+    border-radius: 11px; cursor: pointer;
+    font: 600 12px/1 "Segoe UI", Tahoma, Arial, sans-serif; white-space: nowrap;
+    color: #d6ecff;
+    background: linear-gradient(180deg, rgba(32, 58, 104, .97), rgba(18, 32, 62, .97));
+    border: 1px solid rgba(96, 214, 255, .38);
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .5);
+  }
+  .mtbtn:active { background: rgba(70, 200, 255, .95); color: #04121f; border-color: #8ef3ff; }
 
   #follow { top: auto; bottom: 62px; font-size: 10px; }
   #toast { bottom: auto; top: 58px; max-width: 90vw; white-space: normal; text-align: center; font-size: 12px; padding: 8px 14px; }
@@ -55,13 +74,14 @@
 }
 
 /* a short window (a phone held sideways) has no room for a bottom card:
-   the status card moves to the right edge and the panel keeps the left. */
+   the status card moves to the right edge, the tap row keeps the left. */
 @media (max-height: 520px) {
   #hud { right: 252px; }
   #stats { top: 56px; bottom: 8px; right: 8px; left: auto; width: 236px; max-height: none; }
   #mpanel { right: 252px; max-height: calc(100vh - 130px); }
-  #toast { top: auto; bottom: 10px; }
-  #follow { bottom: 8px; }
+  #mtouch { right: 252px; }
+  #toast { top: auto; bottom: 62px; }
+  #follow { bottom: 62px; }
 }
 `;
 
@@ -71,8 +91,10 @@
   document.head.appendChild(style);
 
   var hud = document.getElementById("hud");
+  var canvas = document.getElementById("glcanvas");
   if (!hud) return;
 
+  /* ---- the control list toggle ---- */
   var btn = document.createElement("button");
   btn.id = "mhudbtn";
   btn.type = "button";
@@ -91,6 +113,74 @@
     e.stopPropagation();
     setHud(!hud.classList.contains("open"));
   });
+
+  /* ---- the tap row: each button presses the key the garage already listens
+          for, so the phone drives exactly the same code as the keyboard ---- */
+  var strip = document.createElement("div");
+  strip.id = "mtouch";
+
+  var acts = [
+    ["Follow", "KeyF"], ["Rain", "KeyR"], ["Pause", "Space"], ["Matrix", "KeyM"],
+    ["Cine", "KeyV"], ["Proj", "KeyP"], ["Car out", "KeyX"], ["Auto", "KeyO"],
+    ["-", "Minus"], ["+", "Equal"],
+    ["1", "Digit1"], ["2", "Digit2"], ["3", "Digit3"], ["4", "Digit4"],
+    ["5", "Digit5"], ["6", "Digit6"], ["7", "Digit7"], ["8", "Digit8"]
+  ];
+
+  function press(code) {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: code, bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent("keyup", { code: code, bubbles: true }));
+  }
+
+  acts.forEach(function (a) {
+    var b = document.createElement("button");
+    b.className = "mtbtn";
+    b.type = "button";
+    b.textContent = a[0];
+    b.addEventListener("click", function () { press(a[1]); });
+    strip.appendChild(b);
+  });
+  document.body.appendChild(strip);
+
+  /* ---- one finger orbits, two fingers zoom ---- */
+  if (canvas) {
+    var last = null, pinch = null;
+    function spread(t) {
+      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    canvas.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 1) {
+        last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+      } else if (e.touches.length === 2) {
+        last = null;
+        pinch = spread(e.touches);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 1 && last) {
+        var t = e.touches[0];
+        var dx = t.clientX - last.x, dy = t.clientY - last.y;
+        last = { x: t.clientX, y: t.clientY };
+        window.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, movementX: dx, movementY: dy }));
+      } else if (e.touches.length === 2 && pinch) {
+        var d = spread(e.touches);
+        canvas.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: (pinch - d) * 3 }));
+        pinch = d;
+      }
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", function (e) {
+      if (e.touches.length === 0) {
+        last = null;
+        pinch = null;
+        window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+      }
+    }, { passive: true });
+  }
 
   function onChange() { if (!compact.matches) setHud(false); }
   if (compact.addEventListener) compact.addEventListener("change", onChange);
