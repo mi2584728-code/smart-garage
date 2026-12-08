@@ -1,5 +1,7 @@
 # Smart Garage — a two-level parking simulation
 
+Live demo: https://smart-garage-3d.onrender.com
+
 A car-park simulation written in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
 
 - **Two decks**: a ground level and an upper deck joined by a **spiral ramp** and a **lift**.
