@@ -1,0 +1,66 @@
+/* ==========================================================================
+   City Garage - style sheet
+   Only the interface is styled here. The garage, the cars, the sky and the
+   signs are all drawn by WebGL in script.js.
+   ========================================================================== */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05070f;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #dbe9ff; -webkit-font-smoothing: antialiased; }
+#glcanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+
+#hud, #stats, #mpanel {
+  position: fixed; padding: 13px 17px 11px;
+  background: linear-gradient(160deg, rgba(12, 20, 44, .84), rgba(8, 12, 28, .74));
+  border: 1px solid rgba(96, 214, 255, .28); border-radius: 14px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(140, 230, 255, .12);
+  font-size: 12.5px; line-height: 1.5; user-select: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+#hud { top: 16px; left: 16px; }
+#hud.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+#hud h1 { margin: 0 0 9px; font-size: 19px; letter-spacing: 5px; font-weight: 700; color: #8ef3ff; text-shadow: 0 0 18px rgba(90, 230, 255, .55); }
+#hud h1 span { display: block; font-size: 10px; letter-spacing: 3px; font-weight: 400; color: #7d94b8; text-transform: uppercase; margin-top: 2px; }
+#hud ul { margin: 0; padding: 0; list-style: none; }
+#hud li { margin: 3px 0; color: #a9bedb; white-space: nowrap; }
+#hud li span { margin: 0 8px 0 5px; }
+#hud li.key span { color: #ffd79a; }
+#hud li.key kbd { border-color: rgba(255, 200, 120, .45); color: #ffd79a; }
+kbd { display: inline-block; min-width: 12px; padding: 1px 6px; margin-right: 2px;
+  font: 600 11px/1.5 "Consolas", "Courier New", monospace; color: #cdeaff; text-align: center;
+  background: rgba(120, 200, 255, .09); border: 1px solid rgba(120, 200, 255, .30); border-radius: 5px; }
+
+#stats { top: 16px; right: 16px; width: 214px; }
+#stats.dim { opacity: .0; pointer-events: none; }
+.shead { display: flex; justify-content: space-between; font: 600 9px/1 "Consolas", monospace; letter-spacing: 1.6px; color: #5d7fa8;
+  text-transform: uppercase; padding-bottom: 8px; margin-bottom: 9px; border-bottom: 1px solid rgba(96, 214, 255, .16); }
+.shead span:last-child { color: #6ee7ff; }
+.big { display: flex; gap: 10px; margin-bottom: 8px; }
+.big div { flex: 1; text-align: center; padding: 6px 0 5px; background: rgba(3, 7, 18, .6); border: 1px solid rgba(96, 214, 255, .14); border-radius: 9px; }
+.big em { display: block; font: 700 34px/1.05 "Consolas", monospace; font-style: normal; color: #5dffa0; text-shadow: 0 0 16px rgba(60, 255, 150, .5); }
+.big em.red { color: #ff6a5a; text-shadow: 0 0 16px rgba(255, 90, 70, .5); }
+.big i { font: 600 8.5px/1 "Consolas", monospace; letter-spacing: 1.6px; font-style: normal; color: #7d94b8; }
+.occ { height: 4px; border-radius: 3px; background: rgba(60, 255, 150, .35); overflow: hidden; margin-bottom: 9px; }
+.occ u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb23a, #ff5a4a); transition: width .4s ease; }
+.row { display: flex; justify-content: space-between; color: #9fb4cf; margin: 2px 0; }
+.row b { color: #eaf7ff; font: 600 12.5px "Consolas", monospace; }
+.row.small { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(96, 214, 255, .12); font-size: 11px; }
+b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { color: #6dffa6; }
+
+#mpanel { top: 340px; right: 16px; width: 276px; opacity: 0; pointer-events: none; transform: translateX(14px); max-height: calc(100vh - 360px); overflow: hidden; }
+#mpanel.show { opacity: 1; transform: none; }
+.mh { display: flex; justify-content: space-between; font: 700 10px/1 "Consolas", monospace; letter-spacing: 1.2px; color: #8ef3ff; margin: 8px 0 4px; }
+.mh span { color: #7d94b8; font-weight: 400; letter-spacing: 0; }
+.mx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 5px; background: rgba(3, 7, 18, .72); border: 1px solid rgba(96, 214, 255, .14); border-radius: 7px; }
+.mx b { font: 500 10.5px/1.6 "Consolas", monospace; color: #8aa6c8; text-align: right; padding-right: 3px; }
+.mx.hl b:nth-child(4n) { color: #6ef0ff; background: rgba(90, 230, 255, .14); border-radius: 3px; }
+.mv { font: 500 10.5px/1.5 "Consolas", monospace; color: #cfe4ff; margin-top: 3px; }
+
+#follow { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; opacity: 0;
+  background: rgba(10, 18, 40, .85); border: 1px solid rgba(255, 200, 120, .45); color: #ffd79a; font: 600 11px "Consolas", monospace; letter-spacing: 1.5px; transition: opacity .25s; pointer-events: none; }
+#toast { position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 14px); padding: 9px 20px; border-radius: 999px;
+  background: rgba(10, 18, 40, .88); border: 1px solid rgba(96, 214, 255, .34); box-shadow: 0 8px 26px rgba(0, 0, 0, .5);
+  font-size: 13px; color: #cfe8ff; letter-spacing: .4px; opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#brand { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); font: 600 9px/1 "Consolas", monospace; letter-spacing: 2.4px; color: rgba(120, 160, 210, .45); pointer-events: none; }
+#bars i { position: fixed; left: 0; width: 100%; height: 0; background: #000; transition: height .55s cubic-bezier(.4, 0, .2, 1); pointer-events: none; z-index: 5; }
+#bars i.top { top: 0; } #bars i.bot { bottom: 0; }
+#bars.on i.top, #bars.on i.bot { height: 9vh; }
