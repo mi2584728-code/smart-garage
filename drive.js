@@ -55,6 +55,31 @@
     return 0;
   }
 
+
+  // ------------------------------------------------------------------ walls
+  // The garage shell is drawn, not modelled, so this is a simple collision set:
+  // one box for the building with openings only at the two gates on the west
+  // side, and the deck edges once the car is up on the second level.
+  var BOX = { x0: GX0, x1: GX1, z0: GZ0, z1: GZ1 };
+
+  function insideBox(x, z) {
+    return x > BOX.x0 && x < BOX.x1 && z > BOX.z0 && z < BOX.z1;
+  }
+  function atOpening(z) {
+    return Math.abs(z - ENTRY_Z) < 3.1 || Math.abs(z - EXIT_Z) < 3.1;
+  }
+  function canMove(ox, oz, nx, nz, y) {
+    if (y > 3.4) {                                  // up on the deck: keep it on the slab
+      var onSlab = nx > BOX.x0 + 1.0 && nx < BOX.x1 - 1.0 && nz > DECK_Z0 + 1.0 && nz < DECK_Z1 - 1.0;
+      var nearRamp = Math.abs(nx - RAMP.exit.x) < 9 && Math.abs(nz - RAMP.exit.z) < 9;
+      return onSlab || nearRamp;
+    }
+    var was = insideBox(ox, oz), now = insideBox(nx, nz);
+    if (was === now) return true;
+    // crossing the shell: only through a gate mouth
+    return atOpening(nz) && Math.abs(nx - BOX.x0) < 2.6;
+  }
+
   // ---------------------------------------------------------------- stepping
   function stepPlayer(dt) {
     var throttle = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
@@ -78,6 +103,12 @@
     // the world edge
     CAR.x = Math.max(-60, Math.min(56, CAR.x));
     CAR.z = Math.max(-30, Math.min(34, CAR.z));
+
+    // the building
+    if (!canMove(px, pz, CAR.x, CAR.z, CAR.y)) {
+      CAR.x = px; CAR.z = pz;
+      CAR.v *= 0.25;
+    }
 
     // other cars: a soft circle test against each one
     for (var i = 0; i < cars.length; i++) {
