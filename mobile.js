@@ -36,8 +36,8 @@
 
   /* live status: a full-width card above the tap row, numbers kept large */
   #stats {
-    top: auto; bottom: 62px; left: 8px; right: 8px; width: auto;
-    max-height: 46vh; overflow-y: auto; padding: 10px 13px 9px;
+    top: auto; bottom: 74px; left: 8px; right: 8px; width: auto;
+    max-height: 42vh; overflow-y: auto; padding: 10px 13px 9px;
   }
   #stats .big em { font-size: 30px; }
   #stats .row { font-size: 12px; }
@@ -76,10 +76,22 @@
 /* a short window (a phone held sideways) has no room for a bottom card:
    the status card moves to the right edge, the tap row keeps the left. */
 @media (max-height: 520px) {
-  #hud { right: 252px; }
-  #stats { top: 56px; bottom: 8px; right: 8px; left: auto; width: 236px; max-height: none; }
-  #mpanel { right: 252px; max-height: calc(100vh - 130px); }
-  #mtouch { right: 252px; }
+  /* the status card becomes a right-hand column and stops above the tap row,
+     so the row and the card never share a band */
+  #hud { right: 262px; }
+  #stats {
+    top: 56px; bottom: 62px; right: 8px; left: auto; width: 240px;
+    max-height: none; padding: 7px 11px 6px;
+  }
+  #stats .shead { padding-bottom: 5px; margin-bottom: 6px; }
+  #stats .big { margin-bottom: 6px; }
+  #stats .big div { padding: 4px 0 3px; }
+  #stats .big em { font-size: 24px; }
+  #stats .occ { margin-bottom: 6px; }
+  #stats .row { font-size: 11px; margin: 1px 0; }
+  #stats .row b { font-size: 11px; }
+  #stats .row.small { margin-top: 4px; padding-top: 4px; }
+  #mpanel { right: 262px; max-height: calc(100vh - 140px); }
   #toast { top: auto; bottom: 62px; }
   #follow { bottom: 62px; }
 }
