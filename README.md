@@ -1,0 +1,13 @@
+# Smart Garage — a two-level parking simulation
+
+A car-park simulation written in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
+
+- **Two decks**: a ground level and an upper deck joined by a **spiral ramp** and a **lift**.
+- 60 marked bays, with cars arriving at the entry gate, waiting for the barrier, driving in, parking, reversing out and leaving through the exit barrier.
+- Pedestrians walk the lanes; rain falls over the whole scene.
+- Every transformation (the ramp, the lift, the cars' wheels, the barriers) is a hand-built matrix; the **M** overlay shows the real matrices being used.
+- Camera presets (1-6), follow-cam, free camera, cinematic fly-through, orthographic plan view, and a live HUD with free/occupied spaces and barrier states.
+
+Controls: mouse drag to orbit, wheel to zoom, 1-6 for camera presets, F to follow a car, G free camera, Y cinematic, P perspective/orthographic, M matrix inspector, X send a car out, R rain, Space pause.
+
+Open `index.html` in Chrome (or any WebGL-capable browser). No server or build step needed.
