@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Garage - Parking Simulation (Raw WebGL)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- The whole scene is drawn into this one canvas -->
+<canvas id="glcanvas"></canvas>
+
+<!-- ===================== Controls panel ===================== -->
+<div id="hud">
+  <h1>CITY GARAGE <span>parking simulation</span></h1>
+  <ul>
+    <li><kbd>Mouse drag</kbd><span>orbit</span><kbd>Right drag</kbd><span>pan</span></li>
+    <li><kbd>Wheel</kbd><span>zoom</span></li>
+    <li class="key"><kbd>F</kbd><span>follow a car (again: next)</span></li>
+    <li><kbd>G</kbd><span>free camera</span><kbd>O</kbd><span>auto orbit</span></li>
+    <li class="key"><kbd>V</kbd><span>cinematic fly-through</span></li>
+    <li class="key"><kbd>P</kbd><span>perspective / orthographic</span></li>
+    <li class="key"><kbd>M</kbd><span>matrix inspector</span></li>
+    <li><kbd>1</kbd>-<kbd>8</kbd><span>camera presets</span></li>
+    <li><kbd>+</kbd><kbd>-</kbd><span>sim speed</span><kbd>Space</kbd><span>pause</span></li>
+    <li><kbd>X</kbd><span>send a car out</span><kbd>R</kbd><span>rain</span><kbd>H</kbd><span>hide</span></li>
+  </ul>
+</div>
+
+<!-- ===================== Live counters ===================== -->
+<div id="stats">
+  <div class="shead"><span>LIVE STATUS</span><span id="sSpd">1x</span></div>
+  <div class="big">
+    <div><em id="sFree">0</em><i>FREE</i></div>
+    <div><em id="sOcc" class="red">0</em><i>OCCUPIED</i></div>
+  </div>
+  <div class="occ"><u id="sBar"></u></div>
+  <div class="row"><span>Cars inside</span><b id="sIn">0</b></div>
+  <div class="row"><span>Entered</span><b id="sEnt">0</b></div>
+  <div class="row"><span>Exited</span><b id="sExit">0</b></div>
+  <div class="row"><span>Waiting at the gate</span><b id="sWait">0</b></div>
+  <div class="row"><span>Entry barrier</span><b id="sGateIn" class="gate">CLOSED</b></div>
+  <div class="row"><span>Exit barrier</span><b id="sGateOut" class="gate">CLOSED</b></div>
+  <div class="row small"><span>Total spaces</span><b id="sTotal">60</b></div>
+  <div class="row small"><span>Upper deck free</span><b id="sL2">0 / 20</b></div>
+</div>
+
+<!-- ============ Matrix inspector (key M) ============ -->
+<div id="mpanel">
+  <div class="shead"><span>MATRIX INSPECTOR</span><span>row-major view</span></div>
+  <div id="mbody"></div>
+</div>
+
+<div id="follow"></div>
+<div id="toast"></div>
+<div id="brand">COMPUTER GRAPHICS PROJECT &middot; RAW WEBGL</div>
+<div id="bars"><i class="top"></i><i class="bot"></i></div>
+
+<script src="script.js"></script>
+</body>
+</html>
