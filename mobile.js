@@ -101,18 +101,18 @@
    off the right edge. */
 @media (max-width: 759px) and (orientation: portrait) {
   #stats {
-    bottom: 122px; max-height: 34vh; padding: 8px 11px 7px;
+    bottom: 136px; max-height: 32vh; padding: 8px 11px 7px;
     display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-content: start;
   }
   #stats .shead, #stats .big, #stats .occ { grid-column: 1 / -1; }
   #stats .row { margin: 1px 0; }
   #stats .row.small { margin-top: 3px; padding-top: 3px; }
   #mtouch {
-    flex-wrap: wrap; height: auto; max-height: 108px; gap: 5px; bottom: 6px;
+    flex-wrap: wrap; height: auto; max-height: none; gap: 5px; bottom: 6px;
     overflow: visible; padding: 0;
   }
-  .mtbtn { flex: 1 1 21%; min-width: 0; height: 38px; padding: 0 4px; font-size: 11px; }
-  #follow { bottom: 116px; }
+  .mtbtn { flex: 1 1 14%; min-width: 0; height: 36px; padding: 0 3px; font-size: 10.5px; }
+  #follow { bottom: 140px; }
   #toast { top: 54px; }
 }
 `;
