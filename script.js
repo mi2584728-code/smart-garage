@@ -1173,12 +1173,15 @@ function gapAhead(c) {
   for (const o of cars) {
     if (o === c || o.state === "parked" || o.state === "gone") continue;
     if (Math.abs((o.y || 0) - (c.y || 0)) > 2) continue;      // different deck: never blocks
+    // a car pulling out of a bay (or driving back in) turns across the lane, so keep
+    // an extra car's length of room for it: its body sweeps out while it turns
+    const turnPad = (o.state === "reverse" || o.state === "back") ? 1.6 : 0;
     const ox = Math.sin(o.heading), oz = Math.cos(o.heading);
     for (let k = 0; k < 5; k++) {
       const off = [0, 1.0, -1.0, 2.0, -2.0][k];
       const dx = o.x + ox * off - c.x, dz = o.z + oz * off - c.z;
       const along = dx * fx + dz * fz, lat = Math.abs(dx * rx + dz * rz);
-      if (along > 0.3 && along < 16 && lat < 1.9) best = Math.min(best, along - 2.2 - (k === 0 ? 2.2 : (k < 3 ? 1.2 : 0.2)));
+      if (along > 0.3 && along < 16 && lat < 1.9) best = Math.min(best, along - 2.2 - (k === 0 ? 2.2 : (k < 3 ? 1.2 : 0.2)) - turnPad);
     }
   }
   return best;
@@ -1219,12 +1222,31 @@ function stepCar(c, dt) {
   const L = c.leg, P = L.path;
   const pr = pathAt(P, c.s);
   let target = pr.v;
+  // A car that is backing out of its bay and finds a car standing right in its path
+  // gives up and drives back in (a real driver waits for the next gap) instead of
+  // pushing through it. Without this, a car reversing into the lane could overlap a
+  // car that had already stopped in the lane.
+  if (c.rev) {
+    c.revBlock = gapAhead(c) < 1.4 ? (c.revBlock || 0) + dt : 0;
+    if (c.revBlock > 1.2 && c.bay) {
+      c.revBlock = 0;
+      const ap = approachPts(c.bay);
+      c.state = "back";
+      setLeg(c, legFor([ap.A, ap.C, ap.B], 2.6, 0, { then: "back" }));
+      return;
+    }
+  }
   if (L.gate && !c.passed && L.gate.open < 0.85 && c.s <= L.stopS + 0.05) target = Math.min(target, Math.sqrt(2 * 3.0 * Math.max(0, L.stopS - c.s)));
   // deadlock breaker: a car that has been blocked for 5 s edges forward for a few seconds anyway
   if (c.v < 0.05 && !(L.gate && L.gate.open < 0.85 && c.s >= L.stopS - 0.6)) c.blockT = (c.blockT || 0) + dt; else if (c.v > 0.3) c.blockT = 0;
   if (c.blockT > 5) { c.ghost = 3; c.blockT = 0; }
   if (c.ghost > 0) c.ghost -= dt;
-  if (!c.rev) target = Math.min(target, c.ghost > 0 ? 1.2 : Math.sqrt(2 * 3.0 * Math.max(0, gapAhead(c) - 1.2)));
+  // keep a braking distance from whatever is in front of the car's TRAVEL direction.
+  // gapAhead already looks along the direction of travel (it flips for a car that is
+  // backing out), so a car reversing into the lane brakes for a car standing there too.
+  // The 5 s deadlock breaker never applies to a reversing car: it must not edge into a
+  // car it can see, so if it is blocked it simply waits.
+  target = Math.min(target, (c.ghost > 0 && !c.rev) ? 1.2 : Math.sqrt(2 * 3.0 * Math.max(0, gapAhead(c) - 1.2)));
   const v0 = c.v;
   if (c.v < target) c.v = Math.min(target, c.v + 2.6 * dt); else c.v = Math.max(target, c.v - 5.5 * dt);
   c.a += ((c.v - v0) / dt - c.a) * Math.min(1, dt * 6);
@@ -1250,6 +1272,7 @@ function stepCar(c, dt) {
   c.roll += ((clamp(c.steer * c.v * 0.02, -0.04, 0.04)) - c.roll) * Math.min(1, dt * 5);
   if (done) {
     if (L.then === "park") { c.state = "parked"; c.bay.state = 2; c.dwell = 22 + srnd() * 55; c.leg = null; c.v = 0; }
+    else if (L.then === "back") { c.state = "parked"; c.bay.state = 2; c.dwell = 2 + srnd() * 4; c.leg = null; c.v = 0; }
     else if (L.then === "next") { c.bay.state = 0; c.bay.car = null; c.bay = null; c.wait = 0.5; c.state = "pause"; c.v = 0; }
     else if (L.then === "gone") { c.state = "gone"; }
     else if (L.then === "queue") { c.state = "queue"; c.v = 0; }
@@ -1287,7 +1310,8 @@ function prefill(n) {
   for (let i = 0; i < n; i++) {
     const bay = pickBay(); if (!bay) break;
     const c = newCar(); placeParked(c, bay); c.dwell = 6 + srnd() * 70;
-  }
+    entered++;                       // these cars are already inside, so the HUD's
+  }                                  // "Entered" count has to include them
 }
 // the numbers shown on the HUD
 function stats() {
@@ -1714,7 +1738,9 @@ function drawPeds(t) {
 // -----------------------------------------------------------------------------
 // 10) CAMERA  (orbit, follow a car, cinematic fly-through, perspective or orthographic)
 // -----------------------------------------------------------------------------
-const cam = { yaw: -0.62, pitch: 0.62, dist: 48, target: [1, 0, 0], mode: "orbit", auto: true, idle: 0,
+// the opening shot holds the entrance road and sign, the entry gate, both decks and
+// the spiral ramp in one frame, so the story of the place reads before any key is pressed
+const cam = { yaw: -0.75, pitch: 0.52, dist: 56, target: [-8, 2, 2], mode: "orbit", auto: true, idle: 0,
               car: null, fyaw: 0, fpitch: 0.30, fdist: 9.5, ortho: false, fov: Math.PI / 3, cine: 0 };
 const CINE = [
   [0,  [-66, 9, 26],  [-20, 2, 6]],
