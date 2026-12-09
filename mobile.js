@@ -101,7 +101,7 @@
    off the right edge. */
 @media (max-width: 759px) and (orientation: portrait) {
   #stats {
-    bottom: 136px; max-height: 32vh; padding: 8px 11px 7px;
+    bottom: 178px; max-height: 30vh; padding: 8px 11px 7px;
     display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-content: start;
   }
   #stats .shead, #stats .big, #stats .occ { grid-column: 1 / -1; }
@@ -112,7 +112,7 @@
     overflow: visible; padding: 0;
   }
   .mtbtn { flex: 1 1 14%; min-width: 0; height: 36px; padding: 0 3px; font-size: 10.5px; }
-  #follow { bottom: 140px; }
+  #follow { bottom: 182px; }
   #toast { top: 54px; }
 }
 `;
