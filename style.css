@@ -64,3 +64,12 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 #bars i { position: fixed; left: 0; width: 100%; height: 0; background: #000; transition: height .55s cubic-bezier(.4, 0, .2, 1); pointer-events: none; z-index: 5; }
 #bars i.top { top: 0; } #bars i.bot { bottom: 0; }
 #bars.on i.top, #bars.on i.bot { height: 9vh; }
+
+/* who built it: the same strip the robot page carries */
+#credit { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(96, 214, 255, .16);
+  font-size: 11px; line-height: 1.65; color: #7d94b8; }
+#credit b { display: block; color: #cfe8ff; font-size: 12px; letter-spacing: .4px; }
+#credit a { color: #8ef3ff; text-decoration: none; border-bottom: 1px solid rgba(142, 243, 255, .35); }
+#credit a:hover { color: #e6fdff; }
+#credit a + a { margin-left: 12px; }
+@media (max-width: 759px), (max-height: 520px) { #credit { display: none; } }
