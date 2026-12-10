@@ -1706,6 +1706,7 @@ function drawWorld(t) {
   drawLift(t);
   drawPeds(t);
   drawDrone(t);
+  drawSkyflight(t);
   for (const c of cars) drawCar(c);
 }
 function drawShadowCasters(t) {
@@ -1991,6 +1992,47 @@ function drawDrone(t) {
   drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(0, -0.14, 0.28)), M.scale(0.11, 0.11, 0.11)), { color: [0.72, 0.94, 1.0], emissive: 2.6, spec: 0 });
   drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(-0.58, 0.02, -0.1)), M.scale(0.05, 0.05, 0.05)), { color: [1.0, 0.15, 0.12], emissive: 2.4, spec: 0 });
   drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(0.58, 0.02, -0.1)), M.scale(0.05, 0.05, 0.05)), { color: [0.2, 1.0, 0.35], emissive: 2.4, spec: 0 });
+}
+
+// -----------------------------------------------------------------------------
+// 9g) SKY TRAFFIC: an airliner crossing the skyline behind the city, its
+//     strobes blinking, so the sky is never completely still
+// -----------------------------------------------------------------------------
+const SKYFLIGHT = { t: 6, dur: 150, y: 96, z: -72, dir: 1 };
+function stepSkyflight(dt) {
+  SKYFLIGHT.t += dt;
+  if (SKYFLIGHT.t > SKYFLIGHT.dur) {
+    SKYFLIGHT.t = 0;
+    SKYFLIGHT.dur = 120 + Math.random() * 90;
+    SKYFLIGHT.y = 88 + Math.random() * 22;   // above the tallest tower (76) so it never clips one
+    SKYFLIGHT.z = -96 + Math.random() * 34;   // in front of the tower ring, behind the garage
+    SKYFLIGHT.dir = Math.random() < 0.5 ? 1 : -1;
+  }
+}
+function drawSkyflight(t) {
+  const p = skyflightPos();
+  // a dark airliner silhouette: the lights are what you notice, the shape just
+  // keeps them from floating as three loose dots
+  const base = M.translate(p[0], p[1], p[2]);
+  const hull = [0.085, 0.10, 0.16];
+  const metal = [0.16, 0.18, 0.25];
+  drawMesh(cylX, M.mul(base, M.scale(34, 4.4, 4.4)), { color: hull, spec: 0.55, shininess: 40 });
+  drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(-1.5, -1.1, 0)), M.scale(6.0, 0.34, 27)), { color: metal, spec: 0.45 });
+  drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(-14.0, 0.4, 0)), M.scale(4.2, 0.30, 11)), { color: metal, spec: 0.45 });
+  drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(-15.0, 3.2, 0)), M.scale(5.4, 6.4, 0.34)), { color: metal, spec: 0.45 });
+  for (const sz of [-1, 1]) {
+    drawMesh(cylX, M.mul(M.mul(base, M.translate(1.5, -2.6, sz * 7.4)), M.scale(6.2, 2.5, 2.5)), { color: [0.11, 0.13, 0.19], spec: 0.4 });
+  }
+  // navigation lights on the wingtips, a strobe on the tail, one under the belly
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(-1.5, -1.1, -13.6)), M.scale(0.7, 0.7, 0.7)), { color: [1.0, 0.15, 0.12], emissive: 2.2, spec: 0 });
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(-1.5, -1.1, 13.6)), M.scale(0.7, 0.7, 0.7)), { color: [0.2, 1.0, 0.35], emissive: 2.2, spec: 0 });
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(-17.6, 6.2, 0)), M.scale(0.8, 0.8, 0.8)), { color: [1.0, 1.0, 1.0], emissive: 2.6, spec: 0 });
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(2.0, -2.4, 0)), M.scale(0.55, 0.55, 0.55)), { color: [1.0, 0.2, 0.15], emissive: 2.0, spec: 0 });
+}
+
+function skyflightPos() {
+  const k = SKYFLIGHT.t / SKYFLIGHT.dur;
+  return [SKYFLIGHT.dir > 0 ? -230 + 460 * k : 230 - 460 * k, SKYFLIGHT.y + Math.sin(k * 6.0) * 1.2, SKYFLIGHT.z];
 }
 
 // -----------------------------------------------------------------------------
@@ -2298,6 +2340,14 @@ function render() {
   drawHalo([GATE_X - 0.7, 4.55, ENTRY_Z], 5.2, [1, 0.7, 0.25], 0.22);
   drawHalo([GATE_X - 0.7, 4.55, EXIT_Z], 5.2, [1, 0.3, 0.2], 0.18);
   drawHalo([-29.5, 8.6, 0], 17, [0.4, 0.8, 1.0], 0.26);
+  // the aircraft crossing the skyline: a white double-flash and two beacons
+  {
+    const p = skyflightPos(), ph = clock % 1.35;
+    const strobe = ph < 0.07 ? 1 : (ph > 0.16 && ph < 0.23 ? 0.8 : 0);
+    if (strobe) drawHalo([p[0] - 17.6, p[1] + 6.2, p[2]], 3.4, [0.85, 0.92, 1.0], 0.9 * strobe);
+    drawHalo([p[0] - 1.5, p[1] - 1.1, p[2] - 13.6], 1.9, [1, 0.18, 0.12], 0.55 + 0.3 * Math.sin(clock * 3.0));
+    drawHalo([p[0] - 1.5, p[1] - 1.1, p[2] + 13.6], 1.9, [0.2, 1, 0.35], 0.55 + 0.3 * Math.sin(clock * 3.0 + 1.6));
+  }
   // the patrol drone: its lamp pool on the deck, and its own lights
   {
     const p = dronePos(), pulse = 0.78 + 0.22 * Math.sin(clock * 3.1);
@@ -2478,7 +2528,7 @@ let lastT = 0, hudTimer = 0, slow = 0;
 function stepAll(dt) {
   let left = dt * (paused ? 0 : simSpeed);
   while (left > 1e-6) { const d = Math.min(left, 1 / 30); updateSim(d); left -= d; }
-  stepRain(dt); stepRipples(dt); stepPeds(dt); stepDrone(dt);
+  stepRain(dt); stepRipples(dt); stepPeds(dt); stepDrone(dt); stepSkyflight(dt);
   updateCamera(dt);
 }
 function frame(ms) {
