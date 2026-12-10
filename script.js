@@ -1958,19 +1958,31 @@ function drawPeds(t) {
     }
     drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(0, 1.14, 0)), M.scale(0.44, 0.62, 0.26)), { color: coat, spec: 0.3 });
     drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(0, 1.56, 0)), M.scale(0.11, 0.13, 0.11)), { color: [0.72, 0.56, 0.44], spec: 0.25 });
-    // the umbrella: a pole in the raised hand and a stepped dome over the head,
-    // leaning forward into the walk so it sheds rain behind him
+    // the umbrella: a short pole from the raised hand and a domed canopy just
+    // over his head, with ribs under it and rain sheening off the rim
     if (p.umb >= 0 && rainOn) {
       const uc = UMBRELLAS[p.umb % UMBRELLAS.length];
-      const top = M.mul(base, M.mul(M.translate(0.26, 2.28, 0.06), M.rotX(-p.umbTilt)));
-      drawMesh(cylY, M.mul(top, M.mul(M.translate(0, -0.48, 0), M.scale(0.026, 0.98, 0.026))), { color: [0.14, 0.15, 0.19], spec: 0.6 });
-      for (const r of [[0.88, 0.00], [0.64, 0.055], [0.38, 0.10]]) {
-        drawMesh(cylY, M.mul(top, M.mul(M.translate(0, r[1], 0), M.scale(r[0], 0.04, r[0]))),
-          { color: uc, spec: 0.16, shininess: 20 });
+      const top = M.mul(base, M.mul(M.translate(0.24, 1.96, 0.05), M.rotX(-p.umbTilt)));
+      drawMesh(cylY, M.mul(top, M.mul(M.translate(0, -0.42, 0), M.scale(0.022, 0.84, 0.022))),
+        { color: [0.15, 0.16, 0.20], spec: 0.6 });
+      // the canopy is a shallow dome: rings of decreasing size stacked upward,
+      // and it is drawn with culling off so it has a visible underside
+      gl.disable(gl.CULL_FACE);
+      for (const r of [[0.60, 0.000], [0.52, 0.070], [0.38, 0.128], [0.21, 0.172]]) {
+        drawMesh(cylY, M.mul(top, M.mul(M.translate(0, r[1], 0), M.scale(r[0] * 2, 0.035, r[0] * 2))),
+          { color: uc, spec: 0.18, shininess: 22 });
       }
-      drawMesh(sphereMesh, M.mul(top, M.mul(M.translate(0, 0.14, 0), M.scale(0.09, 0.09, 0.09))), { color: [0.16, 0.17, 0.22], spec: 0.7 });
+      // ribs running out to the rim, each dropping slightly at its far end
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        drawMesh(cubeMesh, M.mul(top, M.mul(M.rotY(a), M.mul(M.translate(0, -0.010, 0.28), M.mul(M.rotX(0.24), M.scale(0.018, 0.018, 0.56))))),
+          { color: [0.13, 0.14, 0.18], spec: 0.5 });
+      }
+      gl.enable(gl.CULL_FACE);
+      drawMesh(sphereMesh, M.mul(top, M.mul(M.translate(0, 0.195, 0), M.scale(0.06, 0.06, 0.06))),
+        { color: [0.16, 0.17, 0.22], spec: 0.7 });
       // water running off the rim
-      drawMesh(cylY, M.mul(top, M.mul(M.translate(0, -0.015, 0), M.scale(0.90, 0.02, 0.90))),
+      drawMesh(cylY, M.mul(top, M.mul(M.translate(0, -0.004, 0), M.scale(1.24, 0.016, 1.24))),
         { color: [0.55, 0.72, 0.85], emissive: 0.30, alpha: 0.5, spec: 0.2, noShadow: true });
     }
   }
