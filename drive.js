@@ -59,6 +59,62 @@
     return 0;
   }
 
+  // ------------------------------------------------------------------ walls
+  // The garage is solid: the four walls (with the two gate openings), the six
+  // lamp masts down the middle and the lift shaft. Without this the car drove
+  // straight through all of them, which is the other half of "everything clips
+  // into everything else".
+  var T = 0.35;                                     // wall thickness
+  var WALLS = [
+    { x0: GX0 - T, x1: GX0, z0: GZ0, z1: EXIT_Z - 1.7 },    // north of the exit opening
+    { x0: GX0 - T, x1: GX0, z0: EXIT_Z + 1.7, z1: ENTRY_Z - 1.7 }, // between the two gates
+    { x0: GX0 - T, x1: GX0, z0: ENTRY_Z + 1.7, z1: GZ1 },   // south of the entry opening
+    { x0: GX1, x1: GX1 + T, z0: GZ0, z1: GZ1 },             // east wall
+    { x0: GX0 - T, x1: GX1 + T, z0: GZ0 - T, z1: GZ0 },     // north wall
+    { x0: GX0 - T, x1: GX1 + T, z0: GZ1, z1: GZ1 + T },     // south wall
+    { x0: SHAFT.x0, x1: SHAFT.x1, z0: SHAFT.z0, z1: SHAFT.z1 } // the lift shaft
+  ];
+  for (var mi = 0; mi < MAST_X.length; mi++) {
+    WALLS.push({ x0: MAST_X[mi] - 0.25, x1: MAST_X[mi] + 0.25, z0: -0.25, z1: 0.25 });
+  }
+  var GATE_GAP = { entry: ENTRY_Z, exit: EXIT_Z, half: 1.7 };
+
+  // is a point inside the solid part of the garage?
+  function solid(x, z) {
+    for (var i = 0; i < WALLS.length; i++) {
+      var w = WALLS[i];
+      if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1) return true;
+    }
+    // a closed barrier shuts its opening
+    if (x > GX0 - T - 0.6 && x < GX0 + 0.6) {
+      for (var g = 0; g < gates.length; g++) {
+        var gt = gates[g];
+        if (Math.abs(z - gt.z) < GATE_GAP.half && gt.open < 0.55) return true;
+      }
+    }
+    return false;
+  }
+
+  // the four corners of the car's footprint
+  function corners(x, z, heading, out) {
+    var sn = Math.sin(heading), cs = Math.cos(heading);
+    var hl = CAR.type.len / 2, hw = CAR_W / 2;
+    var pts = [[hl, hw], [hl, -hw], [-hl, hw], [-hl, -hw]];
+    for (var i = 0; i < 4; i++) {
+      out[i * 2] = x + sn * pts[i][0] + cs * pts[i][1];
+      out[i * 2 + 1] = z + cs * pts[i][0] - sn * pts[i][1];
+    }
+    return out;
+  }
+  var cornerBuf = new Float64Array(8);
+
+  function hitsWorld(x, z) {
+    if (CAR.y > DECK_Y - 1.5) return false;         // up on the deck: the deck edge is open
+    corners(x, z, CAR.heading, cornerBuf);
+    for (var i = 0; i < 8; i += 2) if (solid(cornerBuf[i], cornerBuf[i + 1])) return true;
+    return false;
+  }
+
   // ---------------------------------------------------------------- stepping
   function stepPlayer(dt) {
     var throttle = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
@@ -82,6 +138,12 @@
     // the world edge
     CAR.x = Math.max(-60, Math.min(56, CAR.x));
     CAR.z = Math.max(-30, Math.min(34, CAR.z));
+
+    // walls, masts and the lift shaft
+    if (hitsWorld(CAR.x, CAR.z)) {
+      CAR.x = px; CAR.z = pz;
+      CAR.v = -CAR.v * 0.25;
+    }
 
     // other cars: a real box test against each body, not a 3 m circle. The circle
     // let the nose of this car sink into the back of the car in front before it
