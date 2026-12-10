@@ -1756,6 +1756,16 @@ function drawPeds(t) {
 // the spiral ramp in one frame, so the story of the place reads before any key is pressed
 const cam = { yaw: -0.75, pitch: 0.52, dist: 56, target: [-8, 2, 2], mode: "orbit", auto: true, idle: 0,
               car: null, fyaw: 0, fpitch: 0.30, fdist: 9.5, ortho: false, fov: Math.PI / 3, cine: 0 };
+// Opening shot: the page starts high and wide and sweeps down into the usual
+// overview, so the first thing a visitor sees is the garage being revealed.
+// Any click, touch, wheel or key cancels it and hands the camera straight over.
+const INTRO = { on: true, t: 0, dur: 9.5,
+  from: { yaw: -1.55, pitch: 1.02, dist: 132, tx: -14, ty: 6, tz: 14 },
+  to:   { yaw: -0.75, pitch: 0.52, dist: 56, tx: -8, ty: 2, tz: 2 } };
+["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) {
+  addEventListener(ev, function () { if (INTRO.on) { INTRO.on = false; cam.idle = 0; } }, { passive: true });
+});
+
 const CINE = [
   [0,  [-66, 9, 26],  [-20, 2, 6]],
   [7,  [-42, 3.2, 14], [-20, 2.2, 8]],
@@ -1792,12 +1802,24 @@ function followNext() {
   toast("Following car #" + cam.car.id + "  \u00B7  F next car  \u00B7  G free camera");
 }
 function updateCamera(dt) {
+  if (INTRO.on) {
+    // wall clock, not frame time: on a slow machine the reveal must not crawl
+    if (INTRO.t0 === undefined) INTRO.t0 = performance.now();
+    const u = Math.min(1, (performance.now() - INTRO.t0) / (INTRO.dur * 1000)), e = u * u * (3 - 2 * u);
+    cam.yaw = INTRO.from.yaw + (INTRO.to.yaw - INTRO.from.yaw) * e;
+    cam.pitch = INTRO.from.pitch + (INTRO.to.pitch - INTRO.from.pitch) * e;
+    cam.dist = INTRO.from.dist + (INTRO.to.dist - INTRO.from.dist) * e;
+    cam.target[0] = INTRO.from.tx + (INTRO.to.tx - INTRO.from.tx) * e;
+    cam.target[1] = INTRO.from.ty + (INTRO.to.ty - INTRO.from.ty) * e;
+    cam.target[2] = INTRO.from.tz + (INTRO.to.tz - INTRO.from.tz) * e;
+    if (u >= 1) { INTRO.on = false; cam.idle = 0; }
+  }
   cam.idle += dt;
   if (cam.mode === "cine") {
     cam.cine += dt;
     if (cam.cine > CINE[CINE.length - 1][0]) { setCine(false); }
   }
-  if (cam.mode === "orbit" && cam.auto && cam.idle > 4) cam.yaw += dt * 0.06;
+  if (!INTRO.on && cam.mode === "orbit" && cam.auto && cam.idle > 4) cam.yaw += dt * 0.06;
   if (cam.mode === "follow") {
     if (!cam.car || cars.indexOf(cam.car) < 0) { cam.mode = "orbit"; cam.car = null; toast("Car left. Free camera"); }
   }
@@ -2080,10 +2102,11 @@ function updateMatrixPanel() {
     "<div class='mv'>NDC = clip.xyz / w = (" + ndc.map(f2).join(", ") + ")</div>";
 }
 function setCine(on) {
-  if (on) { cam.mode = "cine"; cam.cine = 0; barsEl.classList.add("on"); hudEl.classList.add("hidden"); statsEl.classList.add("dim"); toast("Cinematic fly-through  \u00B7  V to stop"); }
+  if (on) { INTRO.on = false; cam.mode = "cine"; cam.cine = 0; barsEl.classList.add("on"); hudEl.classList.add("hidden"); statsEl.classList.add("dim"); toast("Cinematic fly-through  \u00B7  V to stop"); }
   else { if (cam.mode === "cine") cam.mode = "orbit"; barsEl.classList.remove("on"); hudEl.classList.remove("hidden"); statsEl.classList.remove("dim"); }
 }
 function preset(n) {
+  INTRO.on = false;
   cam.mode = "orbit"; cam.car = null; setCine(false); cam.idle = 0;
   if (n === 1) { cam.yaw = -0.62; cam.pitch = 0.62; cam.dist = 48; cam.target = [1, 0, 0]; cam.ortho = false; toast("Overview"); }
   if (n === 2) { cam.yaw = 0; cam.pitch = 1.53; cam.dist = 52; cam.target = [1, 0, 0]; cam.ortho = true; toast("Plan view  \u00B7  orthographic projection  \u00B7  P toggles"); }
@@ -2204,6 +2227,7 @@ function runSelfTest(seconds) {
     " maxCars=" + maxCars + " carsCreated=" + (carSerial - spawned) + " entered=" + entered + " exited=" + exited + " free=" + s.free + " waiting=" + s.waiting + " occ2=" + s.occ2 + " liftY=" + LIFT.y.toFixed(1) + " trips=" + (LIFT.trips||0) + " STUCK:" + cars.filter(c => c.state !== "parked" && c.v < 0.05).map(c => "#" + c.id + " " + c.state + " (" + c.x.toFixed(1) + "," + c.z.toFixed(1) + ") h=" + c.heading.toFixed(2) + " s=" + (c.s||0).toFixed(1) + "/" + (c.leg ? c.leg.path.len.toFixed(1) : "-") + " bay=" + (c.bay ? c.bay.id : "-") + " gate=" + (c.leg && c.leg.gate ? c.leg.gate.kind : "-")).join(" | ");
 }
 function start() {
+  if (params.cam || params.tg || params.shot !== undefined || params.test) INTRO.on = false;
   if (params.seed) simSeed = parseInt(params.seed, 10) || simSeed;
   prefill(params.fill ? parseInt(params.fill, 10) : 15);
   if (params.test) { const r = runSelfTest(parseFloat(params.test)); document.title = r; const d = document.createElement('pre'); d.id = 'selftest'; d.textContent = r; d.style.cssText = 'position:fixed;left:0;top:0;color:#0f0'; document.body.appendChild(d); return; }
