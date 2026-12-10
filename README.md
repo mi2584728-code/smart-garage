@@ -14,6 +14,6 @@ A car-park simulation written in **raw WebGL** (no three.js, no libraries) for a
 
 Controls: mouse drag to orbit, right drag to pan, wheel to zoom, **1-8** for camera presets, F to follow a car (F again picks the next one), G free camera, O auto-orbit, **V** cinematic fly-through, P perspective/orthographic, M matrix inspector, X send a car out, R rain, +/- simulation speed, Space pause, H hide the panels.
 
-On a phone the controls collapse to a "Controls" toggle and a tap row along the bottom, and the layout reflows for portrait and landscape.
+On a phone the controls collapse to a "Controls" toggle and a tap row along the bottom, and the layout reflows for portrait and landscape: in landscape the tap row wraps to two rows so every button is on screen without swiping, and in portrait the status card becomes a slim strip under the title bar - free, occupied and the occupancy bar - that unfolds the full counters when tapped, so the garage stays the biggest thing on the screen.
 
 Open `index.html` in Chrome (or any WebGL-capable browser). No server or build step needed.
