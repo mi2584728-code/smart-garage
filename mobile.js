@@ -80,9 +80,18 @@
      so the row and the card never share a band */
   #hud { right: 262px; }
   #stats {
-    top: 56px; bottom: 62px; right: 8px; left: auto; width: 240px;
-    max-height: none; padding: 7px 11px 6px;
+    top: 56px; bottom: 84px; right: 8px; left: auto; width: 240px;
+    max-height: none; overflow-y: auto; padding: 7px 11px 6px;
   }
+  /* the tap row wraps into two rows here, so every button - presets 4 to 8
+     included - is on screen instead of waiting behind a sideways swipe */
+  #mtouch {
+    flex-wrap: wrap; height: auto; max-height: none; overflow: visible;
+    gap: 4px; bottom: 6px; left: 8px; right: 8px;
+  }
+  .mtbtn { flex: 0 0 auto; min-width: 46px; height: 34px; padding: 0 7px; font-size: 11px; }
+  /* the two footer rows give up their space to the second row of buttons */
+  #stats .row.small { display: none; }
   #stats .shead { padding-bottom: 5px; margin-bottom: 6px; }
   #stats .big { margin-bottom: 6px; }
   #stats .big div { padding: 4px 0 3px; }
@@ -92,28 +101,43 @@
   #stats .row b { font-size: 11px; }
   #stats .row.small { margin-top: 4px; padding-top: 4px; }
   #mpanel { right: 262px; max-height: calc(100vh - 140px); }
-  #toast { top: auto; bottom: 62px; }
-  #follow { bottom: 62px; }
+  #toast { top: auto; bottom: 86px; }
+  #follow { bottom: 86px; }
 }
 
 /* a phone held upright: the status card folds into two columns so it stops
    covering the middle of the garage, and the tap row wraps instead of running
    off the right edge. */
 @media (max-width: 759px) and (orientation: portrait) {
+  /* The card sits over the middle of the garage when it rides above the tap
+     row, and the garage is the thing people came to see. So in portrait it is
+     a slim strip under the title bar - free, occupied, the bar - and the
+     counters unfold only when it is tapped. */
   #stats {
-    bottom: 178px; max-height: 30vh; padding: 8px 11px 7px;
-    display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-content: start;
+    top: 56px; bottom: auto; left: 8px; right: 8px; width: auto;
+    max-height: none; padding: 7px 11px 8px; display: block;
   }
-  #stats .shead, #stats .big, #stats .occ { grid-column: 1 / -1; }
-  #stats .row { margin: 1px 0; }
-  #stats .row.small { margin-top: 3px; padding-top: 3px; }
+  #stats .shead { margin-bottom: 6px; padding-bottom: 6px; cursor: pointer; }
+  #stats .shead::after { content: "▾"; margin-left: 7px; color: #6ee7ff; }
+  #stats.open .shead::after { content: "▴"; }
+  #stats .big { margin-bottom: 0; gap: 8px; }
+  #stats .big div { padding: 3px 0 4px; }
+  #stats .big em { font-size: 26px; }
+  #stats .big i { font-size: 8px; }
+  #stats .occ { margin-bottom: 0; }
+  #stats .row { display: none; }
+  #stats.open { max-height: 46vh; overflow-y: auto; }
+  #stats.open .big { margin-bottom: 7px; }
+  #stats.open .occ { margin-bottom: 8px; }
+  #stats.open .row { display: flex; margin: 1px 0; }
+  #stats.open .row.small { margin-top: 3px; padding-top: 3px; }
   #mtouch {
     flex-wrap: wrap; height: auto; max-height: none; gap: 5px; bottom: 6px;
     overflow: visible; padding: 0;
   }
   .mtbtn { flex: 1 1 14%; min-width: 0; height: 36px; padding: 0 3px; font-size: 10.5px; }
-  #follow { bottom: 182px; }
-  #toast { top: 54px; }
+  #follow { bottom: 176px; }
+  #toast { top: auto; bottom: 176px; }
 }
 `;
 
@@ -173,6 +197,12 @@
     strip.appendChild(b);
   });
   document.body.appendChild(strip);
+
+  /* ---- the portrait status strip unfolds its counters when tapped ---- */
+  var stats = document.getElementById("stats");
+  if (stats) {
+    stats.addEventListener("click", function () { stats.classList.toggle("open"); });
+  }
 
   /* ---- one finger orbits, two fingers zoom ---- */
   if (canvas) {
