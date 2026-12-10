@@ -1070,6 +1070,11 @@ for (const k in CAR_TYPES) {
 }
 
 const cars = [];
+// The car the visitor drives himself (drive.js) is not part of the traffic
+// array, but the autonomous cars have to see it: without this they drive
+// straight through it, which is the clipping you see from every angle.
+let playerCar = null;
+function withPlayer(list) { return playerCar ? list.concat([playerCar]) : list; }
 let carSerial = 0, entered = 0, exited = 0, simClock = 0, spawnTimer = 1.0, simSpeed = 1, paused = false;
 const gates = [
   { kind: "entry", z: ENTRY_Z, pivotZ: 11.3, dirZ: -1, open: 0, target: 0, timer: 0 },
@@ -1153,7 +1158,7 @@ function startLeaving(c) {
 // Is the lane in front of this bay clear enough to pull out? (yield rule)
 function laneClear(c) {
   const r = c.bay.row, A = approachPts(c.bay).A;
-  for (const o of cars) {
+  for (const o of withPlayer(cars)) {
     if (o === c || o.state === "parked" || o.state === "gone") continue;
     if (Math.abs((o.y || 0) - (c.y || 0)) > 2) continue;      // different deck: never blocks
     // a car that is backing out of a bay in the same lane (it is still inside its bay, so its z is outside the lane band)
@@ -1166,24 +1171,29 @@ function laneClear(c) {
   }
   return true;
 }
-// distance to the nearest car in front (along the direction of travel), by sampling 3 points per car
-function gapAhead(c) {
+// distance to one car in front (along the direction of travel), by sampling 5 points across its body
+function gapToCar(c, o) {
+  if (o.state === "parked" || o.state === "gone") return 99;
+  if (Math.abs((o.y || 0) - (c.y || 0)) > 2) return 99;      // different deck: never blocks
   const dir = c.rev ? -1 : 1, fx = Math.sin(c.heading) * dir, fz = Math.cos(c.heading) * dir, rx = fz, rz = -fx;
   let best = 99;
-  for (const o of cars) {
-    if (o === c || o.state === "parked" || o.state === "gone") continue;
-    if (Math.abs((o.y || 0) - (c.y || 0)) > 2) continue;      // different deck: never blocks
-    // a car pulling out of a bay (or driving back in) turns across the lane, so keep
-    // an extra car's length of room for it: its body sweeps out while it turns
-    const turnPad = (o.state === "reverse" || o.state === "back") ? 1.6 : 0;
-    const ox = Math.sin(o.heading), oz = Math.cos(o.heading);
-    for (let k = 0; k < 5; k++) {
-      const off = [0, 1.0, -1.0, 2.0, -2.0][k];
-      const dx = o.x + ox * off - c.x, dz = o.z + oz * off - c.z;
-      const along = dx * fx + dz * fz, lat = Math.abs(dx * rx + dz * rz);
-      if (along > 0.3 && along < 16 && lat < 1.9) best = Math.min(best, along - 2.2 - (k === 0 ? 2.2 : (k < 3 ? 1.2 : 0.2)) - turnPad);
-    }
+  // a car pulling out of a bay (or driving back in) turns across the lane, so keep
+  // an extra car's length of room for it: its body sweeps out while it turns
+  const turnPad = (o.state === "reverse" || o.state === "back") ? 1.6 : 0;
+  const ox = Math.sin(o.heading), oz = Math.cos(o.heading);
+  for (let k = 0; k < 5; k++) {
+    const off = [0, 1.0, -1.0, 2.0, -2.0][k];
+    const dx = o.x + ox * off - c.x, dz = o.z + oz * off - c.z;
+    const along = dx * fx + dz * fz, lat = Math.abs(dx * rx + dz * rz);
+    if (along > 0.3 && along < 16 && lat < 1.9) best = Math.min(best, along - 2.2 - (k === 0 ? 2.2 : (k < 3 ? 1.2 : 0.2)) - turnPad);
   }
+  return best;
+}
+// distance to the nearest car in front, including the car the visitor is driving
+function gapAhead(c) {
+  let best = 99;
+  for (const o of cars) { if (o === c) continue; best = Math.min(best, gapToCar(c, o)); }
+  if (playerCar) best = Math.min(best, gapToCar(c, playerCar));
   return best;
 }
 function updateGate(g, dt) {
@@ -1193,6 +1203,7 @@ function updateGate(g, dt) {
     if (c.leg && c.leg.gate === g && !c.passed && c.leg.gateS - c.s < 13 && c.leg.gateS - c.s > -4) want = true;
     if (Math.abs(c.x - GATE_X) < 4.2 && Math.abs(c.z - g.z) < 3.2) want = true;
   }
+  if (playerCar && Math.abs(playerCar.x - GATE_X) < 4.2 && Math.abs(playerCar.z - g.z) < 3.2) want = true;
   if (want) { g.timer = 1.0; g.target = 1; } else { g.timer -= dt; if (g.timer <= 0) g.target = 0; }
   g.open += clamp(g.target - g.open, -dt * 0.9, dt * 0.9);
 }
@@ -1247,6 +1258,9 @@ function stepCar(c, dt) {
   // The 5 s deadlock breaker never applies to a reversing car: it must not edge into a
   // car it can see, so if it is blocked it simply waits.
   target = Math.min(target, (c.ghost > 0 && !c.rev) ? 1.2 : Math.sqrt(2 * 3.0 * Math.max(0, gapAhead(c) - 1.2)));
+  // the 5 s deadlock breaker lets a blocked car edge forward through a stuck
+  // neighbour, but never through the car the visitor is driving
+  if (c.ghost > 0 && playerCar) target = Math.min(target, Math.sqrt(2 * 3.0 * Math.max(0, gapToCar(c, playerCar) - 1.2)));
   const v0 = c.v;
   if (c.v < target) c.v = Math.min(target, c.v + 2.6 * dt); else c.v = Math.max(target, c.v - 5.5 * dt);
   c.a += ((c.v - v0) / dt - c.a) * Math.min(1, dt * 6);

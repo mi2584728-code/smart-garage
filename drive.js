@@ -11,9 +11,13 @@
 (function () {
   "use strict";
 
+  // where the car waits while nobody is driving it: on the shoulder beside the
+  // entry road, clear of the lane the autonomous cars use
+  var HOME = { x: -30, z: 13.4, heading: Math.PI / 2 };
+
   var CAR = {
     id: -1, type: CAR_TYPES.sedan, color: [0.10, 0.62, 0.95],
-    x: -28, y: 0, z: ENTRY_Z, heading: Math.PI / 2,
+    x: HOME.x, y: 0, z: HOME.z, heading: HOME.heading,
     v: 0, steer: 0, spin: 0, pitch: 0, roll: 0, lights: 1,
     braking: false, rev: false, state: "player", a: 0
   };
@@ -79,13 +83,16 @@
     CAR.x = Math.max(-60, Math.min(56, CAR.x));
     CAR.z = Math.max(-30, Math.min(34, CAR.z));
 
-    // other cars: a soft circle test against each one
+    // other cars: a real box test against each body, not a 3 m circle. The circle
+    // let the nose of this car sink into the back of the car in front before it
+    // reacted, which is the clipping you could see while driving.
     for (var i = 0; i < cars.length; i++) {
       var c = cars[i];
       if (c.state === "gone") continue;
       if (Math.abs((c.y || 0) - CAR.y) > 2.5) continue;
       var dx = CAR.x - c.x, dz = CAR.z - c.z;
-      if (dx * dx + dz * dz < 9.0) {                 // 3 m apart
+      if (dx * dx + dz * dz > 36) continue;
+      if (obbOverlap(CAR, c)) {
         CAR.x = px; CAR.z = pz;
         CAR.v = -CAR.v * 0.22;
         break;
@@ -227,6 +234,13 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
 
   function setDriving(on) {
     driving = on;
+    // the traffic only sees this car while somebody is driving it; when it is
+    // parked it goes back to the shoulder, out of every lane
+    playerCar = on ? CAR : null;
+    if (!on) {
+      CAR.x = HOME.x; CAR.z = HOME.z; CAR.y = 0;
+      CAR.heading = HOME.heading; CAR.v = 0; CAR.steer = 0; CAR.a = 0;
+    }
     pad.classList.toggle("on", on);
     document.body.classList.toggle("mdriving", on);
     if (driveBtn) driveBtn.classList.toggle("on", on);
