@@ -556,6 +556,9 @@ function makePrism(profile, width) {
   }
   return makeMesh(pos, nor, uv, idx);
 }
+function makeVertQuad() {   // upright quad on the XY plane, UV 0..1, centred, size 1
+  return makeMesh([-.5,-.5,0, .5,-.5,0, .5,.5,0, -.5,.5,0], [0,0,1, 0,0,1, 0,0,1, 0,0,1], [0,0, 1,0, 1,1, 0,1], [0,1,2, 0,2,3]);
+}
 function makeQuadMesh() {   // flat quad on the XZ plane, UV 0..1, centred, size 1
   return makeMesh([-.5,0,-.5, .5,0,-.5, .5,0,.5, -.5,0,.5], [0,1,0, 0,1,0, 0,1,0, 0,1,0], [0,0, 1,0, 1,1, 0,1], [0,2,1, 0,3,2]);
 }
@@ -716,6 +719,34 @@ const winTex = makeTexture(256, 256, (c, w, h) => {
   c.globalAlpha = 1;
 });
 // A rotor disc: a soft blurred X, so the blades read as spinning, not as a plate.
+// A light shaft seen through rain: brightest at the lamp, fading down and out.
+const shaftTex = (function () {
+  const S = 256, c = document.createElement("canvas"); c.width = S; c.height = S;
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, S, S);
+  // a cone of light: narrow at the lamp, wide at the road, soft on every edge
+  g.filter = "blur(9px)";
+  const lg = g.createLinearGradient(0, 0, 0, S);
+  lg.addColorStop(0, "rgba(255,255,255,0.55)");
+  lg.addColorStop(0.35, "rgba(255,255,255,0.26)");
+  lg.addColorStop(0.75, "rgba(255,255,255,0.09)");
+  lg.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = lg;
+  g.beginPath();
+  g.moveTo(S * 0.40, 0); g.lineTo(S * 0.60, 0);
+  g.lineTo(S * 0.99, S); g.lineTo(S * 0.01, S);
+  g.closePath(); g.fill();
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+})();
+const vQuad = makeVertQuad();
+
 const bladeTex = (function () {
   const S = 128, c = document.createElement("canvas"); c.width = c.height = S;
   const g = c.getContext("2d");
@@ -1005,19 +1036,20 @@ function box(mesh, x, y, z, sx, sy, sz, opts) { drawMesh(mesh, M.mul(M.translate
 function part(mesh, parent, sx, sy, sz, opts) { drawMesh(mesh, M.mul(parent, M.scale(sx, sy, sz)), opts); }
 
 // Textured quad on the XZ plane (shadows, light pools, beams) or facing the camera (glows)
-function drawSoft(model, tex, color, strength) {
+function drawSoft(model, tex, color, strength, mesh) {
   gl.useProgram(progSoft.program);
   gl.uniformMatrix4fv(progSoft.u.uViewProj, false, new Float32Array(viewProj));
   gl.uniformMatrix4fv(progSoft.u.uModel, false, new Float32Array(model));
   gl.uniform1f(progSoft.u.uStrength, strength);
   gl.uniform3fv(progSoft.u.uColor, color);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(progSoft.u.uTex, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, floorMesh.pos);
+  const mq = mesh || floorMesh;
+  gl.bindBuffer(gl.ARRAY_BUFFER, mq.pos);
   gl.enableVertexAttribArray(progSoft.a.aPos); gl.vertexAttribPointer(progSoft.a.aPos, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, floorMesh.uv);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mq.uv);
   gl.enableVertexAttribArray(progSoft.a.aUV); gl.vertexAttribPointer(progSoft.a.aUV, 2, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, floorMesh.idx);
-  gl.drawElements(gl.TRIANGLES, floorMesh.count, gl.UNSIGNED_SHORT, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mq.idx);
+  gl.drawElements(gl.TRIANGLES, mq.count, gl.UNSIGNED_SHORT, 0);
   gl.useProgram(progObj.program);
 }
 // A glow sprite that always faces the camera (billboard: the basis vectors are the camera's)
@@ -2251,6 +2283,16 @@ function render() {
     }
   }
   lampPos.forEach(p => { drawHalo([p[0], MAST_H - 0.3, -2.0], 4.0, WARM, 0.32); drawHalo([p[0], MAST_H - 0.3, 2.0], 4.0, WARM, 0.32); });
+  // the rain catches the lamp light: a soft cone under each of the six lot lamps
+  if (rainOn) {
+    const SH = MAST_H - 0.35, SW = 7.2;
+    lampPos.forEach(p => {
+      for (const sz of [-2.0, 2.0]) for (const a of [0.0, Math.PI / 2]) {
+        const m = M.mul(M.mul(M.translate(p[0], MAST_H - 0.35 - SH / 2, sz), M.rotY(a)), M.scale(SW, SH, 1));
+        drawSoft(m, shaftTex, WARM, 0.42 * (0.6 + 0.4 * flash), vQuad);
+      }
+    });
+  }
   for (const z of [-1, 1]) for (const x of [-31, -43, -55]) drawHalo([x, 7.0, z * 9.3], 5, WARM, 0.5);
   bays.forEach(b => { if (b.state === 0) drawSoft(M.mul(M.translate(b.x, (b.row.y || 0) + 0.05, b.zc + b.row.hz * 2.0), M.scale(1.6, 1, 1.6)), softTex, [0.1, 1, 0.4], 0.35); });
   drawHalo([GATE_X - 0.7, 4.55, ENTRY_Z], 5.2, [1, 0.7, 0.25], 0.22);
