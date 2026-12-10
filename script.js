@@ -46,7 +46,7 @@ const ANISO = gl.getExtension("EXT_texture_filter_anisotropic");
 // 1) SHADERS
 // -----------------------------------------------------------------------------
 const NLAMP = 6;      // point lights: the six lamp masts
-const NSPOT = 4;      // spot lights: the headlights of the four nearest moving cars
+const NSPOT = 5;      // spot lights: the four nearest car headlights + the patrol drone's lamp
 
 const VS_OBJ = `
 attribute vec3 aPos;
@@ -134,7 +134,7 @@ void main() {
     spec += uLampColor * pow(max(dot(n, normalize(L + V)), 0.0), uShininess) * uSpec * at * 2.0;
   }
 
-  // ---- four spot lights: the car headlights (a cone, soft edge)
+  // ---- spot lights: the car headlights and the patrol drone (a cone, soft edge)
   for (int i = 0; i < ${NSPOT}; i++) {
     if (uSpotOn[i] > 0.5) {
       vec3 d = uSpotPos[i] - wp;
@@ -715,6 +715,34 @@ const winTex = makeTexture(256, 256, (c, w, h) => {
   }
   c.globalAlpha = 1;
 });
+// A rotor disc: a soft blurred X, so the blades read as spinning, not as a plate.
+const bladeTex = (function () {
+  const S = 128, c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, S, S);
+  g.translate(S / 2, S / 2);
+  for (const a of [0, Math.PI / 2]) {
+    g.save(); g.rotate(a);
+    const lg = g.createLinearGradient(-S / 2, 0, S / 2, 0);
+    lg.addColorStop(0, "rgba(255,255,255,0)");
+    lg.addColorStop(0.5, "rgba(255,255,255,0.55)");
+    lg.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = lg; g.fillRect(-S / 2, -3.2, S, 6.4);
+    g.restore();
+  }
+  const rg = g.createRadialGradient(0, 0, S * 0.30, 0, 0, S * 0.5);
+  rg.addColorStop(0, "rgba(255,255,255,0)"); rg.addColorStop(1, "rgba(255,255,255,0.16)");
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, S / 2, 0, Math.PI * 2); g.fill();
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+})();
+
 const softTex = makeTexture(128, 128, (c, w) => {
   const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
   g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,0.45)"); g.addColorStop(1, "rgba(255,255,255,0)");
@@ -1586,6 +1614,7 @@ function drawWorld(t) {
   drawRamp();
   drawLift(t);
   drawPeds(t);
+  drawDrone(t);
   for (const c of cars) drawCar(c);
 }
 function drawShadowCasters(t) {
@@ -1838,6 +1867,42 @@ function drawPeds(t) {
 }
 
 // -----------------------------------------------------------------------------
+// 9f) PATROL DRONE: a small security drone circling above the deck, its lamp
+//     painting a pool of cold light on the slab and on whatever it passes
+// -----------------------------------------------------------------------------
+const DRONE = { a: 0.0, y: DECK_Y + 4.6, cx: 1, cz: -8, rx: 15.5, rz: 6.2, sp: 0.20 };
+function dronePos() {
+  const a = DRONE.a;
+  return [DRONE.cx + Math.cos(a) * DRONE.rx, DRONE.y + Math.sin(a * 2.0) * 0.45, DRONE.cz + Math.sin(a) * DRONE.rz];
+}
+function stepDrone(dt) { DRONE.a += DRONE.sp * dt; }
+function drawDrone(t) {
+  const p = dronePos();
+  // it banks into the turn: the nose leans along the direction of travel
+  const vx = -Math.sin(DRONE.a) * DRONE.rx, vz = Math.cos(DRONE.a) * DRONE.rz;
+  const head = Math.atan2(vx, vz), bank = 0.22 * Math.cos(DRONE.a);
+  const base = M.mul(M.mul(M.translate(p[0], p[1], p[2]), M.rotY(head)), M.rotZ(bank));
+  const hull = [0.44, 0.47, 0.55];
+  // body, a flattened pod
+  drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(0, 0, 0)), M.scale(1.05, 0.26, 1.5)), { color: hull, spec: 0.7, shininess: 60 });
+  drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(0, 0.16, -0.15)), M.scale(0.72, 0.18, 0.9)), { color: [0.22, 0.24, 0.30], spec: 0.6 });
+  for (const sx of [-1, 1]) drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(sx * 0.53, 0.02, 0)), M.scale(0.03, 0.06, 1.2)), { color: [0.45, 0.85, 1.0], emissive: 1.6, noShadow: true });
+  // four arms with spinning rotor discs
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const ax = sx * 0.72, az = sz * 0.62;
+    drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(ax * 0.62, 0, az * 0.62)), M.scale(0.62, 0.07, 0.09)), { color: [0.28, 0.30, 0.36], spec: 0.6 });
+    const sp = t * 26 + (sx + 2) * 1.7 + (sz + 2) * 0.9;
+    drawMesh(floorMesh, M.mul(M.mul(base, M.translate(ax, 0.12, az)), M.mul(M.rotY(sp), M.scale(0.72, 1, 0.72))),
+      { tex: bladeTex, color: [0.62, 0.66, 0.74], emissive: 0.25, spec: 0.2, noShadow: true, alpha: 0.55 });
+    drawMesh(cylY, M.mul(M.mul(base, M.translate(ax, 0.06, az)), M.scale(0.07, 0.14, 0.07)), { color: [0.20, 0.22, 0.27], spec: 0.5 });
+  }
+  // the lamp under the nose, and the two navigation lights
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(0, -0.14, 0.28)), M.scale(0.11, 0.11, 0.11)), { color: [0.72, 0.94, 1.0], emissive: 2.6, spec: 0 });
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(-0.58, 0.02, -0.1)), M.scale(0.05, 0.05, 0.05)), { color: [1.0, 0.15, 0.12], emissive: 2.4, spec: 0 });
+  drawMesh(sphereMesh, M.mul(M.mul(base, M.translate(0.58, 0.02, -0.1)), M.scale(0.05, 0.05, 0.05)), { color: [0.2, 1.0, 0.35], emissive: 2.4, spec: 0 });
+}
+
+// -----------------------------------------------------------------------------
 // 10) CAMERA  (orbit, follow a car, cinematic fly-through, perspective or orthographic)
 // -----------------------------------------------------------------------------
 // the opening shot holds the entrance road and sign, the entry gate, both decks and
@@ -2017,6 +2082,13 @@ function setLights() {
     pos.set([c.x + fx * (lg - 0.1), (c.y || 0) + c.type.hlY + 0.05, c.z + fz * (lg - 0.1)], i * 3);
     dir.set(norm3([fx, -0.16, fz]), i * 3); on[i] = c.lights;
   }
+  // the last slot always belongs to the patrol drone: it points down and slightly ahead
+  {
+    const i = NSPOT - 1, p = dronePos();
+    pos.set([p[0], p[1] - 0.2, p[2]], i * 3);
+    dir.set(norm3([Math.cos(DRONE.a) * 0.30, -1, Math.sin(DRONE.a) * 0.30]), i * 3);
+    on[i] = 1;
+  }
   gl.uniform3fv(u["uSpotPos[0]"], pos); gl.uniform3fv(u["uSpotDir[0]"], dir); gl.uniform1fv(u["uSpotOn[0]"], on);
 }
 let camT = [0, 0, 0];
@@ -2114,6 +2186,16 @@ function render() {
   drawHalo([GATE_X - 0.7, 4.55, ENTRY_Z], 5.2, [1, 0.7, 0.25], 0.22);
   drawHalo([GATE_X - 0.7, 4.55, EXIT_Z], 5.2, [1, 0.3, 0.2], 0.18);
   drawHalo([-29.5, 8.6, 0], 17, [0.4, 0.8, 1.0], 0.26);
+  // the patrol drone: its lamp pool on the deck, and its own lights
+  {
+    const p = dronePos(), pulse = 0.78 + 0.22 * Math.sin(clock * 3.1);
+    drawSoft(M.mul(M.translate(p[0] + Math.cos(DRONE.a) * 1.6, DECK_Y + 0.07, p[2] + Math.sin(DRONE.a) * 1.6), M.scale(9.0, 1, 9.0)), softTex, [0.55, 0.85, 1.0], 0.46 * pulse);
+    drawSoft(M.mul(M.translate(p[0] + Math.cos(DRONE.a) * 1.6, DECK_Y + 0.075, p[2] + Math.sin(DRONE.a) * 1.6), M.scale(3.6, 1, 3.6)), softTex, [0.85, 0.97, 1.0], 0.55 * pulse);
+    drawHalo([p[0], p[1] - 0.16, p[2]], 3.4, [0.70, 0.93, 1.0], 0.95 * pulse);
+    const blink = 0.5 + 0.5 * Math.sin(clock * 5.5);
+    drawHalo([p[0] - 0.6, p[1] + 0.05, p[2]], 0.9, [1.0, 0.16, 0.12], 0.55 * blink);
+    drawHalo([p[0] + 0.6, p[1] + 0.05, p[2]], 0.9, [0.2, 1.0, 0.35], 0.55 * (1 - blink));
+  }
   // the mist a car throws up off the wet floor
   for (let i = 0; i < spray.length; i++) {
     const p = spray[i], k = p.t / p.life, f = (1 - k) * (1 - k);
@@ -2276,7 +2358,7 @@ let lastT = 0, hudTimer = 0, slow = 0;
 function stepAll(dt) {
   let left = dt * (paused ? 0 : simSpeed);
   while (left > 1e-6) { const d = Math.min(left, 1 / 30); updateSim(d); left -= d; }
-  stepRain(dt); stepRipples(dt); stepPeds(dt);
+  stepRain(dt); stepRipples(dt); stepPeds(dt); stepDrone(dt);
   updateCamera(dt);
 }
 function frame(ms) {
