@@ -247,6 +247,16 @@ void main() {
   gl_FragColor = vec4(uColor * t.rgb, t.a * uStrength);
 }`;
 
+// A soft ring, for the ripple a raindrop leaves on the wet floor.
+const rippleTex = makeTexture(64, 64, (c, w) => {
+  c.clearRect(0, 0, w, w);
+  const g = c.createRadialGradient(w / 2, w / 2, w * 0.30, w / 2, w / 2, w * 0.5);
+  g.addColorStop(0, "rgba(255,255,255,0)");
+  g.addColorStop(0.70, "rgba(255,255,255,0.85)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g; c.fillRect(0, 0, w, w);
+}, false);
+
 // ---- Rain streaks: GL line segments, additive ----
 const VS_LINE = `
 attribute vec3 aPos;
@@ -1593,6 +1603,22 @@ gl.bindBuffer(gl.ARRAY_BUFFER, rainBuf); gl.bufferData(gl.ARRAY_BUFFER, rainPos.
 for (let i = 0; i < NRAIN; i++) { rainFade[i*2] = 0.0; rainFade[i*2+1] = 0.17; }
 gl.bindBuffer(gl.ARRAY_BUFFER, rainFadeBuf); gl.bufferData(gl.ARRAY_BUFFER, rainFade, gl.STATIC_DRAW);
 let rainOn = true;
+// ---- raindrop ripples: rings that open out where a drop hits the wet floor ---
+const ripples = [];
+for (let i = 0; i < 54; i++) ripples.push({ x: 0, y: 0, z: 0, t: Math.random() * 0.9, life: 0.7 + Math.random() * 0.5 });
+function stepRipples(dt) {
+  if (!rainOn) return;
+  for (const r of ripples) {
+    r.t += dt;
+    if (r.t < r.life) continue;
+    r.t = 0; r.life = 0.65 + Math.random() * 0.5;
+    // a fresh drop lands somewhere around whatever the camera is looking at
+    r.x = cam.target[0] + (Math.random() - 0.5) * 26;
+    r.z = cam.target[2] + (Math.random() - 0.5) * 26;
+    const onDeck = r.x > GX0 && r.x < GX1 && r.z > DECK_Z0 && r.z < DECK_Z1;
+    r.y = onDeck ? DECK_Y : 0;
+  }
+}
 function stepRain(dt) {
   for (let i = 0; i < NRAIN; i++) {
     let y = rainS[i*4+1] - rainS[i*4+3] * dt;
@@ -2093,6 +2119,13 @@ function render() {
     const p = spray[i], k = p.t / p.life, f = (1 - k) * (1 - k);
     drawHalo([p.x, p.y, p.z], p.s * (1 + k * 2.6), [0.80, 0.87, 0.99], 0.55 * f);
   }
+  // the rings the rain leaves on the wet floor
+  if (rainOn) {
+    for (const r of ripples) {
+      const k = r.t / r.life, s = 0.22 + k * 1.9;
+      drawSoft(M.mul(M.translate(r.x, r.y + 0.02, r.z), M.scale(s, 1, s)), rippleTex, [0.62, 0.74, 0.96], 0.9 * (1 - k) * (1 - k));
+    }
+  }
   if (rainOn) drawRain();
   gl.depthMask(true); gl.disable(gl.BLEND);
 
@@ -2243,7 +2276,7 @@ let lastT = 0, hudTimer = 0, slow = 0;
 function stepAll(dt) {
   let left = dt * (paused ? 0 : simSpeed);
   while (left > 1e-6) { const d = Math.min(left, 1 / 30); updateSim(d); left -= d; }
-  stepRain(dt); stepPeds(dt);
+  stepRain(dt); stepRipples(dt); stepPeds(dt);
   updateCamera(dt);
 }
 function frame(ms) {
