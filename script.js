@@ -98,6 +98,7 @@ uniform float uRim;
 uniform float uAlpha;
 uniform float uMirror;       // 1 = drawing the reflection (light as if the world were flipped back)
 uniform float uShadow;       // 1 = flat dark colour for the planar shadow
+uniform float uFlash;        // 0..1 lightning: a cold light from the sky
 
 void main() {
   if (uShadow > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.02, uAlpha); return; }
@@ -117,6 +118,10 @@ void main() {
   // ---- the moon: directional light
   float kd = max(dot(n, uKeyDir), 0.0);
   vec3 lit = ambient + uKeyColor * kd;
+
+  // ---- lightning: for a fraction of a second the sky is the brightest thing
+  //      in the scene, and it lands hardest on the surfaces that face up
+  lit += vec3(0.62, 0.72, 1.0) * uFlash * (0.20 + 0.80 * max(n.y, 0.0)) * 0.45;
   vec3 spec = uKeyColor * pow(max(dot(n, normalize(uKeyDir + V)), 0.0), uShininess) * uSpec * 0.9;
 
   // ---- six point lamps (intensity falls with the square of the distance)
@@ -179,6 +184,7 @@ uniform vec3  uMoon;
 uniform float uTanHalf;
 uniform float uAspect;
 uniform float uTime;
+uniform float uFlash;
 float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise2(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -217,6 +223,8 @@ void main() {
   col += vec3(1.0, 0.97, 0.88) * smoothstep(0.9988, 0.9993, md) * 2.4;
   col += vec3(0.42, 0.55, 0.95) * pow(max(md, 0.0), 80.0) * 0.55;
   col += vec3(0.20, 0.30, 0.62) * pow(max(md, 0.0), 10.0) * 0.18;
+  // lightning: the whole sky lifts, and the clouds catch the most of it
+  col += vec3(0.58, 0.68, 1.0) * uFlash * (0.42 + 2.10 * cl);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -329,8 +337,8 @@ function makeProgram(vsSource, fsSource, attribs, uniforms) {
 const progObj = makeProgram(VS_OBJ, FS_OBJ, ["aPos", "aNormal", "aUV"],
   ["uModel", "uViewProj", "uNormalM", "uUVScale", "uUVOff", "uTex", "uUseTex", "uTexAlpha", "uColor",
    "uLamp[0]", "uLampColor", "uSpotPos[0]", "uSpotDir[0]", "uSpotOn[0]", "uKeyDir", "uKeyColor",
-   "uEye", "uFog", "uFogK", "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha", "uMirror", "uShadow"]);
-const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"], ["uRight", "uUp", "uFwd", "uMoon", "uTanHalf", "uAspect", "uTime"]);
+   "uEye", "uFog", "uFogK", "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha", "uMirror", "uShadow", "uFlash"]);
+const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"], ["uRight", "uUp", "uFwd", "uMoon", "uTanHalf", "uAspect", "uTime", "uFlash"]);
 const progSoft = makeProgram(VS_SOFT, FS_SOFT, ["aPos", "aUV"], ["uModel", "uViewProj", "uTex", "uStrength", "uColor"]);
 const progLine = makeProgram(VS_LINE, FS_LINE, ["aPos", "aFade"], ["uVP", "uColor"]);
 const progBright = makeProgram(VS_QUAD, FS_BRIGHT, ["aPos"], ["uTex", "uThreshold", "uKnee"]);
@@ -1295,8 +1303,25 @@ function stepCar(c, dt) {
     else if (L.then === "liftIn") { c.state = "liftDown"; c.v = 0; c.y = LIFT.y; LIFT.car = c; LIFT.target = 0; LIFT.reserved = 0; LIFT.trips = (LIFT.trips || 0) + 1; }
   }
 }
+// ---- lightning: a strike is three quick pulses, then a long quiet gap --------
+let flash = 0, flashT = -1, nextFlash = 15 + Math.random() * 12;
+function stepLightning(dt) {
+  if (shotMode) { flash = 0; return; }          // screenshots stay repeatable
+  if (flashT < 0) {
+    nextFlash -= dt;
+    if (nextFlash <= 0) { flashT = 0; }
+    flash = 0;
+    return;
+  }
+  flashT += dt;
+  const pulse = (a, w) => Math.max(0, 1 - Math.abs(flashT - a) / w);
+  flash = Math.min(1, pulse(0.05, 0.09) + pulse(0.30, 0.08) * 0.85 + pulse(0.58, 0.11) * 0.55);
+  if (flashT > 1.5) { flashT = -1; flash = 0; nextFlash = 20 + Math.random() * 26; }
+}
+
 function updateSim(dt) {
   simClock += dt;
+  stepLightning(dt);
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     spawnTimer = 3.5 + srnd() * 5.5;
@@ -1970,6 +1995,7 @@ function render() {
     gl.uniform3fv(progSky.u.uRight, right); gl.uniform3fv(progSky.u.uUp, upv); gl.uniform3fv(progSky.u.uFwd, fwd);
     gl.uniform3fv(progSky.u.uMoon, KEY_DIR);
     gl.uniform1f(progSky.u.uTanHalf, Math.tan(cam.fov / 2)); gl.uniform1f(progSky.u.uAspect, aspect); gl.uniform1f(progSky.u.uTime, clock);
+    gl.uniform1f(progSky.u.uFlash, flash);
     drawFullscreen(progSky);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
   }
@@ -1977,6 +2003,7 @@ function render() {
   gl.uniformMatrix4fv(progObj.u.uViewProj, false, new Float32Array(viewProj));
   gl.uniform3fv(progObj.u.uEye, eye);
   gl.uniform1f(progObj.u.uFogK, cam.ortho ? 0.004 : 0.0075);
+  gl.uniform1f(progObj.u.uFlash, flash);
   setLights();
 
   drawOutside(clock);
