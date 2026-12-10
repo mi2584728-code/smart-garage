@@ -2337,6 +2337,13 @@ function render() {
   }
   for (const z of [-1, 1]) for (const x of [-31, -43, -55]) drawHalo([x, 7.0, z * 9.3], 5, WARM, 0.5);
   bays.forEach(b => { if (b.state === 0) drawSoft(M.mul(M.translate(b.x, (b.row.y || 0) + 0.05, b.zc + b.row.hz * 2.0), M.scale(1.6, 1, 1.6)), softTex, [0.1, 1, 0.4], 0.35); });
+  // a security scan: a band of cyan light sweeps the whole lot floor, edge to edge, and back
+  {
+    const k = (clock % 9) / 9, sw = k < 0.5 ? k * 2 : 2 - k * 2, e = sw * sw * (3 - 2 * sw);
+    const sx = GX0 + 1 + e * (GX1 - GX0 - 2);
+    drawSoft(M.mul(M.translate(sx, 0.06, 0), M.scale(7.5, 1, 33)), softTex, [0.2, 0.9, 1.0], 0.55);
+    drawSoft(M.mul(M.translate(sx, 0.065, 0), M.scale(1.6, 1, 33)), softTex, [0.8, 1.0, 1.0], 0.75);
+  }
   drawHalo([GATE_X - 0.7, 4.55, ENTRY_Z], 5.2, [1, 0.7, 0.25], 0.22);
   drawHalo([GATE_X - 0.7, 4.55, EXIT_Z], 5.2, [1, 0.3, 0.2], 0.18);
   drawHalo([-29.5, 8.6, 0], 17, [0.4, 0.8, 1.0], 0.26);
