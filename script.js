@@ -1816,7 +1816,29 @@ function cameraState() {
     tgt = cam.target; const cp = Math.cos(cam.pitch);
     e = [tgt[0] + cam.dist * cp * Math.sin(cam.yaw), tgt[1] + cam.dist * Math.sin(cam.pitch), tgt[2] + cam.dist * cp * Math.cos(cam.yaw)];
   }
-  return { eye: e, target: tgt };
+  return { eye: keepOutside(e, tgt), target: tgt };
+}
+// A camera that ends up under the floor or inside the covered level shows the
+// scene from inside the slab: walls disappear and everything reads as clipped.
+// If the eye lands somewhere solid, walk it back along the line to the target
+// until it is clear, which is what a camera collision rig does.
+function cameraClear(p) {
+  if (p[1] < 0.5) return false;                                   // under the floor
+  // inside the deck slab itself: the camera would see the level below through
+  // the concrete, which reads as everything clipping
+  if (p[0] > GX0 - 0.3 && p[0] < GX1 + 0.3 && p[2] > GZ0 - 0.3 && p[2] < DECK_Z1 + 0.3 &&
+      p[1] > DECK_Y - 0.55 && p[1] < DECK_Y + 0.55) return false;
+  return true;
+}
+function keepOutside(e, tgt) {
+  if (cameraClear(e)) return e;
+  let last = e;
+  for (let f = 0.92; f > 0.12; f -= 0.08) {
+    const p = [tgt[0] + (e[0] - tgt[0]) * f, tgt[1] + (e[1] - tgt[1]) * f, tgt[2] + (e[2] - tgt[2]) * f];
+    if (cameraClear(p)) return p;
+    last = p;
+  }
+  return last;
 }
 // soften the follow camera: ease the eye instead of jumping
 let smoothEye = null;
