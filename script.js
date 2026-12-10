@@ -1319,9 +1319,46 @@ function stepLightning(dt) {
   if (flashT > 1.5) { flashT = -1; flash = 0; nextFlash = 20 + Math.random() * 26; }
 }
 
+// ---- tyre spray: on a wet floor a moving car throws a mist up behind it ------
+const spray = [];
+function stepSpray(dt) {
+  if (rainOn) {
+    for (const c of cars) {
+      const sp = Math.abs(c.v);
+      if (sp < 3.2 || c.state === "parked") continue;
+      const fx = Math.sin(c.heading), fz = Math.cos(c.heading);
+      const bx = c.x - fx * (c.type.wb / 2), bz = c.z - fz * (c.type.wb / 2);
+      const n = Math.min(3, Math.floor(sp * dt * 3.4 + Math.random()));
+      for (let i = 0; i < n && spray.length < 170; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        spray.push({
+          x: bx - fz * 0.8 * side + (Math.random() - 0.5) * 0.25,
+          y: (c.y || 0) + 0.12,
+          z: bz + fx * 0.8 * side + (Math.random() - 0.5) * 0.25,
+          vx: -fx * sp * 0.30 + (Math.random() - 0.5) * 0.9,
+          vy: 0.9 + Math.random() * 0.8,
+          vz: -fz * sp * 0.30 + (Math.random() - 0.5) * 0.9,
+          t: 0, life: 0.45 + Math.random() * 0.45, s: 0.55 + Math.random() * 0.45
+        });
+      }
+    }
+  }
+  for (let i = spray.length - 1; i >= 0; i--) {
+    const p = spray[i];
+    p.t += dt;
+    if (p.t >= p.life) { spray.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    p.vy -= 2.6 * dt;
+    const drag = 1 - 2.4 * dt;
+    p.vx *= drag; p.vz *= drag;
+    if (p.y < 0.05) p.y = 0.05;
+  }
+}
+
 function updateSim(dt) {
   simClock += dt;
   stepLightning(dt);
+  stepSpray(dt);
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     spawnTimer = 3.5 + srnd() * 5.5;
@@ -2051,6 +2088,11 @@ function render() {
   drawHalo([GATE_X - 0.7, 4.55, ENTRY_Z], 5.2, [1, 0.7, 0.25], 0.22);
   drawHalo([GATE_X - 0.7, 4.55, EXIT_Z], 5.2, [1, 0.3, 0.2], 0.18);
   drawHalo([-29.5, 8.6, 0], 17, [0.4, 0.8, 1.0], 0.26);
+  // the mist a car throws up off the wet floor
+  for (let i = 0; i < spray.length; i++) {
+    const p = spray[i], k = p.t / p.life, f = (1 - k) * (1 - k);
+    drawHalo([p.x, p.y, p.z], p.s * (1 + k * 2.6), [0.80, 0.87, 0.99], 0.55 * f);
+  }
   if (rainOn) drawRain();
   gl.depthMask(true); gl.disable(gl.BLEND);
 
