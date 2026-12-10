@@ -1410,6 +1410,13 @@ function updateSim(dt) {
   for (const c of cars) {
     if (c.state === "pause") { c.wait -= dt; c.v = 0; if (c.wait <= 0) { c.state = "exit"; setLeg(c, c.legs.shift()); } continue; }
     stepCar(c, dt);
+    // indicators: a car that is swinging round a corner blinks the lights on the
+    // inside of the turn, the way a driver signals before changing direction
+    const ph = c.prevH === undefined ? c.heading : c.prevH;
+    let dh = (c.heading - ph + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    c.prevH = c.heading;
+    if (Math.abs(dh) / Math.max(dt, 1e-4) > 0.45 && c.v > 0.8) { c.blinkT = 1.6; c.blinkSide = dh > 0 ? 1 : -1; }
+    else if (c.blinkT > 0) c.blinkT -= dt;
   }
   for (let i = cars.length - 1; i >= 0; i--) if (cars[i].state === "gone") cars.splice(i, 1);
   gates.forEach(g => updateGate(g, dt));
@@ -1590,6 +1597,11 @@ function drawCar(c) {
     box0(body, sx * 0.62, T.hlY, lg - 0.02, 0.38, 0.14, 0.08, { color: [1, 0.96, 0.85], emissive: 0.25 + 3.2 * c.lights, noShadow: true });
     box0(body, sx * 0.62, T.hlY - 0.04, -lg + 0.02, 0.40, 0.13, 0.08, { color: [1, 0.08, 0.05], emissive: 0.20 + (c.braking ? 3.0 : 1.0) * c.lights, noShadow: true });
     if (c.rev) box0(body, sx * 0.30, T.hlY - 0.1, -lg + 0.03, 0.18, 0.08, 0.06, { color: [1, 1, 1], emissive: 3.0, noShadow: true });
+    // amber indicator lenses at both corners: they light up on the side the car is turning to
+    const ind = (c.blinkT > 0 && c.blinkSide === sx) || (c.state === "queue" && c.v < 0.4);
+    const indOn = ind && (simClock % 0.92) < 0.46;
+    box0(body, sx * 0.87, T.hlY - 0.02, lg - 0.10, 0.13, 0.10, 0.09, { color: [1, 0.55, 0.10], emissive: indOn ? 3.6 : 0.20, noShadow: true });
+    box0(body, sx * 0.87, T.hlY - 0.02, -lg + 0.10, 0.13, 0.10, 0.09, { color: [1, 0.55, 0.10], emissive: indOn ? 3.6 : 0.20, noShadow: true });
     box0(body, sx * 0.97, T.cabin[0][1] + 0.08, T.cabin[3][0] + 1.2 + 0.0, 0.12, 0.10, 0.20, { color: c.color, spec: 0.6, noShadow: true });
   }
   box0(body, 0, T.hlY - 0.06, lg + 0.0, 0.9, 0.18, 0.06, { color: [0.02, 0.02, 0.03], noShadow: true });
@@ -2179,6 +2191,17 @@ function render() {
     }
     drawHalo([c.x + fx * lg, (c.y || 0) + c.type.hlY, c.z + fz * lg], 1.5, [1, 0.95, 0.8], (c.rev ? 0.1 : 0.55) * c.lights);
     drawHalo([c.x - fx * lg, (c.y || 0) + c.type.hlY, c.z - fz * lg], c.braking ? 1.8 : 1.0, c.rev ? [1, 1, 1] : [1, 0.12, 0.08], (c.braking || c.rev ? 0.6 : 0.3) * Math.max(c.lights, 0.15));
+    // the indicators: amber, on the side the car is turning towards, blinking at 1.1 Hz
+    const hazard = c.state === "queue" && c.v < 0.4;
+    if ((c.blinkT > 0 || hazard) && (simClock % 0.92) < 0.46) {
+      const side = hazard ? 0 : (c.blinkSide || 1), rx = Math.cos(c.heading), rz = -Math.sin(c.heading);
+      const cols = hazard ? [1, 0.62, 0.12] : [1, 0.52, 0.06];
+      for (const f of [1, -1]) for (const s of (hazard ? [-1, 1] : [side])) {
+        const px = c.x + rx * 0.80 * s + fx * (lg - 0.42) * f;
+        const pz = c.z + rz * 0.80 * s + fz * (lg - 0.42) * f;
+        drawHalo([px, (c.y || 0) + c.type.hlY * 0.82, pz], 1.15, cols, 0.85);
+      }
+    }
   }
   lampPos.forEach(p => { drawHalo([p[0], MAST_H - 0.3, -2.0], 4.0, WARM, 0.32); drawHalo([p[0], MAST_H - 0.3, 2.0], 4.0, WARM, 0.32); });
   for (const z of [-1, 1]) for (const x of [-31, -43, -55]) drawHalo([x, 7.0, z * 9.3], 5, WARM, 0.5);
