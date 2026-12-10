@@ -2,6 +2,7 @@
 
 Live demo: **https://mi2584728-code.github.io/smart-garage/**
 
+![City Garage at night, seen from above](og-garage.jpg)
 
 A car-park simulation written in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
 
