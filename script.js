@@ -1357,6 +1357,52 @@ function stepLightning(dt) {
   if (flashT > 1.5) { flashT = -1; flash = 0; nextFlash = 20 + Math.random() * 26; }
 }
 
+// ---- puddles: the standing water a wheel drives through, and the splash it throws
+const PUDDLES = [];
+(function () {
+  const spots = [
+    [-56, ENTRY_Z], [-40, ENTRY_Z], [-27, ENTRY_Z], [-56, EXIT_Z], [-38, EXIT_Z], [-24, EXIT_Z],
+    [-14, 8], [-4, 8], [6, 8], [15, 8], [-15, -8], [-5, -8], [4, -8], [14, -8],
+    [19, 0], [8, 12], [-8, 12]
+  ];
+  for (const [x, z] of spots) PUDDLES.push({ x, z, r: 1.5 + Math.random() * 1.1, cool: 0 });
+})();
+const splashes = [];
+for (let i = 0; i < 24; i++) splashes.push({ x: 0, y: 0, z: 0, t: 0, life: 1, on: false });
+function addSplashRing(x, y, z) {
+  let e = splashes.find(q => !q.on);
+  if (!e) e = splashes.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b));
+  e.x = x; e.y = y; e.z = z; e.t = 0; e.life = 1.05; e.on = true;
+}
+function stepSplash(dt) {
+  for (const q of splashes) { if (!q.on) continue; q.t += dt; if (q.t >= q.life) q.on = false; }
+  if (!rainOn) return;
+  for (const p of PUDDLES) if (p.cool > 0) p.cool -= dt;
+  for (const c of cars) {
+    const sp = Math.abs(c.v);
+    if (sp < 2.2 || c.state === "parked" || c.state === "gone") continue;
+    for (const p of PUDDLES) {
+      if (p.cool > 0) continue;
+      if (Math.hypot(c.x - p.x, c.z - p.z) > p.r + 1.6) continue;
+      p.cool = 0.45;
+      const n = 9 + Math.floor(Math.random() * 5);
+      for (let i = 0; i < n && spray.length < 190; i++) {
+        const a = Math.random() * Math.PI * 2, rr = Math.random() * p.r * 1.25;
+        spray.push({
+          x: p.x + Math.cos(a) * rr, y: (c.y || 0) + 0.08, z: p.z + Math.sin(a) * rr,
+          vx: Math.cos(a) * (0.6 + Math.random() * 1.4) + Math.sin(c.heading) * sp * 0.12,
+          vy: 2.2 + Math.random() * 1.8,
+          vz: Math.sin(a) * (0.6 + Math.random() * 1.4) + Math.cos(c.heading) * sp * 0.12,
+          t: 0, life: 0.5 + Math.random() * 0.45, s: 0.75 + Math.random() * 0.6
+        });
+      }
+      // wide rings on the water where the wheel went in
+      addSplashRing(p.x + (Math.random() - 0.5) * p.r * 0.6, (c.y || 0) + 0.02, p.z + (Math.random() - 0.5) * p.r * 0.6);
+      addSplashRing(p.x + (Math.random() - 0.5) * p.r, (c.y || 0) + 0.02, p.z + (Math.random() - 0.5) * p.r);
+    }
+  }
+}
+
 // ---- tyre spray: on a wet floor a moving car throws a mist up behind it ------
 const spray = [];
 function stepSpray(dt) {
@@ -1397,6 +1443,7 @@ function updateSim(dt) {
   simClock += dt;
   stepLightning(dt);
   stepSpray(dt);
+  stepSplash(dt);
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     spawnTimer = 3.5 + srnd() * 5.5;
@@ -2227,11 +2274,19 @@ function render() {
   // the rings the rain leaves on the wet floor
   if (rainOn) {
     for (const r of ripples) {
-      const k = r.t / r.life, s = 0.22 + k * 1.9;
+      if (r.t < 0) continue;
+      const k = r.t / r.life, s = (0.22 + k * 1.9) * (r.sz || 1);
       drawSoft(M.mul(M.translate(r.x, r.y + 0.02, r.z), M.scale(s, 1, s)), rippleTex, [0.62, 0.74, 0.96], 0.9 * (1 - k) * (1 - k));
     }
   }
-  if (rainOn) drawRain();
+  if (rainOn) {
+    for (const q of splashes) {
+      if (!q.on) continue;
+      const k = q.t / q.life, sc = 0.5 + k * 4.2;
+      drawSoft(M.mul(M.translate(q.x, q.y + 0.02, q.z), M.scale(sc, 1, sc)), rippleTex, [0.72, 0.86, 1.0], 0.85 * (1 - k) * (1 - k));
+    }
+    drawRain();
+  }
   gl.depthMask(true); gl.disable(gl.BLEND);
 
   // ---------- 2) bloom: keep the bright parts, blur them, add them back ----------
