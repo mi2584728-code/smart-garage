@@ -131,11 +131,16 @@
   #stats.open .occ { margin-bottom: 8px; }
   #stats.open .row { display: flex; margin: 1px 0; }
   #stats.open .row.small { margin-top: 3px; padding-top: 3px; }
+  /* The tap row carries 19 buttons: Drive, then the 18 keys. A wrapping flex
+     row leaves the last button stretched across the whole width and squeezes
+     the longest labels, so portrait uses a grid: five columns give rows of
+     5, 5, 5 and 4, every button the same size. */
   #mtouch {
-    flex-wrap: wrap; height: auto; max-height: none; gap: 5px; bottom: 6px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: auto; max-height: none; gap: 5px; bottom: 6px;
     overflow: visible; padding: 0;
   }
-  .mtbtn { flex: 1 1 14%; min-width: 0; height: 36px; padding: 0 3px; font-size: 10.5px; }
+  .mtbtn { width: 100%; min-width: 0; height: 36px; padding: 0 4px; font-size: 10.5px; }
   #follow { bottom: 176px; }
   #toast { top: auto; bottom: 176px; }
 }
