@@ -834,7 +834,8 @@
 
   var css = document.createElement("style");
   css.textContent = [
-    "#gnum{max-height:calc(100vh - 32px);overflow:auto}",
+    "#gnum{max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden}",
+    "#gnum canvas{box-sizing:border-box}",
     "#gnum .gwarn{margin-top:9px;padding:6px 9px;border-radius:8px;font-size:11.5px;display:none}",
     "#gnum .gwarn.on{display:block;color:#1a0505;font-weight:700;background:linear-gradient(90deg,#ffb340,#ff7a5a)}",
     "#gnum .glog{margin-top:9px;border-top:1px solid rgba(96,214,255,.16);padding-top:7px}",
