@@ -211,10 +211,13 @@
 
   /* ---- one finger orbits, two fingers zoom ---- */
   if (canvas) {
-    var last = null, pinch = null;
+    var last = null, pinch = null, mid = null;
     function spread(t) {
       var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
       return Math.sqrt(dx * dx + dy * dy);
+    }
+    function middle(t) {
+      return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 };
     }
     canvas.addEventListener("touchstart", function (e) {
       if (e.touches.length === 1) {
@@ -223,6 +226,11 @@
       } else if (e.touches.length === 2) {
         last = null;
         pinch = spread(e.touches);
+        /* two fingers also pan, the same way the right mouse button does on a
+           desktop: a press with button 2, then the movement of the two fingers'
+           midpoint */
+        mid = middle(e.touches);
+        canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 2 }));
       }
     }, { passive: true });
 
@@ -234,6 +242,15 @@
         window.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, movementX: dx, movementY: dy }));
       } else if (e.touches.length === 2 && pinch) {
         var d = spread(e.touches);
+        var m = middle(e.touches);
+        if (mid) {
+          window.dispatchEvent(new MouseEvent("mousemove", {
+            bubbles: true,
+            movementX: m.x - mid.x,
+            movementY: m.y - mid.y
+          }));
+        }
+        mid = m;
         canvas.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: (pinch - d) * 3 }));
         pinch = d;
       }
@@ -244,6 +261,7 @@
       if (e.touches.length === 0) {
         last = null;
         pinch = null;
+        mid = null;
         window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
       }
     }, { passive: true });
