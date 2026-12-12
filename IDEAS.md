@@ -245,7 +245,7 @@ Total so far: 98 items.
 [ ] 197. A 'demo day' preset that sets a busy garage and a good camera
 [ ] 198. A URL that carries the deck and the filter, for sharing a state
 [ ] 199. A quiet mode that hides the numbers for a clean screenshot
-[ ] 200. A legend under the chart explaining the line
+[x] 200. A legend under the chart explaining the line
 
 
 ## Phone and touch
@@ -538,3 +538,9 @@ Total so far: 98 items.
 [ ] 448. A list of every shader with one line each
 [ ] 449. A glossary of the graphics terms used on the page
 [ ] 450. A page that answers the ten questions a marker usually asks
+
+## Added in later rounds
+
+[x] 451. Chips that filter the event log by what happened
+[x] 452. A clear button for the event log
+[x] 453. An empty state that says so instead of showing nothing
