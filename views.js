@@ -352,3 +352,337 @@
   }
 
 })();
+
+/* ==========================================================================
+   City Garage - the numbers panel, the bay finder, the tour and the share link
+   Everything here is read-only with respect to the simulation: it reads the
+   bay list and the counters the page already keeps, and it moves the same
+   camera object. If this block is removed the garage works as before.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || !cam.target) return;
+  if (typeof bays === "undefined" || !bays || !bays.length) return;
+
+  var strip = document.getElementById("mtouch");
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(m) { if (typeof toast === "function") toast(m); }
+  function noIntro() { if (typeof INTRO !== "undefined") INTRO.on = false; }
+  function lvl(b) { return b.row && b.row.y ? 2 : 1; }
+
+  /* fly the camera instead of cutting, so the visitor keeps their bearings */
+  function fly(v, dur) {
+    noIntro();
+    if (window.garageReplay) window.garageReplay.stop();
+    cam.mode = "orbit"; cam.car = null;
+    if (typeof setCine === "function") setCine(false);
+    var wasAuto = cam.auto;
+    cam.auto = false;
+    var a = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist,
+              tx: cam.target[0], ty: cam.target[1], tz: cam.target[2] };
+    var DUR = dur || 900, t0 = performance.now();
+    (function step(now) {
+      var u = Math.min(1, (now - t0) / DUR), e = u * u * (3 - 2 * u);
+      cam.yaw = a.yaw + (v.yaw - a.yaw) * e;
+      cam.pitch = a.pitch + (v.pitch - a.pitch) * e;
+      cam.dist = a.dist + (v.dist - a.dist) * e;
+      cam.target[0] = a.tx + (v.tx - a.tx) * e;
+      cam.target[1] = a.ty + (v.ty - a.ty) * e;
+      cam.target[2] = a.tz + (v.tz - a.tz) * e;
+      cam.idle = 0;
+      if (u < 1) requestAnimationFrame(step);
+      else cam.auto = wasAuto;
+    })(performance.now());
+  }
+
+  /* ------------------------------- styling -------------------------------- */
+  var css = document.createElement("style");
+  css.textContent = [
+    "#gnum{position:fixed;left:16px;bottom:16px;width:286px;z-index:40;display:none;",
+    "padding:11px 13px 12px;border-radius:14px;color:#cfe9f7;font:12.5px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;",
+    "background:linear-gradient(160deg,rgba(12,20,44,.9),rgba(8,12,28,.84));border:1px solid rgba(96,214,255,.28);",
+    "box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(140,230,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}",
+    "#gnum.on{display:block}",
+    "#gnum .gh{display:flex;justify-content:space-between;align-items:center;font:600 9px/1 Consolas,'Courier New',monospace;",
+    "letter-spacing:1.6px;color:#5d7fa8;text-transform:uppercase;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(96,214,255,.16)}",
+    "#gnum .gh b{color:#6ee7ff;font-weight:600}",
+    "#gnum canvas{display:block;width:100%;height:52px;background:rgba(3,7,18,.6);border:1px solid rgba(96,214,255,.14);border-radius:9px}",
+    "#gnum .gl{display:flex;justify-content:space-between;margin-top:5px;font:500 10px/1 Consolas,monospace;color:#7d94b8}",
+    "#gnum .gk{margin-top:9px}",
+    "#gnum .gk .gr{display:flex;justify-content:space-between;font-size:11.5px;color:#a9bedb;margin-bottom:3px}",
+    "#gnum .gk .gr b{color:#cfe8ff;font:600 11.5px/1 Consolas,monospace}",
+    "#gnum .gbar{height:7px;border-radius:4px;background:rgba(96,214,255,.13);overflow:hidden}",
+    "#gnum .gbar u{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#3ee98a,#ffb340);transition:width .4s ease}",
+    "#gnum .grow{display:flex;gap:6px;margin-top:10px}",
+    "#gnum input{flex:1;min-width:0;padding:6px 9px;border-radius:8px;color:#e8f6ff;font:600 12px/1.2 Consolas,monospace;",
+    "background:rgba(3,7,18,.72);border:1px solid rgba(96,214,255,.24);outline:none;text-transform:uppercase}",
+    "#gnum input::placeholder{color:#5d7fa8;text-transform:none;font-weight:400}",
+    "#gnum input:focus{border-color:rgba(126,234,255,.7)}",
+    "#gnum button{cursor:pointer;padding:6px 9px;border-radius:8px;font:600 11.5px/1.2 inherit;color:#04121f;",
+    "background:linear-gradient(180deg,rgba(126,234,255,.96),rgba(64,186,232,.96));border:1px solid #8ef3ff}",
+    "#gnum button.ghost{color:#a9bedb;background:rgba(96,214,255,.1);border-color:rgba(96,214,255,.3)}",
+    "#gnum button:active{background:rgba(255,255,255,.92)}",
+    "#gnum .gnote{margin-top:8px;font-size:11px;color:#7d94b8;line-height:1.5}",
+    "#gnum .gnote b{color:#ffd79a;font-weight:600}",
+    "#gkeys{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;",
+    "background:rgba(4,8,18,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}",
+    "#gkeys.on{display:flex}",
+    "#gkeys .card{width:min(420px,92vw);max-height:84vh;overflow:auto;padding:16px 18px;border-radius:16px;color:#cfe9f7;",
+    "font:12.5px/1.7 ui-sans-serif,system-ui,sans-serif;background:linear-gradient(160deg,rgba(12,20,44,.97),rgba(8,12,28,.97));",
+    "border:1px solid rgba(96,214,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.6)}",
+    "#gkeys h2{margin:0 0 10px;font:700 13px/1 Consolas,monospace;letter-spacing:2px;color:#8ef3ff}",
+    "#gkeys table{width:100%;border-collapse:collapse}",
+    "#gkeys td{padding:3px 0;border-bottom:1px solid rgba(96,214,255,.09)}",
+    "#gkeys td:first-child{width:38%;color:#ffd79a;font:600 11.5px/1.6 Consolas,monospace;white-space:nowrap}",
+    "#gkeys td:last-child{color:#a9bedb}",
+    "#gkeys .close{margin-top:12px;width:100%}",
+    "@media (max-width:759px){#gnum{left:10px;right:10px;width:auto;bottom:auto;top:96px;max-height:46vh;overflow:auto}}"
+  ].join("");
+  document.head.appendChild(css);
+
+  /* ------------------------------ the panel ------------------------------- */
+  var panel = document.createElement("div");
+  panel.id = "gnum";
+  panel.innerHTML =
+    '<div class="gh"><span>أرقام الجراج</span><b id="gPeak">—</b></div>' +
+    '<canvas id="gSpark" width="520" height="104"></canvas>' +
+    '<div class="gl"><span>آخر ٣ دقايق</span><span id="gNow">—</span></div>' +
+    '<div class="gk"><div class="gr"><span>الدور الأرضي</span><b id="gL1">—</b></div><div class="gbar"><u id="gB1"></u></div></div>' +
+    '<div class="gk"><div class="gr"><span>الدور العلوي</span><b id="gL2">—</b></div><div class="gbar"><u id="gB2"></u></div></div>' +
+    '<div class="grow"><input id="gFind" type="text" inputmode="text" autocomplete="off" placeholder="اكتب رقم مكان مثل B7"></div>' +
+    '<div class="grow"><button type="button" id="gNear">أقرب مكان فاضي</button><button type="button" class="ghost" id="gKeys">المفاتيح</button></div>' +
+    '<div class="gnote" id="gNote">المكان الحالي: <b>—</b></div>';
+  document.body.appendChild(panel);
+
+  var elPeak = panel.querySelector("#gPeak"), elNow = panel.querySelector("#gNow");
+  var elL1 = panel.querySelector("#gL1"), elL2 = panel.querySelector("#gL2");
+  var elB1 = panel.querySelector("#gB1"), elB2 = panel.querySelector("#gB2");
+  var elNote = panel.querySelector("#gNote"), input = panel.querySelector("#gFind");
+  var spark = panel.querySelector("#gSpark");
+  var sctx = spark.getContext("2d");
+
+  /* --------------------------- the history line --------------------------- */
+  var HIST = [], STEP = 2000, SPAN = 180000, peak = 0, total = 0;
+  function sample() {
+    if (typeof stats !== "function") return;
+    var s = stats();
+    total = s.total || bays.length;
+    if (s.occ > peak) peak = s.occ;
+    HIST.push({ t: Date.now(), occ: s.occ, free: s.free });
+    var cut = Date.now() - SPAN;
+    while (HIST.length && HIST[0].t < cut) HIST.shift();
+    elPeak.textContent = "أعلى " + num(peak) + " / " + num(total);
+    elNow.textContent = "مشغول " + num(s.occ) + " · فاضي " + num(s.free);
+    var p1 = (s.total - s.total2) ? (s.occ - s.occ2) / (s.total - s.total2) : 0;
+    var p2 = s.total2 ? s.occ2 / s.total2 : 0;
+    elL1.textContent = num((s.total - s.total2) - (s.occ - s.occ2)) + " فاضي من " + num(s.total - s.total2);
+    elL2.textContent = num(s.free2) + " فاضي من " + num(s.total2);
+    elB1.style.width = Math.round(100 * p1) + "%";
+    elB2.style.width = Math.round(100 * p2) + "%";
+    draw();
+  }
+
+  function draw() {
+    var w = spark.width, h = spark.height;
+    sctx.clearRect(0, 0, w, h);
+    sctx.strokeStyle = "rgba(96,214,255,.12)";
+    sctx.lineWidth = 1;
+    for (var gy = 1; gy < 4; gy++) {
+      var y = Math.round(h * gy / 4) + .5;
+      sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
+    }
+    if (HIST.length < 2) return;
+    var t1 = Date.now(), t0 = t1 - SPAN, mx = Math.max(total, 1);
+    function px(p) { return ((p.t - t0) / SPAN) * w; }
+    function py(p) { return h - (p.occ / mx) * (h - 6) - 3; }
+    var g = sctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "rgba(110,231,255,.34)");
+    g.addColorStop(1, "rgba(110,231,255,0)");
+    sctx.beginPath();
+    sctx.moveTo(px(HIST[0]), h);
+    for (var i = 0; i < HIST.length; i++) sctx.lineTo(px(HIST[i]), py(HIST[i]));
+    sctx.lineTo(px(HIST[HIST.length - 1]), h);
+    sctx.closePath();
+    sctx.fillStyle = g; sctx.fill();
+    sctx.beginPath();
+    for (var j = 0; j < HIST.length; j++) {
+      if (j) sctx.lineTo(px(HIST[j]), py(HIST[j]));
+      else sctx.moveTo(px(HIST[j]), py(HIST[j]));
+    }
+    sctx.strokeStyle = "#6ee7ff"; sctx.lineWidth = 2; sctx.lineJoin = "round"; sctx.stroke();
+    var last = HIST[HIST.length - 1];
+    sctx.beginPath(); sctx.arc(px(last), py(last), 3, 0, Math.PI * 2);
+    sctx.fillStyle = "#8ef3ff"; sctx.fill();
+  }
+
+  /* ------------------------------ bay finder ------------------------------ */
+  function byId(id) {
+    id = String(id || "").toUpperCase().replace(/\s+/g, "");
+    for (var i = 0; i < bays.length; i++) if (String(bays[i].id).toUpperCase() === id) return bays[i];
+    return null;
+  }
+
+  function goBay(b, quiet) {
+    if (!b) return;
+    fly({ yaw: -0.95, pitch: 0.5, dist: 13.5,
+          tx: b.x, ty: (b.row && b.row.y ? b.row.y : 0) + 1.0, tz: b.zc });
+    var st = b.state ? "مشغول" : "فاضي";
+    elNote.innerHTML = "المكان الحالي: <b>" + b.id + "</b> · " + st +
+      " · الدور " + (lvl(b) === 2 ? "العلوي" : "الأرضي");
+    if (!quiet) say("المكان " + b.id + " · " + st);
+  }
+
+  function nearestFree() {
+    var best = null, bd = 1e9, tx = cam.target[0], tz = cam.target[2];
+    for (var i = 0; i < bays.length; i++) {
+      var b = bays[i];
+      if (b.state !== 0) continue;
+      var d = Math.hypot(b.x - tx, b.zc - tz) + (lvl(b) === 2 ? 4 : 0);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (!best) { say("مفيش مكان فاضي دلوقتي"); return; }
+    goBay(best, true);
+    say("أقرب مكان فاضي: " + best.id + " · على بعد " + num(Math.round(bd)) + " وحدة");
+  }
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var b = byId(input.value);
+    if (!b) { say("مفيش مكان بالرقم " + (input.value || "—") + " · جرّب A1 أو B7 أو D10"); return; }
+    goBay(b);
+  });
+  panel.querySelector("#gNear").addEventListener("click", nearestFree);
+
+  /* --------------------------- the keys overlay --------------------------- */
+  var keysCard = document.createElement("div");
+  keysCard.id = "gkeys";
+  keysCard.innerHTML =
+    '<div class="card"><h2>المفاتيح والحركة</h2><table>' +
+    "<tr><td>سحب بالماوس</td><td>لف الكاميرا حوالين الجراج</td></tr>" +
+    "<tr><td>سحب بالزر اليمين</td><td>تحريك نقطة النظر</td></tr>" +
+    "<tr><td>عجلة الماوس</td><td>تقريب وبعد</td></tr>" +
+    "<tr><td>F</td><td>تتبّع عربية (اضغط تاني للعربية اللي بعدها)</td></tr>" +
+    "<tr><td>G</td><td>كاميرا حرة</td></tr>" +
+    "<tr><td>O</td><td>دوران تلقائي</td></tr>" +
+    "<tr><td>V</td><td>طيران سينمائي</td></tr>" +
+    "<tr><td>P</td><td>منظور / إسقاط متوازي</td></tr>" +
+    "<tr><td>M</td><td>فاحص المصفوفات</td></tr>" +
+    "<tr><td>١ - ٨</td><td>مواضع الكاميرا الجاهزة</td></tr>" +
+    "<tr><td>+ / -</td><td>سرعة المحاكاة</td></tr>" +
+    "<tr><td>Space</td><td>إيقاف مؤقت</td></tr>" +
+    "<tr><td>X</td><td>إخراج عربية</td></tr>" +
+    "<tr><td>R</td><td>المطر</td></tr>" +
+    "<tr><td>H</td><td>إخفاء اللوحات</td></tr>" +
+    "<tr><td>I</td><td>لوحة الأرقام</td></tr>" +
+    "<tr><td>?</td><td>هذه القائمة</td></tr>" +
+    "</table><button type=\"button\" class=\"close\" id=\"gKeysX\">إغلاق</button></div>";
+  document.body.appendChild(keysCard);
+  function keysOn(on) { keysCard.classList.toggle("on", on); }
+  keysCard.querySelector("#gKeysX").addEventListener("click", function () { keysOn(false); });
+  keysCard.addEventListener("click", function (e) { if (e.target === keysCard) keysOn(false); });
+  panel.querySelector("#gKeys").addEventListener("click", function () { keysOn(true); });
+
+  function togglePanel(force) {
+    var on = typeof force === "boolean" ? force : !panel.classList.contains("on");
+    panel.classList.toggle("on", on);
+    if (on) sample();
+  }
+
+  addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "?" || (e.key === "/" && e.shiftKey)) { e.preventDefault(); keysOn(!keysCard.classList.contains("on")); }
+    else if (e.key === "Escape") keysOn(false);
+    else if (e.key === "i" || e.key === "I") togglePanel();
+  });
+
+  /* ------------------------------ the tour -------------------------------- */
+  var tourTimer = 0, tourStep = 0;
+  function tourOn() { return tourTimer !== 0; }
+  function stopTour(silent) {
+    if (!tourTimer) return;
+    clearInterval(tourTimer); tourTimer = 0;
+    if (btnTour) btnTour.classList.remove("rec");
+    if (!silent) say("وقفت الجولة");
+  }
+  function startTour() {
+    if (typeof preset !== "function") { say("الجولة محتاجة صفحة الجراج كاملة"); return; }
+    stopTour(true);
+    tourStep = 0;
+    tourTimer = setInterval(function () {
+      tourStep = (tourStep % 8) + 1;
+      preset(tourStep);
+    }, 6000);
+    if (btnTour) btnTour.classList.add("rec");
+    preset(1);
+    say("جولة على ٨ مواضع · كل ٦ ثواني · اضغط تاني للإيقاف");
+  }
+  addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#mtouch")) return;
+    stopTour(true);
+  }, true);
+  addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (/^(Digit[1-8]|Key[FGOVPMXRHI])$/.test(e.code) || e.code === "Space") stopTour(true);
+  }, true);
+
+  /* --------------------------- the share link ----------------------------- */
+  function shareLink() {
+    var v = [cam.yaw, cam.pitch, cam.dist, cam.target[0], cam.target[1], cam.target[2]]
+      .map(function (n) { return (Math.round(n * 100) / 100); }).join(",");
+    var url = location.origin + location.pathname + "#v=" + v;
+    var done = function () { say("اتنسخ لينك المنظر · افتحه يرجّع نفس الكاميرا"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { fallback(url); });
+    } else fallback(url);
+    function fallback(u) {
+      var ta = document.createElement("textarea");
+      ta.value = u; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { say(u); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function readHash() {
+    var m = /(?:^|[#&])v=([-\d.,]+)/.exec(location.hash || "");
+    if (!m) return;
+    var p = m[1].split(",").map(Number);
+    if (p.length !== 6 || p.some(function (n) { return !isFinite(n); })) return;
+    setTimeout(function () {
+      fly({ yaw: p[0], pitch: p[1], dist: p[2], tx: p[3], ty: p[4], tz: p[5] }, 1100);
+      say("رجعت للمنظر اللي في اللينك");
+    }, 700);
+  }
+
+  /* --------------------------- the strip buttons -------------------------- */
+  var btnPanel = null, btnTour = null, btnShare = null;
+  if (strip) {
+    btnPanel = document.createElement("button");
+    btnPanel.className = "mtbtn"; btnPanel.type = "button"; btnPanel.textContent = "أرقام";
+    btnPanel.addEventListener("click", function () { togglePanel(); });
+    strip.appendChild(btnPanel);
+
+    btnTour = document.createElement("button");
+    btnTour.className = "mtbtn"; btnTour.type = "button"; btnTour.textContent = "جولة";
+    btnTour.addEventListener("click", function () { if (tourOn()) stopTour(); else startTour(); });
+    strip.appendChild(btnTour);
+
+    btnShare = document.createElement("button");
+    btnShare.className = "mtbtn"; btnShare.type = "button"; btnShare.textContent = "لينك";
+    btnShare.addEventListener("click", shareLink);
+    strip.appendChild(btnShare);
+  }
+
+  /* on a wide screen the panel is worth showing straight away; on a phone it
+     stays behind the button so it never covers the garage */
+  if (innerWidth >= 1000) panel.classList.add("on");
+
+  sample();
+  setInterval(sample, STEP);
+  readHash();
+  window.garageNumbers = { show: function () { togglePanel(true); }, tour: startTour, stopTour: stopTour, share: shareLink };
+})();
