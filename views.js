@@ -1117,12 +1117,12 @@
     "#gsim .chip:hover{color:#dff0ff;border-color:rgba(140,200,255,.65)}" +
     "#gsim .chip.on{background:rgba(90,160,255,.22);color:#e8f4ff;border-color:rgba(140,200,255,.7)}" +
     "#gsim .fps{font:600 11px/1 Consolas,monospace;color:#7fd6a8;min-width:46px;text-align:center}" +
-    "#gsim .body{display:none;flex-wrap:wrap;gap:6px;margin-bottom:6px;max-width:min(420px,92vw)}" +
+    "#gsim .body{display:none;flex-wrap:wrap;gap:6px;margin-bottom:6px;max-width:min(520px,92vw)}" +
     "#gsim.open .body{display:flex}" +
     "#gsim .rng{display:flex;align-items:center;gap:7px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 9px;margin-bottom:6px}" +
     "#gsim .rng span{font:600 11px/1 inherit;color:#9fc4ee;white-space:nowrap}" +
     "#gsim input[type=range]{width:110px;accent-color:#5aa0ff}" +
-    "@media(max-width:700px){#gsim{right:6px;bottom:66px}#gsim .chip{padding:7px 9px;font-size:11px}#gsim .rng input[type=range]{width:88px}}";
+    "@media(max-width:700px){#gsim{right:6px;top:58px;bottom:auto}#gsim .rng{display:none}#gsim.open .rng{display:flex}#gsim .body{max-width:92vw}#gsim .chip{padding:7px 9px;font-size:11px}#gsim .rng input[type=range]{width:88px}}";
   document.head.appendChild(css);
 
   var root = document.createElement("div");
