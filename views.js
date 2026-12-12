@@ -692,6 +692,8 @@
   readHash();
   window.garageNumbers = { show: function () { togglePanel(true); }, tour: startTour, stopTour: stopTour, share: shareLink };
   window.garageCam = { fly: fly };
+  /* the chart history, so the CSV export can carry the same numbers */
+  window.garageHistory = function () { return HIST.slice(); };
 })();
 
 /* ==========================================================================
@@ -811,4 +813,171 @@
   }
 
   window.garageKeys = { undo: undo, home: home };
+})();
+
+/* ==========================================================================
+   City Garage - the session log, the exports and the warning line
+   The panel already shows the live counts. This block adds what happened while
+   the page was open, how long that has been, a warning when the garage fills
+   up, and two buttons that take the numbers away as a file.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || !cam.target) return;
+  var panel = document.getElementById("gnum");
+  if (!panel || typeof stats !== "function") return;
+
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(m) { if (typeof toast === "function") toast(m); }
+
+  var css = document.createElement("style");
+  css.textContent = [
+    "#gnum{max-height:calc(100vh - 32px);overflow:auto}",
+    "#gnum .gwarn{margin-top:9px;padding:6px 9px;border-radius:8px;font-size:11.5px;display:none}",
+    "#gnum .gwarn.on{display:block;color:#1a0505;font-weight:700;background:linear-gradient(90deg,#ffb340,#ff7a5a)}",
+    "#gnum .glog{margin-top:9px;border-top:1px solid rgba(96,214,255,.16);padding-top:7px}",
+    "#gnum .glog h4{margin:0 0 5px;font:600 9px/1 Consolas,monospace;letter-spacing:1.4px;color:#5d7fa8;text-transform:uppercase}",
+    "#gnum .glog ul{margin:0;padding:0;list-style:none;max-height:96px;overflow:auto}",
+    "#gnum .glog li{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#a9bedb;padding:2px 0;border-bottom:1px solid rgba(96,214,255,.07)}",
+    "#gnum .glog li b{color:#cfe8ff;font:600 11px/1.5 Consolas,monospace}",
+    "#gnum .glog li.fresh{color:#8ef3ff}",
+    "#gnum .gexp{display:flex;gap:6px;margin-top:9px}",
+    "#gnum .gexp button{flex:1}"
+  ].join("");
+  document.head.appendChild(css);
+
+  var warn = document.createElement("div");
+  warn.className = "gwarn";
+  panel.appendChild(warn);
+
+  var logBox = document.createElement("div");
+  logBox.className = "glog";
+  logBox.innerHTML = '<h4>اللي حصل من ساعة ما فتحت</h4><ul id="gLogList"></ul>';
+  panel.appendChild(logBox);
+  var logList = logBox.querySelector("#gLogList");
+
+  var expBox = document.createElement("div");
+  expBox.className = "gexp";
+  expBox.innerHTML = '<button type="button" class="ghost" id="gCsv">CSV</button>' +
+                     '<button type="button" class="ghost" id="gPng">الصورة</button>';
+  panel.appendChild(expBox);
+
+  /* --------------------------- the event log ------------------------------ */
+  var events = [], prev = null, started = Date.now();
+
+  function stamp(t) {
+    var d = new Date(t);
+    function two(n) { return (n < 10 ? "٠" : "") + num(n); }
+    return two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds());
+  }
+
+  function push(text) {
+    events.unshift({ t: Date.now(), text: text });
+    if (events.length > 40) events.pop();
+    paintLog();
+  }
+
+  function paintLog() {
+    var rows = events.slice(0, 8);
+    logList.innerHTML = rows.map(function (e, i) {
+      return '<li' + (i === 0 ? ' class="fresh"' : "") + '><span>' + e.text +
+        '</span><b>' + stamp(e.t) + '</b></li>';
+    }).join("");
+  }
+
+  /* the page already counts what came in and what went out, so the log is read
+     from those numbers instead of hooking the simulation */
+  function tick() {
+    var s = stats();
+    var now = { occ: s.occ, free: s.free, inside: s.inside, entered: s.entered,
+                exited: s.exited, waiting: s.waiting };
+    if (prev) {
+      if (now.entered > prev.entered) push("عربية دخلت · بقى " + num(now.inside) + " جوه");
+      if (now.exited > prev.exited) push("عربية خرجت · بقى " + num(now.inside) + " جوه");
+      if (now.occ > prev.occ && now.entered === prev.entered) push("عربية ركنت · " + num(now.free) + " فاضي");
+      if (now.occ < prev.occ && now.exited === prev.exited) push("مكان فضى · " + num(now.free) + " فاضي");
+      if (now.free === 0 && prev.free > 0) push("الجراج امتلا");
+      if (now.free > 0 && prev.free === 0) push("فيه مكان فاضي تاني");
+    } else {
+      push("فتحت الصفحة · " + num(now.free) + " مكان فاضي");
+    }
+    prev = now;
+
+    /* the warning line: silent until the garage is nearly full */
+    var ratio = s.total ? s.occ / s.total : 0;
+    if (s.free === 0) {
+      warn.textContent = "الجراج مليان · " + num(s.waiting) + " عربية مستنية بره";
+      warn.classList.add("on");
+    } else if (ratio >= 0.9) {
+      warn.textContent = "قريب من الامتلاء · فاضل " + num(s.free) + " مكان بس";
+      warn.classList.add("on");
+    } else {
+      warn.classList.remove("on");
+    }
+
+    /* how long the page has been open, in the note line */
+    var mins = Math.floor((Date.now() - started) / 60000);
+    var secs = Math.floor((Date.now() - started) / 1000) % 60;
+    if (openLine) openLine.textContent = num(mins) + ":" + (secs < 10 ? "٠" : "") + num(secs);
+  }
+
+  var openLine = null;
+  var note = document.getElementById("gNote");
+  if (note) {
+    var line = document.createElement("div");
+    line.style.marginTop = "6px";
+    line.innerHTML = 'الصفحة مفتوحة من <b id="gUp">٠:٠٠</b>';
+    note.parentNode.insertBefore(line, note.nextSibling);
+    openLine = line.querySelector("#gUp");
+  }
+
+  /* ------------------------------ the exports ----------------------------- */
+  function save(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function stampName() {
+    var d = new Date();
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + "-" +
+           two(d.getHours()) + two(d.getMinutes());
+  }
+
+  document.getElementById("gCsv").addEventListener("click", function () {
+    var s = stats();
+    var lines = ["city garage session", "taken," + new Date().toISOString()];
+    lines.push("total," + s.total + ",occupied," + s.occ + ",free," + s.free);
+    lines.push("inside," + s.inside + ",entered," + s.entered + ",exited," + s.exited);
+    lines.push("upper deck," + s.total2 + ",occupied," + s.occ2 + ",free," + s.free2);
+    lines.push("");
+    lines.push("time,occupied,free");
+    if (typeof window.garageHistory === "function") {
+      window.garageHistory().forEach(function (h) {
+        lines.push(new Date(h.t).toISOString() + "," + h.occ + "," + h.free);
+      });
+    }
+    save(new Blob([lines.join("\n")], { type: "text/csv" }), "city-garage-" + stampName() + ".csv");
+    say("اتنزّل ملف الأرقام");
+  });
+
+  document.getElementById("gPng").addEventListener("click", function () {
+    var cv = document.getElementById("gSpark");
+    if (!cv) return;
+    cv.toBlob(function (b) {
+      save(b, "city-garage-chart-" + stampName() + ".png");
+      say("اتنزّلت صورة الرسم");
+    }, "image/png");
+  });
+
+  paintLog();
+  tick();
+  setInterval(tick, 1000);
+  window.garageLog = { events: function () { return events.slice(); } };
 })();
