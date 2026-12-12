@@ -267,4 +267,88 @@
     li.innerHTML = '<kbd>S</kbd><span>save a view</span><kbd>A</kbd><span>next view</span><kbd>E</kbd><span>export a clip</span>';
     hudList.appendChild(li);
   }
+
+  /* --------------------------- small additions --------------------------
+     Four things from the project list that need no new machinery: a speed
+     slider where the speed is already shown, a button that saves a picture of
+     the scene, Arabic names on the eight camera presets, and a link across to
+     the other project.
+     -------------------------------------------------------------------- */
+  var statBox = document.getElementById("stats");
+  var spdOut = document.getElementById("sSpd");
+  if (statBox && spdOut && typeof simSpeed !== "undefined") {
+    var wrap = document.createElement("div");
+    wrap.id = "mspeed";
+    var lab = document.createElement("span");
+    lab.textContent = "السرعة";
+    var rng = document.createElement("input");
+    rng.type = "range";
+    rng.min = "0"; rng.max = "100"; rng.step = "1"; rng.value = "40";
+    rng.setAttribute("aria-label", "سرعة المحاكاة");
+    /* the slider is even steps of feel, not of numbers: 0.25x at one end,
+       8x at the other, 1x a little left of the middle */
+    function toSpeed(v) { return Math.pow(2, (v / 100) * 5 - 2); }
+    rng.addEventListener("input", function () {
+      simSpeed = Math.round(toSpeed(+rng.value) * 100) / 100;
+    });
+    wrap.appendChild(lab);
+    wrap.appendChild(rng);
+    var head = statBox.querySelector(".shead");
+    if (head && head.parentNode) head.parentNode.insertBefore(wrap, head.nextSibling);
+    else statBox.appendChild(wrap);
+
+    var scss = document.createElement("style");
+    scss.textContent =
+      "#mspeed { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; }" +
+      "#mspeed span { font: 600 10px/1 'Segoe UI', Tahoma, Arial, sans-serif; letter-spacing: .5px; color: #7fa8cc; }" +
+      "#mspeed input { flex: 1 1 auto; min-width: 0; height: 18px; accent-color: #5ad2ff; background: transparent; }";
+    document.head.appendChild(scss);
+  }
+
+  var btnShot = null;
+  if (strip) {
+    btnShot = document.createElement("button");
+    btnShot.className = "mtbtn";
+    btnShot.type = "button";
+    btnShot.textContent = "صورة";
+    btnShot.title = "تحفظ صورة PNG للمشهد";
+    btnShot.addEventListener("click", function () {
+      try {
+        var url = canvas.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "city-garage.png";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+        say("الصورة نزلت");
+      } catch (e) { say("المتصفح منع حفظ الصورة"); }
+    });
+    strip.appendChild(btnShot);
+  }
+
+  /* the eight presets are numbers only; the name each one jumps to is on the
+     button, so a phone visitor knows what "6" is before pressing it */
+  var PRESET_AR = {
+    "1": "نظرة عامة", "2": "مسقط علوي", "3": "بوابة الدخول", "4": "بوابة الخروج",
+    "5": "مستوى الممر", "6": "الدور العلوي", "7": "الرامب الحلزوني", "8": "مصعد العربيات"
+  };
+  if (strip) {
+    Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
+      var t = (b.textContent || "").trim();
+      if (PRESET_AR[t]) b.title = "منظر " + t + " · " + PRESET_AR[t];
+    });
+  }
+
+  /* the two projects should find each other */
+  var credit = document.getElementById("credit");
+  if (credit && !credit.querySelector('a[href*="lumi-3d-robot"]')) {
+    var lumi = document.createElement("a");
+    lumi.href = "https://mi2584728-code.github.io/lumi-3d-robot/";
+    lumi.target = "_blank";
+    lumi.rel = "noopener";
+    lumi.textContent = "Lumi robot";
+    credit.appendChild(lumi);
+  }
+
 })();
