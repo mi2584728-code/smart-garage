@@ -171,6 +171,15 @@
     }
   });
 
+  /* the saved-views file drives the same recorder: it asks whether a clip is
+     playing before it moves the camera, and starts one before it exports */
+  window.garageReplay = {
+    hasClip: function () { return !!(clip && !clip.recording && clip.frames.length > 1); },
+    isPlaying: function () { return playing; },
+    start: function () { startPlay(); },
+    stop: function () { if (playing) stopPlay(); }
+  };
+
   /* a clip made on a phone can be replayed after a rotation, so nothing here
      depends on the window size */
 })();
