@@ -438,7 +438,8 @@
     "#gkeys td:first-child{width:38%;color:#ffd79a;font:600 11.5px/1.6 Consolas,monospace;white-space:nowrap}",
     "#gkeys td:last-child{color:#a9bedb}",
     "#gkeys .close{margin-top:12px;width:100%}",
-    "@media (max-width:759px){#gnum{left:10px;right:10px;width:auto;bottom:auto;top:96px;max-height:46vh;overflow:auto}}"
+    "@media (max-width:1000px){#gnum{left:10px;right:10px;width:auto;top:auto;bottom:214px;max-height:calc(100vh - 250px);overflow:auto}}",
+    "@media (max-width:1000px) and (orientation:landscape){#gnum{bottom:74px;max-height:calc(100vh - 120px)}}"
   ].join("");
   document.head.appendChild(css);
 
