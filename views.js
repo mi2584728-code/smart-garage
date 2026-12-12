@@ -1094,3 +1094,174 @@
     }
   }, 1000);
 })();
+
+/* ==========================================================================
+   20) A SMALL CONTROL STRIP FOR THE SIMULATION ITSELF
+       Rain strength, freezing the cars, stepping a single frame, filling the
+       garage, emptying it, sending everybody home, jumping the camera to the
+       car nearest the entry gate, and a real frame-rate readout.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof stats !== "function" || typeof cars === "undefined") return;
+
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+
+  var css = document.createElement("style");
+  css.textContent =
+    "#gsim{position:fixed;left:10px;bottom:10px;z-index:44;font-family:inherit;direction:rtl}" +
+    "#gsim .bar{display:flex;align-items:center;gap:6px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 8px;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35)}" +
+    "#gsim .chip{font:600 11px/1 Consolas,monospace;color:#9fc4ee;background:transparent;border:1px solid rgba(120,180,255,.3);border-radius:7px;padding:6px 9px;cursor:pointer}" +
+    "#gsim .chip:hover{color:#dff0ff;border-color:rgba(140,200,255,.65)}" +
+    "#gsim .chip.on{background:rgba(90,160,255,.22);color:#e8f4ff;border-color:rgba(140,200,255,.7)}" +
+    "#gsim .fps{font:600 11px/1 Consolas,monospace;color:#7fd6a8;min-width:46px;text-align:center}" +
+    "#gsim .body{display:none;flex-wrap:wrap;gap:6px;margin-bottom:6px;max-width:min(420px,92vw)}" +
+    "#gsim.open .body{display:flex}" +
+    "#gsim .rng{display:flex;align-items:center;gap:7px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 9px;margin-bottom:6px}" +
+    "#gsim .rng span{font:600 11px/1 inherit;color:#9fc4ee;white-space:nowrap}" +
+    "#gsim input[type=range]{width:110px;accent-color:#5aa0ff}" +
+    "@media(max-width:700px){#gsim{left:6px;bottom:64px}#gsim .chip{padding:7px 9px;font-size:11px}}";
+  document.head.appendChild(css);
+
+  var root = document.createElement("div");
+  root.id = "gsim";
+  root.innerHTML =
+    '<div class="rng"><span>شدة المطر</span><input id="gsimRain" type="range" min="0" max="100" step="5" value="100"><b id="gsimRainV" style="font:600 11px/1 Consolas,monospace;color:#cfe8ff;min-width:30px;text-align:left">١٠٠٪</b></div>' +
+    '<div class="body">' +
+      '<button class="chip" id="gsimFreeze" type="button">تجميد العربية</button>' +
+      '<button class="chip" id="gsimStep" type="button">خطوة واحدة</button>' +
+      '<button class="chip" id="gsimFill" type="button">املا الجراج</button>' +
+      '<button class="chip" id="gsimEmpty" type="button">فضّي الجراج</button>' +
+      '<button class="chip" id="gsimOut" type="button">خرّج الكل</button>' +
+      '<button class="chip" id="gsimNear" type="button">أقرب عربية للبوابة</button>' +
+    '</div>' +
+    '<div class="bar"><button class="chip" id="gsimToggle" type="button">🎚 تحكم</button><span class="fps" id="gsimFps">—</span></div>';
+  document.body.appendChild(root);
+
+  var $ = function (id) { return root.querySelector("#" + id); };
+  var btnToggle = $("gsimToggle"), btnFreeze = $("gsimFreeze"), btnStep = $("gsimStep");
+  var btnFill = $("gsimFill"), btnEmpty = $("gsimEmpty"), btnOut = $("gsimOut"), btnNear = $("gsimNear");
+  var rng = $("gsimRain"), rngV = $("gsimRainV"), fpsEl = $("gsimFps");
+
+  /* the strip starts closed on a phone so it never covers the garage */
+  if (window.innerWidth >= 760) root.classList.add("open");
+  btnToggle.addEventListener("click", function () {
+    root.classList.toggle("open");
+    btnToggle.classList.toggle("on", root.classList.contains("open"));
+  });
+  if (root.classList.contains("open")) btnToggle.classList.add("on");
+
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  /* ---- rain strength: hide the tail of the drop list and slow what is left -- */
+  function setRain(pct) {
+    pct = Math.max(0, Math.min(100, pct));
+    var keep = Math.round(NRAIN * pct / 100);
+    for (var i = 0; i < NRAIN; i++) {
+      if (i < keep) { rainFade[i * 2] = 0.0; rainFade[i * 2 + 1] = 0.17; }
+      else { rainFade[i * 2] = 0.0; rainFade[i * 2 + 1] = 0.0; }
+    }
+    rainOn = pct > 0;
+    rngV.textContent = num(pct) + "٪";
+  }
+  rng.addEventListener("input", function () { setRain(+rng.value); });
+  setRain(100);
+
+  /* ---- freeze only the cars: the camera and the orbit keys keep working ---- */
+  btnFreeze.addEventListener("click", function () {
+    paused = !paused;
+    btnFreeze.classList.toggle("on", paused);
+    say(paused ? "العربيات واقفة" : "العربيات ماشية");
+  });
+
+  /* ---- one frame while paused ---- */
+  btnStep.addEventListener("click", function () {
+    if (!paused) { say("شغّل التجميد الأول"); return; }
+    paused = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { paused = true; });
+    });
+    say("خطوة");
+  });
+
+  /* ---- fill every free bay, the same way the page's own prefill does ---- */
+  btnFill.addEventListener("click", function () {
+    var before = stats().occ;
+    if (typeof prefill === "function") prefill(999);
+    var after = stats().occ;
+    say(after > before ? "دخلت " + num(after - before) + " عربية" : "الجراج مليان");
+  });
+
+  /* ---- empty it: parked cars vanish, the bays go free again ---- */
+  btnEmpty.addEventListener("click", function () {
+    var n = 0;
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state !== "parked") continue;
+      if (c.bay) { c.bay.state = 0; c.bay.car = null; c.bay = null; }
+      c.state = "gone"; n++;
+    }
+    say(n ? "خرجت " + num(n) + " عربية" : "مفيش عربيات راكنة");
+  });
+
+  /* ---- send everybody out through the normal exit path ---- */
+  btnOut.addEventListener("click", function () {
+    var n = 0;
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state !== "parked") continue;
+      c.dwell = 0.01; n++;
+    }
+    say(n ? num(n) + " عربية طالعة" : "مفيش عربيات راكنة");
+  });
+
+  /* ---- fly to the car nearest the entry gate ---- */
+  btnNear.addEventListener("click", function () {
+    var best = null, bd = 1e9;
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state === "gone") continue;
+      var d = Math.abs(c.x - GATE_X);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (!best) { say("مفيش عربية جوه"); return; }
+    if (window.garageCam && window.garageCam.fly) {
+      window.garageCam.fly({ yaw: cam.yaw, pitch: 0.42, dist: 20,
+        tx: best.x, ty: (best.y || 0) + 1.1, tz: best.z }, 700);
+    }
+    say("عربية رقم " + num(best.id));
+  });
+
+  /* ---- a real frame rate, measured here rather than guessed ---- */
+  var frames = 0, t0 = performance.now();
+  (function tick(now) {
+    frames++;
+    if (now - t0 >= 500) {
+      var f = Math.round(frames * 1000 / (now - t0));
+      fpsEl.textContent = num(f) + " إطار";
+      frames = 0; t0 = now;
+    }
+    requestAnimationFrame(tick);
+  })(performance.now());
+
+  /* ---- three fingers on the canvas: rain on or off (item 8) ---- */
+  var touches = 0;
+  window.addEventListener("touchstart", function (e) {
+    touches = e.touches.length;
+    if (touches === 3) {
+      rainOn = !rainOn;
+      setRain(rainOn ? 100 : 0);
+      rng.value = rainOn ? 100 : 0;
+      say(rainOn ? "المطر شغال" : "المطر وقف");
+    }
+  }, { passive: true });
+
+  window.garageSim = {
+    rain: setRain,
+    freeze: function (v) { paused = !!v; btnFreeze.classList.toggle("on", paused); },
+    fill: function () { if (typeof prefill === "function") prefill(999); },
+    empty: function () { btnEmpty.click(); }
+  };
+})();
