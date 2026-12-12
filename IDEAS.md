@@ -10,12 +10,12 @@ decision).
 ## Controls and input
 
 [x] 1. A speed slider instead of the plus and minus buttons
-[ ] 2. Arrow keys on the page move the camera, not only drag
+[x] 2. Arrow keys on the page move the camera, not only drag
 [ ] 3. A joystick-style pan pad for touch devices
 [ ] 4. Pinch to zoom on touch (already in mobile.js) documented on the page
 [x] 5. A keyboard shortcut list shown inside the page, not only in the HUD
-[ ] 6. An undo for the last camera move
-[ ] 7. A double tap on the canvas to reset the camera to the overview
+[x] 6. An undo for the last camera move
+[x] 7. A double tap on the canvas to reset the camera to the overview
 [ ] 8. A three-finger tap that toggles the rain
 [ ] 9. A long press on a bay that parks the nearest car there
 [ ] 10. A 'follow this car' button inside the follow banner
