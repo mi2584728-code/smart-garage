@@ -777,19 +777,25 @@
 
   /* ---------------------- a double tap that goes home --------------------- */
   if (canvas) {
-    var lastTap = 0, lx = 0, ly = 0;
-    canvas.addEventListener("pointerup", function (e) {
-      if (e.isPrimary === false) { lastTap = 0; return; }
+    var lastTap = 0, lx = 0, ly = 0, wentHome = 0;
+    function goHome() {
       var now = Date.now();
-      if (now - lastTap < 340 && Math.abs(e.clientX - lx) < 26 && Math.abs(e.clientY - ly) < 26) {
-        lastTap = 0;
-        free();
-        home();
-        say("رجعت للمنظر العام · اضغط مرتين في أي وقت");
-        return;
-      }
+      if (now - wentHome < 500) return;      /* one trip per double tap */
+      wentHome = now;
+      lastTap = 0;
+      free();
+      home();
+      say("رجعت للمنظر العام · اضغط مرتين في أي وقت");
+    }
+    canvas.addEventListener("pointerup", function (e) {
+      /* a second finger belongs to a pinch, not to a double tap */
+      if (e.pointerType === "touch" && e.isPrimary === false) { lastTap = 0; return; }
+      var now = Date.now();
+      if (now - lastTap < 340 && Math.abs(e.clientX - lx) < 26 && Math.abs(e.clientY - ly) < 26) { goHome(); return; }
       lastTap = now; lx = e.clientX; ly = e.clientY;
     });
+    /* the browser's own double click, which is what a mouse actually sends */
+    canvas.addEventListener("dblclick", function (e) { e.preventDefault(); goHome(); });
   }
 
   /* ------------------------ the undo button in the panel ------------------ */
