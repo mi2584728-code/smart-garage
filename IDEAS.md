@@ -226,14 +226,14 @@ Total so far: 98 items.
 [ ] 178. A 'free on this deck' number in the deck view
 [ ] 179. A bay list that can be sorted by how long it has been occupied
 [ ] 180. A table of the cars inside, with the bay each one took
-[ ] 181. An export of the session numbers as CSV
-[ ] 182. An export of the occupancy chart as PNG
-[ ] 183. A small log of the last ten events (entered, parked, left)
+[x] 181. An export of the session numbers as CSV
+[x] 182. An export of the occupancy chart as PNG
+[x] 183. A small log of the last ten events (entered, parked, left)
 [ ] 184. A filter on that log by car type
 [ ] 185. A pause that freezes the numbers as well as the scene
 [ ] 186. A reset of the counters without reloading the page
-[ ] 187. A note that says how long the page has been open
-[ ] 188. A warning row when the garage is over ninety percent full
+[x] 187. A note that says how long the page has been open
+[x] 188. A warning row when the garage is over ninety percent full
 [ ] 189. A row that counts the cars waiting outside
 [ ] 190. A per-gate count of cars through the entry and the exit
 [ ] 191. A 'time to find a bay' average
