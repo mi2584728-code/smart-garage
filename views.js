@@ -26,6 +26,7 @@
      rows it had before these five were added, instead of a sixth row with a
      single button in it */
   css.textContent = ".mtbtn.vfull { color: #04121f; background: linear-gradient(180deg, rgba(126, 234, 255, .96), rgba(64, 186, 232, .96)); border-color: #8ef3ff; }" +
+    ".mtbtn.rec { color: #1a0505; background: linear-gradient(180deg, #ff9a9a, #e04b4b); border-color: #ffc0c0; }" +
     ".mtbtn.vfull:active { background: rgba(255, 255, 255, .92); }" +
     "@media (max-width: 759px) and (orientation: portrait) {" +
     "#mtouch { grid-template-columns: repeat(6, minmax(0, 1fr)); }" +
