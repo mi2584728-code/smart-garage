@@ -202,7 +202,8 @@
       lastUrl = URL.createObjectURL(lastBlob);
       if (btnExp) { btnExp.textContent = "حفظ ⤓"; btnExp.classList.remove("rec"); }
       download();
-      say("الفيديو جاهز · " + (lastBlob.size / 1048576).toFixed(1) + " ميغا");
+      var kb = lastBlob.size / 1024;
+      say("الفيديو جاهز · " + (kb >= 1024 ? (kb / 1024).toFixed(1) + " ميغا" : Math.round(kb) + " ك.ب"));
       clearTimeout(revertTimer);
       revertTimer = setTimeout(function () {
         lastBlob = null;
