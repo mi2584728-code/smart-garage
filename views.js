@@ -1111,7 +1111,7 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#gsim{position:fixed;left:10px;bottom:10px;z-index:44;font-family:inherit;direction:rtl}" +
+    "#gsim{position:fixed;right:12px;bottom:12px;z-index:44;font-family:inherit;direction:rtl}" +
     "#gsim .bar{display:flex;align-items:center;gap:6px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 8px;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35)}" +
     "#gsim .chip{font:600 11px/1 Consolas,monospace;color:#9fc4ee;background:transparent;border:1px solid rgba(120,180,255,.3);border-radius:7px;padding:6px 9px;cursor:pointer}" +
     "#gsim .chip:hover{color:#dff0ff;border-color:rgba(140,200,255,.65)}" +
@@ -1122,7 +1122,7 @@
     "#gsim .rng{display:flex;align-items:center;gap:7px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 9px;margin-bottom:6px}" +
     "#gsim .rng span{font:600 11px/1 inherit;color:#9fc4ee;white-space:nowrap}" +
     "#gsim input[type=range]{width:110px;accent-color:#5aa0ff}" +
-    "@media(max-width:700px){#gsim{left:6px;bottom:64px}#gsim .chip{padding:7px 9px;font-size:11px}}";
+    "@media(max-width:700px){#gsim{right:6px;bottom:66px}#gsim .chip{padding:7px 9px;font-size:11px}#gsim .rng input[type=range]{width:88px}}";
   document.head.appendChild(css);
 
   var root = document.createElement("div");
@@ -1197,11 +1197,16 @@
   /* ---- empty it: parked cars vanish, the bays go free again ---- */
   btnEmpty.addEventListener("click", function () {
     var n = 0;
-    for (var i = 0; i < cars.length; i++) {
+    /* a parked car has no leg, so it cannot be flagged "gone" and left for the
+       simulation to step: it would be stepped once with an empty leg. Take it
+       straight out of the list instead, and let go of anything holding it. */
+    for (var i = cars.length - 1; i >= 0; i--) {
       var c = cars[i];
       if (c.state !== "parked") continue;
       if (c.bay) { c.bay.state = 0; c.bay.car = null; c.bay = null; }
-      c.state = "gone"; n++;
+      if (cam.car === c) { cam.car = null; cam.mode = "orbit"; }
+      if (typeof LIFT !== "undefined" && LIFT.car === c) LIFT.car = null;
+      cars.splice(i, 1); n++;
     }
     say(n ? "خرجت " + num(n) + " عربية" : "مفيش عربيات راكنة");
   });
@@ -1238,13 +1243,18 @@
   var frames = 0, t0 = performance.now();
   (function tick(now) {
     frames++;
-    if (now - t0 >= 500) {
+    if (now - t0 >= 2000) {
       var f = Math.round(frames * 1000 / (now - t0));
-      fpsEl.textContent = num(f) + " إطار";
+      fpsEl.textContent = f > 0 ? num(f) + " إطار" : "—";
+      fpsEl.title = f > 0 ? "القياس من المتصفح نفسه" : "المتصفح واقف مش بيرسم";
       frames = 0; t0 = now;
     }
     requestAnimationFrame(tick);
   })(performance.now());
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) fpsEl.textContent = "—";
+    frames = 0; t0 = performance.now();
+  });
 
   /* ---- three fingers on the canvas: rain on or off (item 8) ---- */
   var touches = 0;
