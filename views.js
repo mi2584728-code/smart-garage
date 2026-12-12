@@ -471,6 +471,7 @@
     var s = stats();
     total = s.total || bays.length;
     if (s.occ > peak) peak = s.occ;
+    if (!HIST.length) HIST.push({ t: Date.now() - 6000, occ: s.occ, free: s.free });
     HIST.push({ t: Date.now(), occ: s.occ, free: s.free });
     var cut = Date.now() - SPAN;
     while (HIST.length && HIST[0].t < cut) HIST.shift();
@@ -495,8 +496,10 @@
       sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
     }
     if (HIST.length < 2) return;
-    var t1 = Date.now(), t0 = t1 - SPAN, mx = Math.max(total, 1);
-    function px(p) { return ((p.t - t0) / SPAN) * w; }
+    /* while the page is younger than the window the line fills the box, so a
+       visitor who just arrived still sees a chart instead of a stub on the right */
+    var t1 = Date.now(), t0 = Math.min(HIST[0].t, t1 - 1000), mx = Math.max(total, 1);
+    function px(p) { return ((p.t - t0) / Math.max(1, t1 - t0)) * w; }
     function py(p) { return h - (p.occ / mx) * (h - 6) - 3; }
     var g = sctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, "rgba(110,231,255,.34)");
