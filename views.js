@@ -902,7 +902,8 @@
       return filter === "all" || e.kind === filter;
     }).slice(0, 8);
     if (!rows.length) {
-      logList.innerHTML = '<li><span style="color:#5d7fa8">مفيش حاجة من النوع ده لسه</span><b></b></li>';
+      var msg = filter === "all" ? "اللوج فاضي · أي حاجة تحصل هتظهر هنا" : "مفيش حاجة من النوع ده لسه";
+      logList.innerHTML = '<li><span style="color:#5d7fa8">' + msg + '</span><b></b></li>';
       return;
     }
     logList.innerHTML = rows.map(function (e, i) {
