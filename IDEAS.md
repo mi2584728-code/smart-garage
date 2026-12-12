@@ -13,7 +13,7 @@ decision).
 [ ] 2. Arrow keys on the page move the camera, not only drag
 [ ] 3. A joystick-style pan pad for touch devices
 [ ] 4. Pinch to zoom on touch (already in mobile.js) documented on the page
-[ ] 5. A keyboard shortcut list shown inside the page, not only in the HUD
+[x] 5. A keyboard shortcut list shown inside the page, not only in the HUD
 [ ] 6. An undo for the last camera move
 [ ] 7. A double tap on the canvas to reset the camera to the overview
 [ ] 8. A three-finger tap that toggles the rain
@@ -25,7 +25,7 @@ decision).
 [ ] 14. A 'send every parked car out' button
 [ ] 15. A 'fill the garage' button that spawns cars to capacity
 [ ] 16. A 'empty the garage' button for a clean demo
-[ ] 17. A shortcut that cycles through the eight presets automatically
+[x] 17. A shortcut that cycles through the eight presets automatically
 [ ] 18. A shortcut that jumps to the car nearest the entry gate
 [ ] 19. A pad that orbits the camera with one thumb, zoom with two
 [ ] 20. A gesture that opens the matrix inspector with two fingers
@@ -130,3 +130,13 @@ decision).
 [ ] 98. The page readable at 200% zoom
 
 Total so far: 98 items.
+
+## Added this round
+
+[x] 99. A numbers panel with the occupancy chart for the last three minutes
+[x] 100. A free and occupied split for each deck, with a bar for each
+[x] 101. A bay finder: type a bay number and the camera flies to it
+[x] 102. A nearest free bay button that measures from where the camera looks
+[x] 103. A share link that carries the camera position in the URL
+[x] 104. The peak occupancy since the page loaded
+[x] 105. The panel opens on wide screens and stays behind a button on phones
