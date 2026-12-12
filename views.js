@@ -845,7 +845,13 @@
     "#gnum .glog li b{color:#cfe8ff;font:600 11px/1.5 Consolas,monospace}",
     "#gnum .glog li.fresh{color:#8ef3ff}",
     "#gnum .gexp{display:flex;gap:6px;margin-top:9px}",
-    "#gnum .gexp button{flex:1}"
+    "#gnum .gexp button{flex:1}",
+    "#gnum .glog h4 button{float:left;padding:2px 7px;border-radius:6px;cursor:pointer;font:600 10px/1.4 inherit;color:#a9bedb;background:rgba(96,214,255,.1);border:1px solid rgba(96,214,255,.3)}",
+    "#gnum .gchips{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}",
+    "#gnum .gchips button{padding:3px 7px;border-radius:7px;cursor:pointer;font:600 10.5px/1.3 inherit;color:#a9bedb;background:rgba(96,214,255,.08);border:1px solid rgba(96,214,255,.22)}",
+    "#gnum .gchips button.on{color:#04121f;background:linear-gradient(180deg,rgba(126,234,255,.96),rgba(64,186,232,.96));border-color:#8ef3ff}",
+    "#gnum .glegend{margin-top:5px;font-size:10.5px;color:#7d94b8;display:flex;align-items:center;gap:6px}",
+    "#gnum .glegend u{display:inline-block;width:16px;height:3px;border-radius:2px;background:#6ee7ff;text-decoration:none}"
   ].join("");
   document.head.appendChild(css);
 
@@ -855,7 +861,16 @@
 
   var logBox = document.createElement("div");
   logBox.className = "glog";
-  logBox.innerHTML = '<h4>اللي حصل من ساعة ما فتحت</h4><ul id="gLogList"></ul>';
+  logBox.innerHTML =
+    '<h4>اللي حصل من ساعة ما فتحت <button type="button" id="gLogClear" title="يمسح اللوج">مسح</button></h4>' +
+    '<div class="gchips" id="gChips">' +
+      '<button type="button" data-k="all" class="on">الكل</button>' +
+      '<button type="button" data-k="in">دخلت</button>' +
+      '<button type="button" data-k="out">خرجت</button>' +
+      '<button type="button" data-k="park">ركنت</button>' +
+      '<button type="button" data-k="warn">تحذير</button>' +
+    '</div>' +
+    '<ul id="gLogList"></ul>';
   panel.appendChild(logBox);
   var logList = logBox.querySelector("#gLogList");
 
@@ -874,14 +889,22 @@
     return two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds());
   }
 
-  function push(text) {
-    events.unshift({ t: Date.now(), text: text });
+  var filter = "all";
+
+  function push(kind, text) {
+    events.unshift({ t: Date.now(), kind: kind, text: text });
     if (events.length > 40) events.pop();
     paintLog();
   }
 
   function paintLog() {
-    var rows = events.slice(0, 8);
+    var rows = events.filter(function (e) {
+      return filter === "all" || e.kind === filter;
+    }).slice(0, 8);
+    if (!rows.length) {
+      logList.innerHTML = '<li><span style="color:#5d7fa8">مفيش حاجة من النوع ده لسه</span><b></b></li>';
+      return;
+    }
     logList.innerHTML = rows.map(function (e, i) {
       return '<li' + (i === 0 ? ' class="fresh"' : "") + '><span>' + e.text +
         '</span><b>' + stamp(e.t) + '</b></li>';
@@ -895,14 +918,14 @@
     var now = { occ: s.occ, free: s.free, inside: s.inside, entered: s.entered,
                 exited: s.exited, waiting: s.waiting };
     if (prev) {
-      if (now.entered > prev.entered) push("عربية دخلت · بقى " + num(now.inside) + " جوه");
-      if (now.exited > prev.exited) push("عربية خرجت · بقى " + num(now.inside) + " جوه");
-      if (now.occ > prev.occ && now.entered === prev.entered) push("عربية ركنت · " + num(now.free) + " فاضي");
-      if (now.occ < prev.occ && now.exited === prev.exited) push("مكان فضى · " + num(now.free) + " فاضي");
-      if (now.free === 0 && prev.free > 0) push("الجراج امتلا");
-      if (now.free > 0 && prev.free === 0) push("فيه مكان فاضي تاني");
+      if (now.entered > prev.entered) push("in", "عربية دخلت · بقى " + num(now.inside) + " جوه");
+      if (now.exited > prev.exited) push("out", "عربية خرجت · بقى " + num(now.inside) + " جوه");
+      if (now.occ > prev.occ && now.entered === prev.entered) push("park", "عربية ركنت · " + num(now.free) + " فاضي");
+      if (now.occ < prev.occ && now.exited === prev.exited) push("free", "مكان فضى · " + num(now.free) + " فاضي");
+      if (now.free === 0 && prev.free > 0) push("warn", "الجراج امتلا");
+      if (now.free > 0 && prev.free === 0) push("warn", "فيه مكان فاضي تاني");
     } else {
-      push("فتحت الصفحة · " + num(now.free) + " مكان فاضي");
+      push("start", "فتحت الصفحة · " + num(now.free) + " مكان فاضي");
     }
     prev = now;
 
@@ -975,6 +998,31 @@
       save(b, "city-garage-chart-" + stampName() + ".png");
       say("اتنزّلت صورة الرسم");
     }, "image/png");
+  });
+
+  /* the legend sits under the chart so the line is never a mystery */
+  var gl = panel.querySelector(".gl");
+  if (gl && !panel.querySelector(".glegend")) {
+    var lg = document.createElement("div");
+    lg.className = "glegend";
+    lg.innerHTML = '<u></u><span>الخط = الأماكن المشغولة · آخر ٣ دقايق</span>';
+    gl.parentNode.insertBefore(lg, gl.nextSibling);
+  }
+
+  panel.querySelector("#gChips").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    filter = b.getAttribute("data-k") || "all";
+    [].forEach.call(panel.querySelectorAll("#gChips button"), function (x) {
+      x.classList.toggle("on", x === b);
+    });
+    paintLog();
+  });
+
+  panel.querySelector("#gLogClear").addEventListener("click", function () {
+    events.length = 0;
+    paintLog();
+    say("اتمسح اللوج");
   });
 
   paintLog();
