@@ -409,13 +409,13 @@
     "letter-spacing:1.6px;color:#5d7fa8;text-transform:uppercase;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(96,214,255,.16)}",
     "#gnum .gh b{color:#6ee7ff;font-weight:600}",
     "#gnum canvas{display:block;width:100%;height:44px;background:rgba(3,7,18,.6);border:1px solid rgba(96,214,255,.14);border-radius:9px}",
-    "#gnum .gl{display:flex;justify-content:space-between;margin-top:5px;font:500 10px/1 Consolas,monospace;color:#7d94b8}",
-    "#gnum .gk{margin-top:9px}",
+    "#gnum .gl{display:flex;justify-content:space-between;margin-top:3px;font:500 10px/1 Consolas,monospace;color:#7d94b8}",
+    "#gnum .gk{margin-top:6px}",
     "#gnum .gk .gr{display:flex;justify-content:space-between;font-size:11.5px;color:#a9bedb;margin-bottom:3px}",
     "#gnum .gk .gr b{color:#cfe8ff;font:600 11.5px/1 Consolas,monospace}",
     "#gnum .gbar{height:7px;border-radius:4px;background:rgba(96,214,255,.13);overflow:hidden}",
     "#gnum .gbar u{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#3ee98a,#ffb340);transition:width .4s ease}",
-    "#gnum .grow{display:flex;gap:6px;margin-top:10px}",
+    "#gnum .grow{display:flex;gap:6px;margin-top:7px}",
     "#gnum input{flex:1;min-width:0;padding:6px 9px;border-radius:8px;color:#e8f6ff;font:600 12px/1.2 Consolas,monospace;",
     "background:rgba(3,7,18,.72);border:1px solid rgba(96,214,255,.24);outline:none;text-transform:uppercase}",
     "#gnum input::placeholder{color:#5d7fa8;text-transform:none;font-weight:400}",
@@ -424,7 +424,7 @@
     "background:linear-gradient(180deg,rgba(126,234,255,.96),rgba(64,186,232,.96));border:1px solid #8ef3ff}",
     "#gnum button.ghost{color:#a9bedb;background:rgba(96,214,255,.1);border-color:rgba(96,214,255,.3)}",
     "#gnum button:active{background:rgba(255,255,255,.92)}",
-    "#gnum .gnote{margin-top:8px;font-size:11px;color:#7d94b8;line-height:1.5}",
+    "#gnum .gnote{margin-top:5px;font-size:10.5px;color:#7d94b8;line-height:1.45}",
     "#gnum .gnote b{color:#ffd79a;font-weight:600}",
     "#gkeys{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;",
     "background:rgba(4,8,18,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}",
@@ -839,7 +839,7 @@
     "#gnum canvas{box-sizing:border-box}",
     "#gnum .gwarn{margin-top:9px;padding:6px 9px;border-radius:8px;font-size:11.5px;display:none}",
     "#gnum .gwarn.on{display:block;color:#1a0505;font-weight:700;background:linear-gradient(90deg,#ffb340,#ff7a5a)}",
-    "#gnum .glog{margin-top:7px;border-top:1px solid rgba(96,214,255,.16);padding-top:6px}",
+    "#gnum .glog{margin-top:5px;border-top:1px solid rgba(96,214,255,.16);padding-top:5px}",
     "#gnum .glog h4{margin:0 0 5px;font:600 9px/1 Consolas,monospace;letter-spacing:1.4px;color:#5d7fa8;text-transform:uppercase}",
     "#gnum .glog ul{margin:0;padding:0;list-style:none;max-height:58px;overflow:auto}",
     "#gnum .glog li{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#a9bedb;padding:2px 0;border-bottom:1px solid rgba(96,214,255,.07)}",
@@ -853,7 +853,7 @@
     "#gnum .gchips{display:flex;gap:3px;margin-bottom:5px;flex-wrap:nowrap}",
     "#gnum .gchips button{flex:1;padding:2px 3px;border-radius:6px;cursor:pointer;font:600 10px/1.35 inherit;color:#a9bedb;background:rgba(96,214,255,.08);border:1px solid rgba(96,214,255,.22);white-space:nowrap}",
     "#gnum .gchips button.on{color:#04121f;background:linear-gradient(180deg,rgba(126,234,255,.96),rgba(64,186,232,.96));border-color:#8ef3ff}",
-    "#gnum .glegend{margin-top:5px;font-size:10.5px;color:#7d94b8;display:flex;align-items:center;gap:6px}",
+    "#gnum .glegend{margin-top:3px;font-size:10px;color:#7d94b8;display:flex;align-items:center;gap:6px;white-space:nowrap}",
     "#gnum .glegend u{display:inline-block;width:16px;height:3px;border-radius:2px;background:#6ee7ff;text-decoration:none}"
   ].join("");
   document.head.appendChild(css);
@@ -1054,9 +1054,9 @@
 
   var row = document.createElement("div");
   row.className = "row gfind";
-  row.innerHTML = '<span>متوسط وقت إيجاد مكان</span><b id="gFindAvg">—</b>';
+  row.innerHTML = '<span>وقت إيجاد مكان</span><b id="gFindAvg">—</b>';
   var css = document.createElement("style");
-  css.textContent = "#gnum .gfind{display:flex;justify-content:space-between;font-size:11.5px;color:#a9bedb;margin-top:6px}" +
+  css.textContent = "#gnum .gfind{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:11px;color:#a9bedb;margin-top:5px}" +
     "#gnum .gfind b{color:#cfe8ff;font:600 11.5px/1 Consolas,monospace}";
   document.head.appendChild(css);
 
