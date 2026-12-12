@@ -25,7 +25,9 @@
   /* the row now carries twenty-six buttons: six columns keep it at the five
      rows it had before these five were added, instead of a sixth row with a
      single button in it */
-  css.textContent = "@media (max-width: 759px) and (orientation: portrait) {" +
+  css.textContent = ".mtbtn.vfull { color: #04121f; background: linear-gradient(180deg, rgba(126, 234, 255, .96), rgba(64, 186, 232, .96)); border-color: #8ef3ff; }" +
+    ".mtbtn.vfull:active { background: rgba(255, 255, 255, .92); }" +
+    "@media (max-width: 759px) and (orientation: portrait) {" +
     "#mtouch { grid-template-columns: repeat(6, minmax(0, 1fr)); }" +
     ".mtbtn { font-size: 10px; }" +
     "#follow { bottom: 214px; } #toast { bottom: 214px; } }";
