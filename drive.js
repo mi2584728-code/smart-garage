@@ -309,7 +309,18 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
     var strip = document.getElementById("mtouch");
     if (strip) strip.style.display = on ? "none" : "";
     keys.up = keys.down = keys.left = keys.right = false;
-    if (on) { driveCam = true; bCam.classList.add("down"); }
+    if (on) {
+      driveCam = true;
+      bCam.classList.add("down");
+      // On a narrow screen the chase camera starts behind the car straight
+      // away instead of swinging round from the old view, so the car is never
+      // left half off the edge of a phone screen.
+      if (window.innerWidth < 760) {
+        cam.yaw = -CAR.heading - Math.PI;
+        cam.pitch = 0.30;
+        cam.dist = Math.max(11, Math.min(18, cam.dist));
+      }
+    }
     else { gateForced = 0; bGate.textContent = "Gate"; }
     toast(on ? "You are driving  ·  gate and camera on the right" : "Back to the simulation");
   }
