@@ -834,7 +834,7 @@
 
   var css = document.createElement("style");
   css.textContent = [
-    "#gnum{max-height:calc(100vh - 460px);min-height:180px;overflow-y:auto;overflow-x:hidden}",
+    "#gnum{box-sizing:border-box;max-height:calc(100vh - 470px);min-height:180px;overflow-y:auto;overflow-x:hidden}",
     "@media (max-width:1000px){#gnum{max-height:calc(100vh - 420px)}}",
     "#gnum canvas{box-sizing:border-box}",
     "#gnum .gwarn{margin-top:9px;padding:6px 9px;border-radius:8px;font-size:11.5px;display:none}",
