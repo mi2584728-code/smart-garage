@@ -847,6 +847,8 @@
     "#gnum .glog li.fresh{color:#8ef3ff}",
     "#gnum .gexp{display:flex;gap:6px;margin-top:9px}",
     "#gnum .gexp button{flex:1}",
+    "#gnum .gexp.inhead{margin:0;gap:4px}",
+    "#gnum .gexp.inhead button{flex:0 0 auto;padding:2px 6px;font:600 9.5px/1.35 inherit;color:#a9bedb;background:rgba(96,214,255,.1);border-color:rgba(96,214,255,.3)}",
     "#gnum .glog h4 button{float:left;padding:2px 7px;border-radius:6px;cursor:pointer;font:600 10px/1.4 inherit;color:#a9bedb;background:rgba(96,214,255,.1);border:1px solid rgba(96,214,255,.3)}",
     "#gnum .gchips{display:flex;gap:3px;margin-bottom:5px;flex-wrap:nowrap}",
     "#gnum .gchips button{flex:1;padding:2px 3px;border-radius:6px;cursor:pointer;font:600 10px/1.35 inherit;color:#a9bedb;background:rgba(96,214,255,.08);border:1px solid rgba(96,214,255,.22);white-space:nowrap}",
@@ -879,7 +881,9 @@
   expBox.className = "gexp";
   expBox.innerHTML = '<button type="button" class="ghost" id="gCsv">CSV</button>' +
                      '<button type="button" class="ghost" id="gPng">الصورة</button>';
-  panel.appendChild(expBox);
+  var gh = panel.querySelector(".gh");
+  if (gh) { expBox.classList.add("inhead"); gh.appendChild(expBox); }
+  else panel.appendChild(expBox);
 
   /* --------------------------- the event log ------------------------------ */
   var events = [], prev = null, started = Date.now();
@@ -1031,4 +1035,62 @@
   tick();
   setInterval(tick, 1000);
   window.garageLog = { events: function () { return events.slice(); } };
+})();
+
+/* ==========================================================================
+   City Garage - how long a car takes to find a bay
+   The log already notices a car coming in and a bay being taken. This block
+   pairs the two and keeps a running average, which is the number a real garage
+   would care about most.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var panel = document.getElementById("gnum");
+  if (!panel || typeof stats !== "function") return;
+
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+
+  var row = document.createElement("div");
+  row.className = "row gfind";
+  row.innerHTML = '<span>متوسط وقت إيجاد مكان</span><b id="gFindAvg">—</b>';
+  var css = document.createElement("style");
+  css.textContent = "#gnum .gfind{display:flex;justify-content:space-between;font-size:11.5px;color:#a9bedb;margin-top:6px}" +
+    "#gnum .gfind b{color:#cfe8ff;font:600 11.5px/1 Consolas,monospace}";
+  document.head.appendChild(css);
+
+  /* put it under the uptime line, above the log */
+  var logBox = panel.querySelector(".glog");
+  if (logBox && logBox.parentNode === panel) panel.insertBefore(row, logBox);
+  else panel.appendChild(row);
+
+  var el = row.querySelector("#gFindAvg");
+  var lastIn = 0, waiting = [], total = 0, count = 0, prev = null;
+
+  setInterval(function () {
+    var s = stats();
+    var now = { occ: s.occ, entered: s.entered, exited: s.exited, inside: s.inside };
+    if (prev) {
+      /* a car came through the entry: start the clock for it */
+      var cameIn = now.entered - prev.entered;
+      for (var i = 0; i < cameIn; i++) waiting.push(Date.now());
+      /* a bay got taken: the oldest car still looking is the one that found it */
+      if (now.occ > prev.occ && now.entered === prev.entered && waiting.length) {
+        var t0 = waiting.shift();
+        var dt = (Date.now() - t0) / 1000;
+        if (dt >= 0 && dt < 600) { total += dt; count++; }
+      }
+      /* a car left without parking: drop the oldest clock so the queue stays honest */
+      var wentOut = now.exited - prev.exited;
+      for (var j = 0; j < wentOut && waiting.length; j++) waiting.shift();
+    }
+    prev = now;
+    if (count) {
+      var avg = total / count;
+      el.textContent = num(Math.round(avg)) + " ث · " + num(count) + " عربية";
+    } else {
+      el.textContent = waiting.length ? "مستنية · " + num(waiting.length) : "—";
+    }
+  }, 1000);
 })();
