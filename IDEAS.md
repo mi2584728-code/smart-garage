@@ -236,7 +236,7 @@ Total so far: 98 items.
 [x] 188. A warning row when the garage is over ninety percent full
 [ ] 189. A row that counts the cars waiting outside
 [ ] 190. A per-gate count of cars through the entry and the exit
-[ ] 191. A 'time to find a bay' average
+[x] 191. A 'time to find a bay' average
 [ ] 192. A comparison of the two decks on one bar
 [ ] 193. A tiny map that shows occupied bays as dots
 [ ] 194. A click on that map that flies the camera to that bay
@@ -544,5 +544,5 @@ Total so far: 98 items.
 [x] 451. Chips that filter the event log by what happened
 [x] 452. A clear button for the event log
 [x] 453. An empty state that says so instead of showing nothing
-[ ] 454. The panel is one screen too tall at 900 pixels; move the two export buttons into the header row
+[x] 454. The panel is one screen too tall at 900 pixels; move the two export buttons into the header row
 [ ] 455. Show the last event on one line when the panel is collapsed
