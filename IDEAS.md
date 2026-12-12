@@ -544,3 +544,5 @@ Total so far: 98 items.
 [x] 451. Chips that filter the event log by what happened
 [x] 452. A clear button for the event log
 [x] 453. An empty state that says so instead of showing nothing
+[ ] 454. The panel is one screen too tall at 900 pixels; move the two export buttons into the header row
+[ ] 455. Show the last event on one line when the panel is collapsed
