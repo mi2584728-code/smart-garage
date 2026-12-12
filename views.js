@@ -580,6 +580,8 @@
     "<tr><td>R</td><td>المطر</td></tr>" +
     "<tr><td>H</td><td>إخفاء اللوحات</td></tr>" +
     "<tr><td>I</td><td>لوحة الأرقام</td></tr>" +
+    "<tr><td>الأسهم</td><td>تحريك نقطة النظر على الأرض</td></tr>" +
+    "<tr><td>Z</td><td>رجوع لآخر حركة كاميرا</td></tr>" +
     "<tr><td>?</td><td>هذه القائمة</td></tr>" +
     "</table><button type=\"button\" class=\"close\" id=\"gKeysX\">إغلاق</button></div>";
   document.body.appendChild(keysCard);
@@ -689,4 +691,118 @@
   setInterval(sample, STEP);
   readHash();
   window.garageNumbers = { show: function () { togglePanel(true); }, tour: startTour, stopTour: stopTour, share: shareLink };
+  window.garageCam = { fly: fly };
+})();
+
+/* ==========================================================================
+   City Garage - camera keys, an undo and a double tap that goes home
+   The arrow keys walk the point the camera looks at, Z steps back through the
+   last camera moves, and a double tap or double click on the canvas returns to
+   the overview. Nothing here touches the simulation.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || !cam.target) return;
+  var canvas = document.getElementById("glcanvas");
+  var strip = document.getElementById("mtouch");
+  function say(m) { if (typeof toast === "function") toast(m); }
+  function home() { if (typeof preset === "function") preset(1); }
+
+  /* every one of these moves the camera, so the intro and the auto orbit have
+     to stand down first or they fight the visitor for the camera */
+  function free() {
+    if (typeof INTRO !== "undefined") INTRO.on = false;
+    if (cam.car) { cam.car = null; cam.mode = "orbit"; }
+    if (typeof setCine === "function") setCine(false);
+    cam.auto = false; cam.idle = 0;
+  }
+
+  function snap() {
+    return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist,
+             tx: cam.target[0], ty: cam.target[1], tz: cam.target[2] };
+  }
+  function same(a, b) {
+    return !!a && !!b &&
+      Math.abs(a.yaw - b.yaw) < 1e-4 && Math.abs(a.pitch - b.pitch) < 1e-4 &&
+      Math.abs(a.dist - b.dist) < 1e-3 && Math.abs(a.tx - b.tx) < 1e-3 &&
+      Math.abs(a.ty - b.ty) < 1e-3 && Math.abs(a.tz - b.tz) < 1e-3;
+  }
+  var fly = (window.garageCam && window.garageCam.fly) || function (v) {
+    cam.yaw = v.yaw; cam.pitch = v.pitch; cam.dist = v.dist;
+    cam.target[0] = v.tx; cam.target[1] = v.ty; cam.target[2] = v.tz;
+  };
+
+  /* ------------------------- the trail of camera moves -------------------- */
+  var trail = [], last = null, flying = 0;
+  setInterval(function () {
+    if (flying) return;
+    if (typeof INTRO !== "undefined" && INTRO.on) return;
+    if (cam.car || cam.mode !== "orbit") return;
+    var s = snap();
+    if (!last) { last = s; return; }
+    if (!same(s, last)) { trail.push(last); if (trail.length > 40) trail.shift(); }
+    last = s;
+  }, 600);
+
+  function undo() {
+    if (!trail.length) { say("مفيش حركة كاميرا أرجعلها"); return; }
+    var v = trail.pop();
+    last = v; flying = 1;
+    free();
+    fly(v, 700);
+    setTimeout(function () { flying = 0; }, 900);
+    say("رجعت للحركة اللي قبلها");
+  }
+
+  /* ------------------------------ the arrow keys -------------------------- */
+  var STEP = 0.09;   /* of the camera distance, per press */
+  addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    var k = e.key;
+    if (k === "z" || k === "Z") { e.preventDefault(); undo(); return; }
+    if (!/^Arrow(Up|Down|Left|Right)$/.test(k)) return;
+    e.preventDefault();
+    free();
+    var y = cam.yaw, st = cam.dist * STEP;
+    var fx = -Math.sin(y), fz = -Math.cos(y);   /* where the camera looks */
+    var rx = Math.cos(y), rz = -Math.sin(y);    /* to the right of that */
+    if (k === "ArrowUp") { cam.target[0] += fx * st; cam.target[2] += fz * st; }
+    if (k === "ArrowDown") { cam.target[0] -= fx * st; cam.target[2] -= fz * st; }
+    if (k === "ArrowRight") { cam.target[0] += rx * st; cam.target[2] += rz * st; }
+    if (k === "ArrowLeft") { cam.target[0] -= rx * st; cam.target[2] -= rz * st; }
+    cam.idle = 0;
+  }, true);
+
+  /* ---------------------- a double tap that goes home --------------------- */
+  if (canvas) {
+    var lastTap = 0, lx = 0, ly = 0;
+    canvas.addEventListener("pointerup", function (e) {
+      if (e.isPrimary === false) { lastTap = 0; return; }
+      var now = Date.now();
+      if (now - lastTap < 340 && Math.abs(e.clientX - lx) < 26 && Math.abs(e.clientY - ly) < 26) {
+        lastTap = 0;
+        free();
+        home();
+        say("رجعت للمنظر العام · اضغط مرتين في أي وقت");
+        return;
+      }
+      lastTap = now; lx = e.clientX; ly = e.clientY;
+    });
+  }
+
+  /* ------------------------ the undo button in the panel ------------------ */
+  var row = document.querySelector("#gnum .grow");
+  if (row && !document.getElementById("gUndo")) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ghost";
+    b.id = "gUndo";
+    b.textContent = "رجوع";
+    b.addEventListener("click", undo);
+    row.appendChild(b);
+  }
+
+  window.garageKeys = { undo: undo, home: home };
 })();
