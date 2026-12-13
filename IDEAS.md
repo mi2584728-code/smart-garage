@@ -345,7 +345,7 @@ Total so far: 98 items.
 
 ## Teaching and the course story
 
-[ ] 277. A guided mode that walks through one concept at a time
+[x] 277. A guided mode that walks through one concept at a time
 [ ] 278. A step that shows a single triangle before the whole scene
 [ ] 279. A step that shows the square as two triangles
 [ ] 280. A step that shows translation only, with the matrix on screen
@@ -354,18 +354,18 @@ Total so far: 98 items.
 [ ] 283. A step that composes all three and shows the order matters
 [ ] 284. A step that shows the view matrix moving the world, not the camera
 [ ] 285. A step that shows the projection changing the field of view
-[ ] 286. A step that shows orthographic next to perspective
-[ ] 287. A step that shows a texture being sampled
-[ ] 288. A step that shows the light calculation on one face
+[x] 286. A step that shows orthographic next to perspective
+[x] 287. A step that shows a texture being sampled
+[x] 288. A step that shows the light calculation on one face
 [ ] 289. A step that shows the shadow map as a texture
 [ ] 290. A step that shows the bloom pass as three images
-[ ] 291. A caption under each step, one sentence long
-[ ] 292. A 'next' and 'back' pair that never leaves the scene broken
-[ ] 293. A resume point, so a demo can stop and pick up later
-[ ] 294. A presenter view with the notes for each step
-[ ] 295. A timer that shows how long the demo has been running
-[ ] 296. A checklist of what to show in the five-minute demo
-[ ] 297. A print sheet of the demo steps
+[x] 291. A caption under each step, one sentence long
+[x] 292. A 'next' and 'back' pair that never leaves the scene broken
+[x] 293. A resume point, so a demo can stop and pick up later
+[x] 294. A presenter view with the notes for each step
+[x] 295. A timer that shows how long the demo has been running
+[x] 296. A checklist of what to show in the five-minute demo
+[x] 297. A print sheet of the demo steps
 [!] 298. The demo script in his own words, which he has to approve
 [!] 299. A recording of the demo for the portfolio entry
 [!] 300. A decision on whether the teaching mode ships on the public page or a second page
