@@ -301,11 +301,11 @@ Total so far: 98 items.
 [ ] 238. A comment at the top of each file saying what it owns
 [x] 239. A guard so each extras file can be removed without breaking the page
 [ ] 240. A tiny test page that runs the maths helpers and prints pass or fail
-[ ] 241. A test for the bay id parser
-[ ] 242. A test for the camera fly, checking the end position
-[ ] 243. A test that the numbers panel reads the same counts as the HUD
+[x] 241. A test for the bay id parser
+[x] 242. A test for the camera fly, checking the end position
+[x] 243. A test that the numbers panel reads the same counts as the HUD
 [ ] 244. A lint pass with no unused variables
-[ ] 245. A strict mode check on every file
+[x] 245. A strict mode check on every file
 [ ] 246. A note in the README about the load order of the scripts
 [x] 247. A version stamp in the page, so a cached copy is obvious
 [x] 248. A cache-busting query on the script tags
