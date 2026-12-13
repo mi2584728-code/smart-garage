@@ -148,10 +148,10 @@ Total so far: 98 items.
 [ ] 108. A patrol drone that follows a fixed route with a lamp
 [ ] 109. Cars that queue in a real line instead of overlapping
 [ ] 110. A car that gives up and leaves when the garage is full
-[ ] 111. A statistics line for the average time a car spends inside
-[ ] 112. A 'rush hour' mode that triples the arrival rate for a minute
-[ ] 113. A 'quiet night' mode with two cars an hour
-[ ] 114. A weather switch that makes cars drive slower in the rain
+[x] 111. A statistics line for the average time a car spends inside
+[x] 112. A 'rush hour' mode that triples the arrival rate for a minute
+[x] 113. A 'quiet night' mode with two cars an hour
+[x] 114. A weather switch that makes cars drive slower in the rain
 [ ] 115. Wet tyres that leave a short track on the floor
 [ ] 116. A car that parks badly on purpose, as a joke, in one bay
 [ ] 117. A tow truck that clears a bay
@@ -174,7 +174,7 @@ Total so far: 98 items.
 [ ] 134. A car wash that a car can enter, as an extra building
 [ ] 135. A second exit that opens when the queue is long
 [ ] 136. A queue length shown above the gate
-[ ] 137. A per-row fill level in the map panel
+[x] 137. A per-row fill level in the map panel
 [ ] 138. A car type mix that can be changed from the page
 [ ] 139. A big car that needs two bays and cannot fit
 [ ] 140. A motorcycle bay row for the corner spaces
@@ -207,11 +207,11 @@ Total so far: 98 items.
 [ ] 163. A reflection of the car colours on the wet floor
 [ ] 164. A camera shake when a car passes close
 [ ] 165. A cheap ambient occlusion pass in the bay corners
-[ ] 166. A colour grading switch (warm, cold, neutral)
-[ ] 167. A vignette that can be turned off
-[ ] 168. A screenshot mode that hides every overlay
+[x] 166. A colour grading switch (warm, cold, neutral)
+[x] 167. A vignette that can be turned off
+[x] 168. A screenshot mode that hides every overlay
 [ ] 169. A resolution scale slider for slow machines
-[ ] 170. A frame-time graph in a corner
+[x] 170. A frame-time graph in a corner
 [ ] 171. A draw-call counter, as a teaching number
 [ ] 172. A triangle counter, likewise
 [ ] 173. A shader source viewer for the object shader
