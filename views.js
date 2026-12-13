@@ -2334,3 +2334,283 @@
   window.garageGL = { calls: function () { return lastCalls; }, tris: function () { return lastTris; },
     scale: function () { if (btnR) btnR.click(); return scales[si]; } };
 })();
+
+/* ==========================================================================
+   28) THE BAY MAP, THE SESSION FIGURES AND THE LAST ACCESSIBILITY PASS
+       A dot map of the bays that flies the camera where you click and warms up
+       where cars park most, the bays sorted by how long they have been taken,
+       a table of the cars inside, the average and busiest hour, the two decks
+       on one bar, a demo-day preset, safe-area and pinch guards, a larger-font
+       switch, colour-blind colours, a reduce-motion switch, a live caption for
+       screen readers, a text alternative for the chart and a skip to the canvas.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || typeof stats !== "function") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  if (!body) return;
+
+  /* ---- the small CSS the rest of this block needs ---- */
+  var css = document.createElement("style");
+  css.textContent =
+    "#gsim{padding-bottom:env(safe-area-inset-bottom,0)}" +
+    "#gsim .bar{padding-bottom:calc(6px + env(safe-area-inset-bottom,0))}" +
+    "canvas{touch-action:none;-webkit-user-select:none;user-select:none}" +
+    "#gnum,body{-webkit-user-select:none;user-select:none}" +
+    "body.gbig #gnum .row,body.gbig #gsim .chip,body.gbig #gsim .gstat{font-size:13px!important}" +
+    "body.gbig #gnum b{font-size:14px!important}" +
+    "body.gcb .gl{color:#4aa3ff!important}body.gcb .go{color:#ff9f1c!important}" +
+    "#gbmap{display:block;margin:2px auto 6px;border-radius:8px;background:rgba(6,12,22,.6);" +
+      "border:1px solid rgba(120,180,255,.25);cursor:crosshair}" +
+    "#gbmapNote{font:600 9.5px/1.4 inherit;color:#7d93ad;text-align:center;margin-bottom:4px}";
+  document.head.appendChild(css);
+
+  function addBtn(label, id, aria) {
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = id; b.textContent = label;
+    b.setAttribute("aria-label", aria || label);
+    body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 176, 177, 189, 192: session figures ---- */
+  var occSamples = 0, occSum = 0, hourBuckets = {}, hourPeak = { h: 0, v: 0 };
+  var figLine = document.createElement("div");
+  figLine.style.cssText = "width:100%;font:600 10.5px/1.5 inherit;color:#9fc4ee";
+  body.appendChild(figLine);
+  var deckBar = document.createElement("div");
+  deckBar.style.cssText = "width:100%;font:600 10px/1.5 inherit;color:#9fc4ee";
+  body.appendChild(deckBar);
+  setInterval(function () {
+    var s = stats();
+    occSamples++; occSum += s.occ;
+    var mins = Math.floor((typeof simClock !== "undefined" ? simClock : 0) / 60);
+    var h = Math.floor(mins / 60) % 24;
+    hourBuckets[h] = (hourBuckets[h] || 0) + s.occ;
+    if (hourBuckets[h] > hourPeak.v) hourPeak = { h: h, v: hourBuckets[h] };
+    figLine.textContent = "متوسط الإشغال " + num(Math.round(occSum / Math.max(1, occSamples))) + "/" + num(s.total) +
+      " · أزحم ساعة " + num(("0" + hourPeak.h).slice(-2)) + ":٠٠ · مستنية بره " + num(s.waiting);
+
+    var a = s.total ? s.occ / s.total : 0, b2 = s.total2 ? s.occ2 / s.total2 : 0;
+    deckBar.innerHTML = '<div style="display:flex;align-items:center;gap:6px">' +
+      '<span style="width:46px">أرضي</span>' +
+      '<span style="flex:1;height:6px;background:rgba(120,180,255,.16);border-radius:3px;display:block;overflow:hidden">' +
+      '<i class="gl" style="display:block;height:100%;width:' + Math.round(a * 100) + '%;background:#5aa0ff"></i></span>' +
+      '<span style="width:40px;text-align:left">' + num(s.occ) + "/" + num(s.total) + '</span></div>' +
+      '<div style="display:flex;align-items:center;gap:6px">' +
+      '<span style="width:46px">علوي</span>' +
+      '<span style="flex:1;height:6px;background:rgba(120,180,255,.16);border-radius:3px;display:block;overflow:hidden">' +
+      '<i class="go" style="display:block;height:100%;width:' + Math.round(b2 * 100) + '%;background:#ff9f1c"></i></span>' +
+      '<span style="width:40px;text-align:left">' + num(s.occ2) + "/" + num(s.total2) + '</span></div>';
+  }, 1500);
+
+  /* ---- 193, 194, 195: a dot map that flies and shows where cars park ---- */
+  var parkedCount = {}, parkedSince = {};
+  var mapBox = document.createElement("div");
+  mapBox.style.cssText = "width:100%";
+  mapBox.innerHTML = '<canvas id="gbmap" width="260" height="130"></canvas>' +
+    '<div id="gbmapNote">اضغط على نقطة تروح للعربية · الغامق أكتر مكان بيتشغل</div>';
+  body.appendChild(mapBox);
+  var mapCv = mapBox.querySelector("#gbmap"), mapCtx = mapCv.getContext("2d");
+  var MAP = null;
+  function drawMap() {
+    var all = bays.concat(typeof LEVEL2 !== "undefined" ? LEVEL2 : []);
+    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i];
+      if (b.x < minX) minX = b.x; if (b.x > maxX) maxX = b.x;
+      if (b.zc < minZ) minZ = b.zc; if (b.zc > maxZ) maxZ = b.zc;
+    }
+    var pad = 10, w = mapCv.width - pad * 2, h = mapCv.height - pad * 2;
+    var sx = w / Math.max(1, maxX - minX), sz = h / Math.max(1, maxZ - minZ);
+    MAP = { minX: minX, minZ: minZ, sx: sx, sz: sz, pad: pad, all: all };
+    var maxCount = 1;
+    for (var k in parkedCount) maxCount = Math.max(maxCount, parkedCount[k]);
+    mapCtx.clearRect(0, 0, mapCv.width, mapCv.height);
+    for (var j = 0; j < all.length; j++) {
+      var bb = all[j];
+      var x = pad + (bb.x - minX) * sx, y = pad + (bb.zc - minZ) * sz;
+      var heat = (parkedCount[bb.id] || 0) / maxCount;
+      mapCtx.beginPath();
+      mapCtx.arc(x, y, 2.4, 0, Math.PI * 2);
+      mapCtx.fillStyle = bb.state
+        ? "rgba(255,120,110," + (0.55 + 0.45 * heat) + ")"
+        : "rgba(120,200,255," + (0.18 + 0.35 * heat) + ")";
+      mapCtx.fill();
+    }
+  }
+  setInterval(drawMap, 1400);
+  mapCv.addEventListener("click", function (e) {
+    if (!MAP) return;
+    var r = mapCv.getBoundingClientRect();
+    var mx = (e.clientX - r.left) * (mapCv.width / r.width);
+    var my = (e.clientY - r.top) * (mapCv.height / r.height);
+    var best = null, bd = 1e9;
+    for (var i = 0; i < MAP.all.length; i++) {
+      var b = MAP.all[i];
+      var x = MAP.pad + (b.x - MAP.minX) * MAP.sx, y = MAP.pad + (b.zc - MAP.minZ) * MAP.sz;
+      var d = (x - mx) * (x - mx) + (y - my) * (y - my);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (!best || bd > 400) return;
+    if (window.garageCam && window.garageCam.fly) {
+      window.garageCam.fly({ yaw: cam.yaw, pitch: 0.45, dist: 16,
+        tx: best.x, ty: (best.row && best.row.y) || 0, tz: best.zc }, 750);
+    }
+    say("مكان " + best.id);
+  });
+
+  /* ---- 179 and 180: the bays by time taken, and the cars inside ---- */
+  var btnList = addBtn("الركنة الأطول", "gblist", "رتب الأماكن بالمدة اللي واقفة فيها");
+  btnList.addEventListener("click", function () {
+    var old = document.getElementById("gblistBox");
+    if (old) { old.remove(); return; }
+    var now = Date.now(), rows = [];
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state !== "parked" || !c.bay) continue;
+      var since = parkedSince[c.id] ? Math.round((now - parkedSince[c.id]) / 1000) : 0;
+      rows.push({ bay: c.bay.id, car: c.id, secs: since });
+    }
+    rows.sort(function (a, b) { return b.secs - a.secs; });
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+      '<b style="color:#9fc4ee;font:600 12px Consolas,monospace">CARS INSIDE</b>' +
+      '<button id="gblistX" style="background:none;border:1px solid rgba(120,180,255,.4);color:#cfe8ff;' +
+      'border-radius:7px;padding:4px 9px;cursor:pointer;font:600 11px inherit">إغلاق</button></div>' +
+      '<table style="width:100%;border-collapse:collapse;font:600 10.5px inherit;color:#dff0ff">' +
+      '<tr style="color:#9fc4ee"><td style="padding:3px 5px">العربية</td><td>المكان</td><td>قاعدة</td></tr>';
+    for (var j = 0; j < rows.length; j++) {
+      html += '<tr><td style="padding:3px 5px;border-top:1px solid rgba(120,180,255,.15)">#' + num(rows[j].car) +
+        '</td><td style="border-top:1px solid rgba(120,180,255,.15)">' + rows[j].bay +
+        '</td><td style="border-top:1px solid rgba(120,180,255,.15)">' + num(rows[j].secs) + ' ث</td></tr>';
+    }
+    if (!rows.length) html += '<tr><td colspan="3" style="padding:8px;color:#7d93ad">مفيش عربيات راكنة دلوقتي</td></tr>';
+    html += '</table>';
+    var box = document.createElement("div");
+    box.id = "gblistBox";
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:57;max-width:min(560px,94vw);" +
+      "max-height:74vh;overflow:auto;background:rgba(6,12,22,.97);border:1px solid rgba(120,180,255,.4);" +
+      "border-radius:12px;padding:12px 14px;direction:rtl";
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    document.getElementById("gblistX").addEventListener("click", function () { box.remove(); });
+  });
+
+  /* ---- 197: a demo-day preset ---- */
+  var btnDemo = addBtn("يوم العرض", "gdemo", "جراج مليان وكاميرا حلوة للعرض");
+  btnDemo.addEventListener("click", function () {
+    if (typeof prefill === "function") prefill(999);
+    if (typeof rainOn !== "undefined") rainOn = true;
+    if (typeof INTRO !== "undefined") INTRO.on = false;
+    if (window.garageCam && window.garageCam.fly) {
+      window.garageCam.fly({ yaw: -0.62, pitch: 0.62, dist: 48, tx: 1, ty: 0, tz: 0 }, 900);
+    }
+    say("يوم العرض جاهز");
+  });
+
+  /* ---- 219: a reduce-motion switch ---- */
+  var stillOn = false;
+  var btnStill = addBtn("وقّف الحركة", "gstill", "اقفل الحركة التلقائية واللف");
+  btnStill.addEventListener("click", function () {
+    stillOn = !stillOn;
+    btnStill.classList.toggle("on", stillOn);
+    if (stillOn) {
+      if (typeof INTRO !== "undefined") INTRO.on = false;
+      cam.auto = false;
+      var orb = document.getElementById("gviewOrbit");
+      if (orb && orb.classList.contains("on")) orb.click();
+      say("الحركة وقفت");
+    } else say("الحركة رجعت");
+  });
+
+  /* ---- 223: colour-blind safe colours ---- */
+  var btnCb = addBtn("ألوان آمنة", "gcb", "بدّل ألوان فاضي ومشغول لألوان واضحة لكل النظر");
+  btnCb.addEventListener("click", function () {
+    document.body.classList.toggle("gcb");
+    btnCb.classList.toggle("on", document.body.classList.contains("gcb"));
+  });
+
+  /* ---- 224: a larger font for the HUD ---- */
+  var btnBig = addBtn("خط أكبر", "gbig", "كبّر خط الواجهة");
+  btnBig.addEventListener("click", function () {
+    document.body.classList.toggle("gbig");
+    btnBig.classList.toggle("on", document.body.classList.contains("gbig"));
+  });
+
+  /* ---- 220 and 222: a caption screen readers hear, and the chart in words ---- */
+  var cap = document.getElementById("gcap");
+  if (cap) { cap.setAttribute("aria-live", "polite"); cap.setAttribute("role", "status"); }
+  var chart = document.getElementById("gSpark");
+  if (chart) {
+    chart.setAttribute("role", "img");
+    setInterval(function () {
+      var s = stats();
+      chart.setAttribute("aria-label",
+        "مخطط الإشغال لآخر ثلاث دقايق: " + s.occ + " مكان مشغول من " + s.total + " في الطابق الأرضي، و" +
+        s.occ2 + " من " + s.total2 + " في العلوي.");
+    }, 4000);
+  }
+
+  /* ---- 225: a skip link that jumps to the scene ---- */
+  var skip2 = document.createElement("a");
+  skip2.href = "#glcanvas";
+  skip2.textContent = "تخطَّ للمشهد";
+  skip2.style.cssText = "position:fixed;top:-60px;left:12px;z-index:70;background:#0b1626;color:#dff0ff;" +
+    "padding:10px 14px;border-radius:0 0 10px 10px;font:600 12px inherit;text-decoration:none;" +
+    "border:1px solid rgba(120,180,255,.5)";
+  skip2.addEventListener("focus", function () { skip2.style.top = "0"; });
+  skip2.addEventListener("blur", function () { skip2.style.top = "-60px"; });
+  document.body.insertBefore(skip2, document.body.firstChild);
+  var cvEl = document.querySelector("canvas");
+  if (cvEl) { if (!cvEl.id) cvEl.id = "glcanvas"; cvEl.setAttribute("tabindex", "0"); }
+
+  /* ---- 210: an audit of tap targets under 40 pixels ---- */
+  var btnAudit = addBtn("قياس الزراير", "gaudit", "افحص كل زرار وأصغر من ٤٠ بكسل");
+  btnAudit.addEventListener("click", function () {
+    var small = [], nodes = document.querySelectorAll("button, a[href], input[type=range]");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i], r = n.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.height < 40 || r.width < 40) small.push((n.id || n.textContent.trim().slice(0, 12) || n.tagName) +
+        " (" + Math.round(r.width) + "×" + Math.round(r.height) + ")");
+    }
+    say(small.length ? num(small.length) + " زرار أصغر من ٤٠ · " + small.slice(0, 2).join("، ") : "كل الزراير ٤٠ بكسل أو أكتر");
+    window.__gSmall = small;
+  });
+
+  /* ---- 213: show the strip once on a first visit, then stay quiet ---- */
+  try {
+    if (!window.localStorage.getItem("garage.seenStrip")) {
+      strip.classList.add("open");
+      say("تحت فيه شريط تحكم، دوس 🎚");
+      window.localStorage.setItem("garage.seenStrip", "1");
+    }
+  } catch (e) {}
+
+  /* ---- 208: a pinch on the canvas must not zoom the page ---- */
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+  window.addEventListener("touchmove", function (e) {
+    if (e.touches.length > 1 && e.target === cvEl) e.preventDefault();
+  }, { passive: false });
+
+  /* ---- the parking history that feeds the heat map ---- */
+  setInterval(function () {
+    var now = Date.now(), live = {};
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state !== "parked" || !c.bay) continue;
+      live[c.id] = 1;
+      if (!parkedSince[c.id]) { parkedSince[c.id] = now; parkedCount[c.bay.id] = (parkedCount[c.bay.id] || 0) + 1; }
+    }
+    for (var k in parkedSince) if (!live[k]) delete parkedSince[k];
+  }, 2000);
+
+  window.garageMore = { demo: function () { btnDemo.click(); }, still: function () { btnStill.click(); },
+    audit: function () { btnAudit.click(); return window.__gSmall; } };
+})();
