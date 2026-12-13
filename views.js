@@ -1525,10 +1525,18 @@
 
   /* ---- 60: the same matrices as plain text, copyable ---- */
   function fmt(name, m) {
+    /* the renderer keeps its matrices as one flat 16-number array, so take it
+       four at a time; a nested 4x4 array would print the same way */
+    var flat = [];
+    if (m && m.length === 16 && typeof m[0] === "number") {
+      for (var k = 0; k < 16; k++) flat.push(m[k]);
+    } else if (m) {
+      for (var r = 0; r < m.length; r++) for (var c = 0; c < (m[r] || []).length; c++) flat.push(m[r][c]);
+    }
     var out = name + ":\n";
-    for (var i = 0; i < m.length; i++) {
+    for (var i = 0; i < flat.length; i += 4) {
       var rowv = [];
-      for (var j = 0; j < m[i].length; j++) rowv.push((+m[i][j]).toFixed(3).padStart(8));
+      for (var j = 0; j < 4 && i + j < flat.length; j++) rowv.push((+flat[i + j]).toFixed(3).padStart(9));
       out += rowv.join(" ") + "\n";
     }
     return out;
