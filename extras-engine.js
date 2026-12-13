@@ -1371,3 +1371,156 @@
   E.seed = function () { return simSeed; };
   E.startSeed = function () { return window.__startSeed || null; };
 })();
+
+/* ==========================================================================
+   BATCH 12 - a traffic light at the entry, a bay history strip, a measure
+   tool, an event log, and the camera as JSON.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof entryGate === "undefined") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var body = document.querySelector("#gsim .body");
+  function row(id, css) {
+    var d = document.createElement("div");
+    d.id = id;
+    d.style.cssText = css || "display:flex;align-items:center;gap:6px;margin:4px 0;font:12px system-ui,sans-serif;color:#cfe6ff";
+    if (body) body.appendChild(d);
+    return d;
+  }
+
+  /* ---- 457: the last few cars that used each bay --------------------- */
+  var hist = {};
+  var histBox = row("gbayhist", "font:11px/1.5 ui-monospace,monospace;color:#a9c6e2;margin:4px 0;max-height:90px;overflow:auto");
+  var lastSeen = {};
+  setInterval(function () {
+    var i, b;
+    for (i = 0; i < bays.length; i++) {
+      b = bays[i];
+      var id = b.car ? b.car.id : 0;
+      if (lastSeen[b.id] !== id) {
+        lastSeen[b.id] = id;
+        if (id) { (hist[b.id] = hist[b.id] || []).push(id); if (hist[b.id].length > 5) hist[b.id].shift(); }
+      }
+    }
+    var lines = [];
+    for (i = 0; i < bays.length && lines.length < 8; i++) {
+      b = bays[i];
+      if (hist[b.id] && hist[b.id].length) lines.push(b.id + ": #" + hist[b.id].slice(-3).join(" #"));
+    }
+    if (histBox) histBox.textContent = lines.join("   ");
+  }, 1200);
+
+  /* ---- 461: a traffic light at the entry with a countdown ------------ */
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try {
+      var g = entryGate, x = GATE_X + 1.4, z = ENTRY_Z + 3.4, open = g.open;
+      drawMesh(cubeMesh, M.mul(M.translate(x, 1.6, z), M.scale(0.18, 3.2, 0.18)), { color: [0.18, 0.20, 0.24] });
+      drawMesh(cubeMesh, M.mul(M.translate(x, 3.1, z), M.scale(0.42, 1.05, 0.32)), { color: [0.08, 0.09, 0.11] });
+      var lamps = [[3.45, [1, 0.15, 0.1], open < 0.35], [3.1, [1, 0.7, 0.1], open >= 0.35 && open < 0.8], [2.75, [0.2, 1, 0.35], open >= 0.8]];
+      for (var i = 0; i < lamps.length; i++) {
+        drawMesh(sphereMesh, M.mul(M.translate(x, lamps[i][0], z + 0.18), M.scale(0.19, 0.19, 0.19)),
+          { color: lamps[i][1], emissive: lamps[i][2] ? 2.2 : 0.05, noShadow: true });
+        if (lamps[i][2]) drawHalo([x, lamps[i][0], z + 0.2], 0.9, lamps[i][1], 0.6);
+      }
+      /* the countdown: eight small pips that fill as the barrier opens */
+      for (var k = 0; k < 8; k++) {
+        var on = k / 8 < open;
+        drawMesh(cubeMesh, M.mul(M.translate(x, 3.62, z + 0.1 + k * 0.055), M.scale(0.05, 0.05, 0.035)),
+          { color: on ? [0.3, 1, 0.5] : [0.12, 0.16, 0.2], emissive: on ? 1.4 : 0, noShadow: true });
+      }
+    } catch (e) { if (window.console) console.warn("light", e); }
+  };
+
+  /* ---- 468: a measure tool: click two cars and read the distance ----- */
+  var measuring = false, first = null;
+  var measureBtn = document.createElement("button");
+  measureBtn.type = "button"; measureBtn.className = "chip"; measureBtn.id = "gmeasure";
+  measureBtn.textContent = "قياس";
+  if (body) body.appendChild(measureBtn);
+  var readout = row("gmeasureout", "font:12px ui-monospace,monospace;color:#cfe6ff");
+  measureBtn.addEventListener("click", function () {
+    measuring = !measuring; first = null;
+    measureBtn.classList.toggle("on", measuring);
+    readout.textContent = measuring ? "دوس على عربيتين" : "";
+  });
+  function screenOf(c) {
+    var m = viewProj;
+    var cx = m[0] * c.x + m[4] * (c.y || 0) + m[8] * c.z + m[12];
+    var cy = m[1] * c.x + m[5] * (c.y || 0) + m[9] * c.z + m[13];
+    var cw = m[3] * c.x + m[7] * (c.y || 0) + m[11] * c.z + m[15];
+    if (cw <= 0.0001) return null;
+    return [(cx / cw * 0.5 + 0.5) * canvas.clientWidth, (1 - (cy / cw * 0.5 + 0.5)) * canvas.clientHeight];
+  }
+  canvas.addEventListener("click", function (ev) {
+    if (!measuring) return;
+    var best = null, bestD = 60;
+    for (var i = 0; i < cars.length; i++) {
+      var p = screenOf(cars[i]);
+      if (!p) continue;
+      var d = Math.hypot(p[0] - ev.clientX, p[1] - ev.clientY);
+      if (d < bestD) { bestD = d; best = cars[i]; }
+    }
+    if (!best) return;
+    if (!first) { first = best; readout.textContent = "من #" + best.id + " … دوس على التانية"; return; }
+    var mtr = Math.hypot(best.x - first.x, best.z - first.z);
+    readout.textContent = "المسافة بين #" + first.id + " و #" + best.id + ": " + mtr.toFixed(1) + " م";
+    first = null;
+  });
+
+  /* ---- 470: the last ten things that happened ------------------------ */
+  var log = [];
+  var logBox = document.createElement("div");
+  logBox.id = "geventlog";
+  logBox.style.cssText = "font:11px/1.5 ui-monospace,monospace;color:#a9c6e2;margin:4px 0;max-height:80px;overflow:auto";
+  if (body) body.appendChild(logBox);
+  var prev = null;
+  setInterval(function () {
+    var s = stats();
+    if (prev) {
+      if (s.entered > prev.entered) log.push("دخلت #" + s.entered);
+      if (s.exited > prev.exited) log.push("خرجت #" + s.exited);
+      if (s.occ > prev.occ) log.push("وقفت · مشغول " + s.occ);
+      if (s.occ < prev.occ) log.push("فاضي زاد · " + s.free);
+      if (s.waiting > prev.waiting) log.push("طابور " + s.waiting);
+      while (log.length > 10) log.shift();
+      logBox.innerHTML = log.map(function (l) { return "<div>" + l + "</div>"; }).join("");
+    }
+    prev = s;
+  }, 900);
+
+  /* ---- 471/472: the camera as JSON ---------------------------------- */
+  var camRow = row("gcamjson");
+  var copyCam = document.createElement("button");
+  copyCam.type = "button"; copyCam.className = "chip"; copyCam.id = "gcamcopy"; copyCam.textContent = "انسخ الكاميرا";
+  var camIn = document.createElement("input");
+  camIn.id = "gcamin"; camIn.type = "text"; camIn.placeholder = '{"yaw":0.6,"pitch":0.4,"dist":30}';
+  camIn.style.cssText = "width:150px;background:#0b1420;color:#cfe6ff;border:1px solid #24405e;border-radius:6px;padding:2px 4px;font:11px ui-monospace,monospace";
+  var applyCam = document.createElement("button");
+  applyCam.type = "button"; applyCam.className = "chip"; applyCam.id = "gcamapply"; applyCam.textContent = "طبّق";
+  camRow.appendChild(copyCam); camRow.appendChild(camIn); camRow.appendChild(applyCam);
+  function camJson() {
+    return JSON.stringify({ yaw: +cam.yaw.toFixed(3), pitch: +cam.pitch.toFixed(3), dist: +cam.dist.toFixed(2), tx: +camT[0].toFixed(2), ty: +camT[1].toFixed(2), tz: +camT[2].toFixed(2) });
+  }
+  copyCam.addEventListener("click", function () {
+    var s = camJson();
+    camIn.value = s;
+    if (navigator.clipboard) navigator.clipboard.writeText(s);
+    toast("اتنسخت");
+  });
+  applyCam.addEventListener("click", function () {
+    try {
+      var v = JSON.parse(camIn.value);
+      if (INTRO) INTRO.on = false;
+      if (garageCam && garageCam.fly) garageCam.fly({ yaw: v.yaw, pitch: v.pitch, dist: v.dist, tx: v.tx, ty: v.ty, tz: v.tz }, 500);
+      toast("الكاميرا اتظبطت");
+    } catch (e) { toast("JSON مش مفهوم"); }
+  });
+
+  E.camJson = camJson;
+  E.log = function () { return log.slice(); };
+  E.measureOn = function () { return measuring; };
+})();
