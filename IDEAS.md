@@ -184,8 +184,8 @@ Total so far: 98 items.
 
 [x] 141. A sun position that follows the time of day
 [x] 142. Shadows that soften as the sun goes down
-[ ] 143. A wet floor that reflects the neon signs
-[ ] 144. Rain that splashes on the deck floor
+[x] 143. A wet floor that reflects the neon signs
+[x] 144. Rain that splashes on the deck floor
 [x] 145. A fog distance slider
 [x] 146. Bloom strength that can be changed from the page
 [x] 147. A 'no bloom' switch for slow machines
@@ -194,7 +194,7 @@ Total so far: 98 items.
 [x] 150. A depth view, useful in a graphics class
 [x] 151. A grid overlay that shows the bay spacing
 [x] 152. The frustum drawn as lines for the current camera
-[ ] 153. A light helper that shows where each lamp points
+[x] 153. A light helper that shows where each lamp points
 [ ] 154. A texture switch that shows the raw bay texture
 [ ] 155. A mipmap toggle, to show what it changes
 [x] 156. An antialiasing note in the HUD when it is off
@@ -215,7 +215,7 @@ Total so far: 98 items.
 [x] 171. A draw-call counter, as a teaching number
 [x] 172. A triangle counter, likewise
 [x] 173. A shader source viewer for the object shader
-[ ] 174. A matrix inspector that follows the selected car
+[x] 174. A matrix inspector that follows the selected car
 [ ] 175. A second light colour preset for the lamps
 
 
@@ -252,29 +252,29 @@ Total so far: 98 items.
 
 [ ] 201. A landscape layout that keeps the strip to one row
 [x] 202. A safe-area inset under the strip on iPhones
-[ ] 203. A haptic tick when a bay is found
+[x] 203. A haptic tick when a bay is found
 [ ] 204. A swipe on the strip to reach the second page of buttons
-[ ] 205. A 'more' button that opens the rest in a sheet
-[ ] 206. A one-hand layout that moves the main three buttons to the right
+[x] 205. A 'more' button that opens the rest in a sheet
+[x] 206. A one-hand layout that moves the main three buttons to the right
 [ ] 207. A double tap on a bay that follows the car in it
 [x] 208. A pinch guard so the page does not zoom while orbiting
 [x] 209. A drag that does not select text on the page
 [x] 210. A tap target audit on every button under 40 pixels
 [ ] 211. A tablet layout between the phone and the desktop widths
-[ ] 212. A reduced strip on very small screens, five buttons only
+[x] 212. A reduced strip on very small screens, five buttons only
 [x] 213. A first-run hint that shows the strip once and then hides
-[ ] 214. A check that the numbers panel scrolls inside itself on a small phone
+[x] 214. A check that the numbers panel scrolls inside itself on a small phone
 [!] 215. A real handset test of the strip and the panel, which needs his phone
 
 
 ## Accessibility
 
-[ ] 216. Labels on every icon-only button
-[ ] 217. A focus ring that is visible on the dark theme
-[ ] 218. Tab order that follows the panel order
+[x] 216. Labels on every icon-only button
+[x] 217. A focus ring that is visible on the dark theme
+[x] 218. Tab order that follows the panel order
 [x] 219. A 'reduce motion' switch that stops the tour and the orbit
 [x] 220. A caption strip that names the current camera view for screen readers
-[ ] 221. Keyboard access to the bay finder without a mouse
+[x] 221. Keyboard access to the bay finder without a mouse
 [x] 222. A text alternative for the occupancy chart
 [x] 223. Colour-blind safe colours for free and occupied
 [x] 224. A larger font option for the HUD
