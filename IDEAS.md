@@ -75,7 +75,7 @@ decision).
 [ ] 55. A step-by-step demo that walks through every requirement in order
 [x] 56. A caption bar under the scene naming the current demo step
 [x] 57. A one-page command sheet that prints cleanly
-[ ] 58. A 'defence mode' that hides the extras and shows only the graded work
+[x] 58. A 'defence mode' that hides the extras and shows only the graded work
 [x] 59. A counter of how many cars are inside, in the demo bar
 [x] 60. A readout of the projection and view matrices as text
 [x] 61. A readout of the car's heading and speed for the follow camera
