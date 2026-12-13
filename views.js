@@ -1117,7 +1117,7 @@
     "#gsim .chip:hover{color:#dff0ff;border-color:rgba(140,200,255,.65)}" +
     "#gsim .chip.on{background:rgba(90,160,255,.22);color:#e8f4ff;border-color:rgba(140,200,255,.7)}" +
     "#gsim .fps{font:600 11px/1 Consolas,monospace;color:#7fd6a8;min-width:46px;text-align:center}" +
-    "#gsim .body{display:none;flex-wrap:wrap;gap:6px;margin-bottom:6px;max-width:min(520px,92vw)}" +
+    "#gsim .body{display:none;flex-wrap:wrap;gap:6px;margin-bottom:6px;max-width:100%;max-height:min(56vh,460px);overflow-y:auto}" +
     "#gsim.open .body{display:flex}" +
     "#gsim .rng{display:flex;align-items:center;gap:7px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 9px;margin-bottom:6px}" +
     "#gsim .rng span{font:600 11px/1 inherit;color:#9fc4ee;white-space:nowrap}" +
@@ -1145,13 +1145,15 @@
   var btnFill = $("gsimFill"), btnEmpty = $("gsimEmpty"), btnOut = $("gsimOut"), btnNear = $("gsimNear");
   var rng = $("gsimRain"), rngV = $("gsimRainV"), fpsEl = $("gsimFps");
 
-  /* the strip starts closed on a phone so it never covers the garage */
-  if (window.innerWidth >= 760) root.classList.add("open");
+  /* it starts closed: with this many buttons an open sheet would cover the
+     garage and the map, so it opens when it is asked for */
+
   btnToggle.addEventListener("click", function () {
     root.classList.toggle("open");
     btnToggle.classList.toggle("on", root.classList.contains("open"));
   });
   if (root.classList.contains("open")) btnToggle.classList.add("on");
+  root.style.maxWidth = "min(360px,94vw)";
 
   function say(t) { if (typeof toast === "function") toast(t); }
 
