@@ -128,6 +128,7 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #glong, #gqlen { display: none !important; }
 
   /* the joystick's own label sat on the first row of thumb buttons */
+  #gpad { bottom: 255px !important; }
   #gpad span { bottom: 6px !important; top: auto !important; font-size: 9px !important;
     font-weight: 700 !important; color: #eaf6ff !important; background: rgba(8, 16, 28, .82);
     border-radius: 6px; padding: 1px 3px; }
@@ -155,7 +156,7 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
     background: transparent; border: 0; }
   /* five named groups are taller than the band the pad owns, so the pad
      scrolls inside it instead of growing over the joystick and the dock */
-  #mtouch { box-sizing: border-box; height: 200px !important; max-height: 200px !important;
+  #mtouch { box-sizing: border-box; height: 241px !important; max-height: 241px !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch; }
   #mtouch { gap: 2px !important; padding: 3px !important; }
