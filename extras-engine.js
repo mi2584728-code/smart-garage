@@ -2060,3 +2060,139 @@
   E.sheetCount = function () { return clone.length; };
   E.splashes = function () { return splash.length; };
 })();
+
+/* ==========================================================================
+   BATCH 16 - the guided demo: one idea at a time, a caption for each step, a
+   next and a back that never leave the scene broken, a resume point, a
+   presenter view with notes, a running timer, a checklist, and a print sheet.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var E = window.garageExtras || (window.garageExtras = {});
+  var body = document.querySelector("#gsim .body");
+  if (!body) return;
+
+  /* every step: what it says, what it changes, and the note for the presenter */
+  var STEPS = [
+    { t: "المشهد كامل", d: "ده كل حاجة شغالة مع بعض: أرضية ومباني وعربيات وظل ونور. الخطوات اللي جاية بتفكّه حتة حتة.",
+      note: "ابدأ من هنا واسأل: إيه أول حاجة بنعملها عشان نرسم؟",
+      on: function () { reset(); } },
+    { t: "الإطار السلكي", d: "نفس المشهد بدون تعبئة: بنشوف المثلثات نفسها. كل مربع اتقسم قطر واحد فطلع مسطّحين.",
+      note: "قوله: WebGL مابيرسمش إلا مثلثات.",
+      on: function () { E.toggleView && E.toggleView("wire", true); } },
+    { t: "النورمالز", d: "بدل اللون، كل بكسل بيوضّح اتجاه السطح. ده اللي بيحدد كل إضاءة بعد كده.",
+      note: "الأخضر فوق، الأحمر يمين، الأزرق ناحية الكاميرا.",
+      on: function () { E.toggleView && E.toggleView("wire", false); E.debugView && E.debugView("normals"); } },
+    { t: "العمق", d: "قيمة العمق لكل بكسل: الغامق قريب. ده اللي بيخلي الحاجة القريبة تغطي البعيدة.",
+      note: "لو العمق غلط، الحيطة اللي ورا تطلع قدام.",
+      on: function () { E.debugView && E.debugView("depth"); } },
+    { t: "التكستشر", d: "الصورة الخام للأرضية قبل أي إضاءة: إحنا بنقرأ أربع نقط حوالين كل بكسل ونخلطهم.",
+      note: "دي عينة التكستشر (sampling).",
+      on: function () { E.debugView && E.debugView("tex"); } },
+    { t: "كاميرا منظور", d: "الخطوط المتوازية بتلتقي في نقطة. ده اللي بيخلي المشهد يبان له عمق.",
+      note: "قارنها بالخطوة اللي بعدها.",
+      on: function () { E.debugView && E.debugView(null); if (typeof cam !== "undefined") cam.ortho = false; } },
+    { t: "كاميرا متوازية", d: "بدون منظور: نفس المشهد من فوق كأنه رسم هندسي. مفيدة للمقارنة والقياس.",
+      note: "الـ ortho مش بتقسم على w.",
+      on: function () { if (typeof cam !== "undefined") cam.ortho = true; } },
+    { t: "البلووم", d: "الإضاءة القوية بتنساب حوالين نفسها. ده باس إضافي بعد الرسم الأساسي.",
+      note: "طفيه وشوف الفرق.",
+      on: function () { if (typeof cam !== "undefined") cam.ortho = false; E.setBloom && E.setBloom(2.4); } },
+    { t: "الضباب", d: "كل ما البُعد يزيد اللون يقرب من لون الجو. بيدي إحساس بالمسافة.",
+      note: "الضباب بيتحسب في الفيرتكس شيدر.",
+      on: function () { E.setBloom && E.setBloom(1.15); E.setFog && E.setFog(3.2); } },
+    { t: "الليل", d: "نفس المشهد بلون نور مختلف: الإضاءة هي اللي بتغيّر المزاج، مش الأشكال.",
+      note: "اسأل: إيه اللي اتغيّر؟ اللون بس.",
+      on: function () { E.setFog && E.setFog(1); E.dusk && E.dusk(); } }
+  ];
+
+  function reset() {
+    try {
+      E.toggleView && E.toggleView("wire", false);
+      E.debugView && E.debugView(null);
+      E.setBloom && E.setBloom(1.15);
+      E.setFog && E.setFog(1);
+      if (typeof cam !== "undefined") cam.ortho = false;
+    } catch (e) {}
+  }
+
+  var wrap = document.createElement("div");
+  wrap.id = "gguide";
+  wrap.style.cssText = "margin:6px 0;padding:8px 10px;border:1px solid #24405e;border-radius:8px;background:rgba(10,18,28,.85);font:12px/1.6 system-ui,sans-serif;color:#cfe6ff";
+  wrap.innerHTML =
+    "<div style='display:flex;gap:6px;align-items:center;flex-wrap:wrap'>" +
+    "<b id='gstepno'>خطوة ١ / ١٠</b><span id='gtimer' style='color:#9ad;font:11px ui-monospace'>٠٠:٠٠</span>" +
+    "<button type='button' class='chip' id='gprev'>السابق</button>" +
+    "<button type='button' class='chip' id='gnext'>التالي</button>" +
+    "<button type='button' class='chip' id='gnotes'>ملاحظات المتكلم</button>" +
+    "<button type='button' class='chip' id='gchecksheet'>ورقة التشيك</button>" +
+    "</div>" +
+    "<div id='gsteptitle' style='margin-top:6px;font-weight:700;color:#eaf4ff'></div>" +
+    "<div id='gstepdesc'></div>" +
+    "<div id='gstepnote' style='display:none;margin-top:6px;color:#9ad;font-size:11px'></div>" +
+    "<div id='gcheck' style='display:none;margin-top:6px'></div>";
+  body.insertBefore(wrap, body.firstChild);
+
+  var no = 0, notesOn = false, started = Date.now(), tick = null;
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function paint() {
+    var s = STEPS[no];
+    document.getElementById("gstepno").textContent = "خطوة " + (no + 1) + " / " + STEPS.length;
+    document.getElementById("gsteptitle").textContent = s.t;
+    document.getElementById("gstepdesc").textContent = s.d;
+    var nt = document.getElementById("gstepnote");
+    nt.textContent = s.note; nt.style.display = notesOn ? "block" : "none";
+    try { localStorage.setItem("garage-guide-at", String(no)); } catch (e) {}
+  }
+  function go(n) {
+    no = Math.max(0, Math.min(STEPS.length - 1, n));
+    try { STEPS[no].on(); } catch (e) { if (window.console) console.warn("guide step", e); }
+    paint();
+  }
+  document.getElementById("gnext").addEventListener("click", function () { go(no + 1); });
+  document.getElementById("gprev").addEventListener("click", function () { go(no - 1); });
+  document.getElementById("gnotes").addEventListener("click", function () {
+    notesOn = !notesOn; paint();
+  });
+  document.getElementById("gchecksheet").addEventListener("click", function () {
+    var box = document.getElementById("gcheck");
+    if (box.style.display === "block") { box.style.display = "none"; return; }
+    box.style.display = "block";
+    box.innerHTML = STEPS.map(function (s, i) {
+      return "<label style='display:block'><input type='checkbox' data-i='" + i + "'> " + (i + 1) + ". " + s.t + "</label>";
+    }).join("") + "<button type='button' class='chip' id='gprint'>اطبع</button>";
+    box.querySelectorAll("input[type=checkbox]").forEach(function (c) {
+      c.checked = Number(c.getAttribute("data-i")) <= no;
+    });
+    document.getElementById("gprint").addEventListener("click", function () {
+      var w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write("<!doctype html><meta charset=utf-8><title>Demo sheet</title>" +
+        "<style>body{font:14px/1.7 system-ui;margin:26px}td{padding:4px 8px;border-bottom:1px solid #ccc}</style>" +
+        "<h1>City Garage - demo sheet</h1><table>" +
+        STEPS.map(function (s, i) { return "<tr><td>" + (i + 1) + "</td><td><b>" + s.t + "</b><br>" + s.d + "<br><i>" + s.note + "</i></td></tr>"; }).join("") +
+        "</table>");
+      w.document.close(); w.focus(); w.print();
+    });
+  });
+  tick = setInterval(function () {
+    var s2 = Math.floor((Date.now() - started) / 1000);
+    var el = document.getElementById("gtimer");
+    if (el) el.textContent = two(Math.floor(s2 / 60)) + ":" + two(s2 % 60);
+  }, 1000);
+
+  /* ---- 293: pick up where the demo stopped -------------------------- */
+  var saved = null;
+  try { saved = localStorage.getItem("garage-guide-at"); } catch (e) {}
+  go(saved === null ? 0 : parseInt(saved, 10) || 0);
+
+  E.guide = {
+    step: function () { return no + 1; },
+    total: function () { return STEPS.length; },
+    go: function (n) { go(n - 1); return no + 1; },
+    next: function () { go(no + 1); return no + 1; },
+    prev: function () { go(no - 1); return no + 1; },
+    seconds: function () { return Math.floor((Date.now() - started) / 1000); },
+    notes: function (on) { notesOn = !!on; paint(); return notesOn; }
+  };
+})();
