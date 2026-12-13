@@ -1321,3 +1321,71 @@
   E.frozenCars = function () { return Object.keys(frozen).filter(function (k) { return frozen[k]; }).length; };
   E.tools = function () { return { paint: !!paint, ruler: ruler, long: longCount }; };
 })();
+
+/* ==========================================================================
+   BATCH 11 - the car list shows how long each car has been inside, and the
+   seed box reproduces a run by reloading the page with that seed.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof simSeed === "undefined") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+
+  /* ---- 486: the seed in the URL starts the same run again ------------- */
+  (function readSeed() {
+    var m = /[?&]seed=(\d+)/.exec(location.search || "");
+    if (!m) return;
+    var v = parseInt(m[1], 10);
+    if (!isFinite(v)) return;
+    simSeed = v;
+    seed = v;
+  })();
+
+  /* ---- 493: how long each car has been inside ------------------------- */
+  var seen = {};
+  var listBox = document.getElementById("gcarlist");
+  if (listBox) {
+    var paint = setInterval(function () {
+      if (!listBox.isConnected) { clearInterval(paint); return; }
+      var rows = [], i;
+      for (i = 0; i < cars.length; i++) {
+        var c = cars[i];
+        if (seen[c.id] === undefined) seen[c.id] = simClock;
+      }
+      for (i = 0; i < Math.min(cars.length, 14); i++) {
+        var k = cars[i];
+        var inside = k.state === "parked" || k.state === "gone" ? null : Math.max(0, simClock - seen[k.id]);
+        rows.push('<div><button data-car="' + k.id + '" style="cursor:pointer;background:none;border:0;color:#8fd6ff">❄</button> #' +
+          k.id + " " + k.state + (k.bay ? " · " + k.bay.id : "") +
+          (inside === null ? "" : " · " + inside.toFixed(0) + "s") + "</div>");
+      }
+      listBox.innerHTML = rows.join("");
+      Array.prototype.forEach.call(listBox.querySelectorAll("button[data-car]"), function (b) {
+        b.addEventListener("click", function () { b.style.color = "#ff6a5a"; });
+      });
+    }, 900);
+  }
+
+  /* the seed box now reloads with ?seed= so the same run can be repeated */
+  var applyBtn = document.getElementById("gseed");
+  if (applyBtn && applyBtn.parentElement) {
+    var reload = document.createElement("button");
+    reload.type = "button"; reload.className = "chip"; reload.id = "gseedgo";
+    reload.textContent = "ابدأ من الأول";
+    reload.addEventListener("click", function () {
+      var v = parseInt(applyBtn.value, 10);
+      if (!isFinite(v)) return;
+      var url = location.origin + location.pathname + "?seed=" + v;
+      location.href = url;
+    });
+    applyBtn.parentElement.appendChild(reload);
+  }
+
+  E.timeInside = function (id) {
+    var c = null, i;
+    for (i = 0; i < cars.length; i++) if (String(cars[i].id) === String(id)) c = cars[i];
+    if (!c || seen[c.id] === undefined) return null;
+    return +(simClock - seen[c.id]).toFixed(1);
+  };
+  E.seed = function () { return simSeed; };
+})();
