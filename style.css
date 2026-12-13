@@ -124,7 +124,7 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #glong, #gqlen { display: none !important; }
 
   /* the joystick's own label sat on the first row of thumb buttons */
-  #gpad span { bottom: auto !important; top: -16px !important; }
+  #gpad span { bottom: auto !important; top: -22px !important; }
 
   /* the dock has a button, two counters and a field to hold in 390px: the
      bay-finder field goes, the numbers stop wrapping, and the example line
@@ -132,6 +132,9 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #gsim .bar { gap: 5px; padding: 5px 6px; }
   #gsim .bar > * { white-space: nowrap; }
   #gsim .bar input[placeholder] { display: none !important; }
-  #gsim .fps { min-width: 0; font-size: 10px; }
+  /* the sparkline and the frame counter are instrumentation too; dropping
+     them leaves room for the counters and the example on one line */
+  #gsim .bar canvas, #gsimFps { display: none !important; }
+  #gsim .bar .fps { min-width: 0; font-size: 10px; }
   #gsim .bar .chip { padding: 6px 7px; font-size: 11px; }
 }
