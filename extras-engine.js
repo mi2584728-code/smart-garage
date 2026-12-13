@@ -1295,8 +1295,10 @@
     var rows = [];
     for (i = 0; i < Math.min(cars.length, 14); i++) {
       var c = cars[i];
+      if (c.__t0 === undefined) c.__t0 = simClock;
+      var inside = (c.state === "parked" || c.state === "gone") ? "" : " · " + Math.max(0, simClock - c.__t0).toFixed(0) + "s";
       rows.push('<div><button data-car="' + c.id + '" style="cursor:pointer;background:none;border:0;color:' +
-        (frozen[c.id] ? "#ff6a5a" : "#8fd6ff") + '">❄</button> #' + c.id + " " + c.state + (c.bay ? " · " + c.bay.id : "") + "</div>");
+        (frozen[c.id] ? "#ff6a5a" : "#8fd6ff") + '">❄</button> #' + c.id + " " + c.state + (c.bay ? " · " + c.bay.id : "") + inside + "</div>");
     }
     listBox.innerHTML = rows.join("");
     Array.prototype.forEach.call(listBox.querySelectorAll("button[data-car]"), function (b) {
@@ -1341,30 +1343,8 @@
     seed = v;
   })();
 
-  /* ---- 493: how long each car has been inside ------------------------- */
+  /* ---- 493: the car list (drawn in batch 10) now shows the time inside */
   var seen = {};
-  var listBox = document.getElementById("gcarlist");
-  if (listBox) {
-    var paint = setInterval(function () {
-      if (!listBox.isConnected) { clearInterval(paint); return; }
-      var rows = [], i;
-      for (i = 0; i < cars.length; i++) {
-        var c = cars[i];
-        if (seen[c.id] === undefined) seen[c.id] = simClock;
-      }
-      for (i = 0; i < Math.min(cars.length, 14); i++) {
-        var k = cars[i];
-        var inside = k.state === "parked" || k.state === "gone" ? null : Math.max(0, simClock - seen[k.id]);
-        rows.push('<div><button data-car="' + k.id + '" style="cursor:pointer;background:none;border:0;color:#8fd6ff">❄</button> #' +
-          k.id + " " + k.state + (k.bay ? " · " + k.bay.id : "") +
-          (inside === null ? "" : " · " + inside.toFixed(0) + "s") + "</div>");
-      }
-      listBox.innerHTML = rows.join("");
-      Array.prototype.forEach.call(listBox.querySelectorAll("button[data-car]"), function (b) {
-        b.addEventListener("click", function () { b.style.color = "#ff6a5a"; });
-      });
-    }, 900);
-  }
 
   /* the seed box now reloads with ?seed= so the same run can be repeated */
   var applyBtn = document.getElementById("gseed");
