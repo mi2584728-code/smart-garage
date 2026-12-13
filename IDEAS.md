@@ -210,22 +210,22 @@ Total so far: 98 items.
 [x] 166. A colour grading switch (warm, cold, neutral)
 [x] 167. A vignette that can be turned off
 [x] 168. A screenshot mode that hides every overlay
-[ ] 169. A resolution scale slider for slow machines
+[x] 169. A resolution scale slider for slow machines
 [x] 170. A frame-time graph in a corner
-[ ] 171. A draw-call counter, as a teaching number
-[ ] 172. A triangle counter, likewise
-[ ] 173. A shader source viewer for the object shader
+[x] 171. A draw-call counter, as a teaching number
+[x] 172. A triangle counter, likewise
+[x] 173. A shader source viewer for the object shader
 [ ] 174. A matrix inspector that follows the selected car
 [ ] 175. A second light colour preset for the lamps
 
 
 ## HUD, numbers and data
 
-[ ] 176. A line for the average occupancy over the session
-[ ] 177. A line for the busiest hour so far
+[x] 176. A line for the average occupancy over the session
+[x] 177. A line for the busiest hour so far
 [ ] 178. A 'free on this deck' number in the deck view
-[ ] 179. A bay list that can be sorted by how long it has been occupied
-[ ] 180. A table of the cars inside, with the bay each one took
+[x] 179. A bay list that can be sorted by how long it has been occupied
+[x] 180. A table of the cars inside, with the bay each one took
 [x] 181. An export of the session numbers as CSV
 [x] 182. An export of the occupancy chart as PNG
 [x] 183. A small log of the last ten events (entered, parked, left)
@@ -234,35 +234,35 @@ Total so far: 98 items.
 [ ] 186. A reset of the counters without reloading the page
 [x] 187. A note that says how long the page has been open
 [x] 188. A warning row when the garage is over ninety percent full
-[ ] 189. A row that counts the cars waiting outside
-[ ] 190. A per-gate count of cars through the entry and the exit
+[x] 189. A row that counts the cars waiting outside
+[x] 190. A per-gate count of cars through the entry and the exit
 [x] 191. A 'time to find a bay' average
-[ ] 192. A comparison of the two decks on one bar
-[ ] 193. A tiny map that shows occupied bays as dots
-[ ] 194. A click on that map that flies the camera to that bay
-[ ] 195. A heat map of where cars park most
+[x] 192. A comparison of the two decks on one bar
+[x] 193. A tiny map that shows occupied bays as dots
+[x] 194. A click on that map that flies the camera to that bay
+[x] 195. A heat map of where cars park most
 [ ] 196. A daily figure shown as if it were a real garage
-[ ] 197. A 'demo day' preset that sets a busy garage and a good camera
+[x] 197. A 'demo day' preset that sets a busy garage and a good camera
 [ ] 198. A URL that carries the deck and the filter, for sharing a state
-[ ] 199. A quiet mode that hides the numbers for a clean screenshot
+[x] 199. A quiet mode that hides the numbers for a clean screenshot
 [x] 200. A legend under the chart explaining the line
 
 
 ## Phone and touch
 
 [ ] 201. A landscape layout that keeps the strip to one row
-[ ] 202. A safe-area inset under the strip on iPhones
+[x] 202. A safe-area inset under the strip on iPhones
 [ ] 203. A haptic tick when a bay is found
 [ ] 204. A swipe on the strip to reach the second page of buttons
 [ ] 205. A 'more' button that opens the rest in a sheet
 [ ] 206. A one-hand layout that moves the main three buttons to the right
 [ ] 207. A double tap on a bay that follows the car in it
-[ ] 208. A pinch guard so the page does not zoom while orbiting
-[ ] 209. A drag that does not select text on the page
-[ ] 210. A tap target audit on every button under 40 pixels
+[x] 208. A pinch guard so the page does not zoom while orbiting
+[x] 209. A drag that does not select text on the page
+[x] 210. A tap target audit on every button under 40 pixels
 [ ] 211. A tablet layout between the phone and the desktop widths
 [ ] 212. A reduced strip on very small screens, five buttons only
-[ ] 213. A first-run hint that shows the strip once and then hides
+[x] 213. A first-run hint that shows the strip once and then hides
 [ ] 214. A check that the numbers panel scrolls inside itself on a small phone
 [!] 215. A real handset test of the strip and the panel, which needs his phone
 
@@ -272,13 +272,13 @@ Total so far: 98 items.
 [ ] 216. Labels on every icon-only button
 [ ] 217. A focus ring that is visible on the dark theme
 [ ] 218. Tab order that follows the panel order
-[ ] 219. A 'reduce motion' switch that stops the tour and the orbit
-[ ] 220. A caption strip that names the current camera view for screen readers
+[x] 219. A 'reduce motion' switch that stops the tour and the orbit
+[x] 220. A caption strip that names the current camera view for screen readers
 [ ] 221. Keyboard access to the bay finder without a mouse
-[ ] 222. A text alternative for the occupancy chart
-[ ] 223. Colour-blind safe colours for free and occupied
-[ ] 224. A larger font option for the HUD
-[ ] 225. A skip link that jumps to the canvas
+[x] 222. A text alternative for the occupancy chart
+[x] 223. Colour-blind safe colours for free and occupied
+[x] 224. A larger font option for the HUD
+[x] 225. A skip link that jumps to the canvas
 
 
 ## Performance
