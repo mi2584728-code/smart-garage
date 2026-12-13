@@ -2307,7 +2307,7 @@
   /* ---- 156: say so when the context came back without antialiasing ---- */
   try {
     var at = gl.getContextAttributes();
-    if (at && at.antialias === false && strip) {
+    if (at && at.antialias === false && strip && /[?&]debug\b/.test(location.search)) {
       var w = document.createElement("div");
       w.style.cssText = "font:600 10.5px/1.4 inherit;color:#ffd9a2;background:rgba(8,16,28,.9);" +
         "border:1px solid rgba(255,200,120,.3);border-radius:8px;padding:5px 7px;margin-bottom:5px";

@@ -16,7 +16,7 @@
   var GROUPS = [
     { label: "التشغيل", match: /^(تسجيل|تشغيل|سواقة|تابع|مطر|إيقاف)$/ },
     { label: "الكاميرا", match: /^(مصفوفة|سينمائي|منظور|تلقائي)$/ },
-    { label: "السرعة", match: /^(أبطأ|أسرع)$/ },
+    { label: "تحكم السرعة", match: /^(أبطأ|أسرع)$/ },
     { label: "المواضع", match: /^[١-٨]$/ },
     { label: "الأدوات", match: /^(عربية خارجة|فيديو|صورة|أرقام|جولة|انسخ الرابط|وضع المناقشة)$/ }
   ];
@@ -30,10 +30,17 @@
     return GROUPS.length; /* anything unknown goes last, still labelled */
   }
 
+  /* tools a phone does not need: recording and export stay on desktop */
+  var DESKTOP_ONLY = /^(تسجيل|تشغيل|فيديو|صورة|أرقام)$/;
+
   function arrange() {
     if (window.innerWidth >= 760) return;
     var strip = document.getElementById("mtouch");
     if (!strip) return;
+
+    Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
+      if (DESKTOP_ONLY.test(labelOf(b))) b.style.display = "none";
+    });
 
     /* the saved-view slots: eight more buttons that read as numbers or "+" */
     Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
@@ -70,6 +77,16 @@
       strip.appendChild(row);
       buckets[i].forEach(function (b) { strip.appendChild(b); });
     });
+    /* if it still overflows, the saved views go too, before anything that is
+       actually shared from a phone */
+    if (strip.scrollHeight > strip.clientHeight + 4) {
+      buckets[3].forEach(function (b) { b.style.display = "none"; });
+      buckets[3] = [];
+      Array.prototype.forEach.call(strip.querySelectorAll(".mtgroup"), function (l) {
+        if (l.textContent === "المواضع") l.remove();
+      });
+    }
+
     if (extra.length) {
       var last = document.createElement("div");
       last.className = "mtgroup";
