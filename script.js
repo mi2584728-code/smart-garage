@@ -1,4 +1,3 @@
-'use strict';
 // =============================================================================
 //  CITY GARAGE - a parking garage simulation
 //  A Computer Graphics course project written in RAW WebGL.
@@ -1154,7 +1153,7 @@ const cars = [];
 // straight through it, which is the clipping you see from every angle.
 let playerCar = null;
 function withPlayer(list) { return playerCar ? list.concat([playerCar]) : list; }
-let carSerial = 0, entered = 0, exited = 0, turnedAway = 0, simClock = 0, spawnTimer = 1.0, simSpeed = 1, paused = false;
+let carSerial = 0, entered = 0, exited = 0, simClock = 0, spawnTimer = 1.0, simSpeed = 1, paused = false;
 const gates = [
   { kind: "entry", z: ENTRY_Z, pivotZ: 11.3, dirZ: -1, open: 0, target: 0, timer: 0 },
   { kind: "exit",  z: EXIT_Z,  pivotZ: -4.7, dirZ: -1, open: 0, target: 0, timer: 0 }
@@ -1306,22 +1305,8 @@ function stepCar(c, dt) {
   }
   if (c.state === "queue") {
     const bay = pickBay();
-    if (bay && gapAhead(c) > 0) { startEntering(c, bay); return; }   // (the first car in line gets the bay)
-    c.v = 0;
-    // A car that has been waiting while there is nothing free gives up and
-    // drives back out the way it came, instead of idling at the barrier for
-    // ever. It never enters, so it does not count as an exit.
-    if (!bay) {
-      c.waited = (c.waited || 0) + dt;
-      if (c.waited > 8) {
-        turnedAway++;
-        c.state = "leave";
-        setLeg(c, legFor([{ x: c.x, z: c.z }, { x: -64, z: ENTRY_Z }], 6.0, 6.0, { then: "gone" }));
-      }
-    } else {
-      c.waited = 0;
-    }
-    return;
+    if (bay && gapAhead(c) > 0) startEntering(c, bay);       // (the first car in line gets the bay)
+    c.v = 0; return;
   }
   const L = c.leg, P = L.path;
   const pr = pathAt(P, c.s);
@@ -1535,7 +1520,7 @@ function stats() {
   cars.forEach(c => { if (c.x > GATE_X && c.x < GX1 + 0.6 && c.state !== "gone") inside++; if (c.state === "queue" || c.state === "arrive") waiting++; });
   let occ2 = 0;
   LEVEL2.forEach(b => { if (b.state) occ2++; });
-  return { total: bays.length, occ, free: bays.length - occ, inside, waiting, entered, exited, turnedAway,
+  return { total: bays.length, occ, free: bays.length - occ, inside, waiting, entered, exited,
            total2: LEVEL2.length, occ2, free2: LEVEL2.length - occ2 };
 }
 
@@ -2285,7 +2270,7 @@ function render() {
   gl.useProgram(progObj.program);
   gl.uniformMatrix4fv(progObj.u.uViewProj, false, new Float32Array(viewProj));
   gl.uniform3fv(progObj.u.uEye, eye);
-  gl.uniform1f(progObj.u.uFogK, cam.ortho ? 0.004 : 0.0075);
+  gl.uniform1f(progObj.u.uFogK, (cam.ortho ? 0.004 : 0.0075) * (window.__fogK === undefined ? 1 : window.__fogK));
   gl.uniform1f(progObj.u.uFlash, flash);
   setLights();
 
@@ -2423,7 +2408,7 @@ function render() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.useProgram(progComp.program);
   bindTex(0, sceneT.tx, progComp.u.uScene); bindTex(1, bloomA.tx, progComp.u.uBloom);
-  gl.uniform1f(progComp.u.uBloomStrength, 1.15); gl.uniform1f(progComp.u.uExposure, 1.35); gl.uniform1f(progComp.u.uTime, clock);
+  gl.uniform1f(progComp.u.uBloomStrength, 1.15 * (window.__bloomK === undefined ? 1 : window.__bloomK)); gl.uniform1f(progComp.u.uExposure, 1.35); gl.uniform1f(progComp.u.uTime, clock);
   drawFullscreen(progComp);
   gl.useProgram(progObj.program);
 }
