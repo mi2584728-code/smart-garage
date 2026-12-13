@@ -1,3 +1,4 @@
+'use strict';
 // =============================================================================
 //  CITY GARAGE - a parking garage simulation
 //  A Computer Graphics course project written in RAW WebGL.
