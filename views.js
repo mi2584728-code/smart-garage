@@ -1122,7 +1122,7 @@
     "#gsim .rng{display:flex;align-items:center;gap:7px;background:rgba(8,16,28,.82);border:1px solid rgba(120,180,255,.28);border-radius:10px;padding:6px 9px;margin-bottom:6px}" +
     "#gsim .rng span{font:600 11px/1 inherit;color:#9fc4ee;white-space:nowrap}" +
     "#gsim input[type=range]{width:110px;accent-color:#5aa0ff}" +
-    "@media(max-width:700px){#gsim{right:6px;top:58px;bottom:auto}#gsim .rng{display:none}#gsim.open .rng{display:flex}#gsim .body{max-width:92vw}#gsim .chip{padding:7px 9px;font-size:11px}#gsim .rng input[type=range]{width:88px}}";
+    "@media(max-width:700px){#gsim{right:6px;top:58px;bottom:auto;max-width:calc(100vw - 12px)}#gsim.open{background:rgba(6,12,22,.97);border:1px solid rgba(120,180,255,.3);border-radius:12px;padding:7px}#gsim .rng{display:none}#gsim.open .rng{display:flex}#gsim .body{max-width:100%;gap:5px}#gsim .chip{padding:6px 7px;font-size:10.5px}#gsim .rng input[type=range]{width:80px}}";
   document.head.appendChild(css);
 
   var root = document.createElement("div");
