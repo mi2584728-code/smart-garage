@@ -93,6 +93,7 @@ uniform vec3  uFog;
 uniform float uFogK;
 uniform float uEmissive;
 uniform float uShininess;
+uniform float uDebug;        // 0 = normal, 1 = normals, 2 = depth, 3 = the raw texture
 uniform float uSpec;
 uniform float uRim;
 uniform float uAlpha;
@@ -162,6 +163,9 @@ void main() {
   col = mix(col, uFog, clamp(fog, 0.0, 0.92));
 
   float a = uAlpha * mix(1.0, tx.a, uTexAlpha);
+  if (uDebug > 0.5 && uDebug < 1.5) { gl_FragColor = vec4(normalize(vNormal) * 0.5 + 0.5, 1.0); return; }
+  if (uDebug > 1.5 && uDebug < 2.5) { float d = clamp(1.0 - length(uEye - vWorld) / 70.0, 0.0, 1.0); gl_FragColor = vec4(vec3(d * d), 1.0); return; }
+  if (uDebug > 2.5) { gl_FragColor = vec4(tx.rgb, 1.0); return; }
   gl_FragColor = vec4(col, a);
 }`;
 
@@ -347,7 +351,7 @@ function makeProgram(vsSource, fsSource, attribs, uniforms) {
 const progObj = makeProgram(VS_OBJ, FS_OBJ, ["aPos", "aNormal", "aUV"],
   ["uModel", "uViewProj", "uNormalM", "uUVScale", "uUVOff", "uTex", "uUseTex", "uTexAlpha", "uColor",
    "uLamp[0]", "uLampColor", "uSpotPos[0]", "uSpotDir[0]", "uSpotOn[0]", "uKeyDir", "uKeyColor",
-   "uEye", "uFog", "uFogK", "uEmissive", "uShininess", "uSpec", "uRim", "uAlpha", "uMirror", "uShadow", "uFlash"]);
+   "uEye", "uFog", "uFogK", "uEmissive", "uShininess", "uDebug", "uSpec", "uRim", "uAlpha", "uMirror", "uShadow", "uFlash"]);
 const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"], ["uRight", "uUp", "uFwd", "uMoon", "uTanHalf", "uAspect", "uTime", "uFlash"]);
 const progSoft = makeProgram(VS_SOFT, FS_SOFT, ["aPos", "aUV"], ["uModel", "uViewProj", "uTex", "uStrength", "uColor"]);
 const progLine = makeProgram(VS_LINE, FS_LINE, ["aPos", "aFade"], ["uVP", "uColor"]);
