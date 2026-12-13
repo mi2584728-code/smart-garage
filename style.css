@@ -108,13 +108,13 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #credit a { display: inline-block; line-height: 1.25; padding: 1px 0 2px;
     margin: 0 9px 1px 0; border-bottom: 1px solid rgba(142, 243, 255, .55); }
 
-  #stats { top: 104px !important; bottom: auto !important; left: 8px; right: 8px;
+  #stats { top: 148px !important; bottom: auto !important; left: 8px; right: 8px;
     width: auto !important; max-height: none; padding: 8px 12px 7px; }
   #stats .row, #stats .occ { display: none !important; }
 
-  #gsim { top: auto !important; bottom: 350px !important; }
+  #gsim { top: auto !important; bottom: 358px !important; }
 
-  #gwhy { top: auto !important; bottom: 326px !important; left: 8px !important; right: 8px !important;
+  #gwhy { top: auto !important; bottom: 332px !important; left: 8px !important; right: 8px !important;
     transform: none !important; max-width: none !important; max-height: 26px; overflow: hidden;
     border-radius: 9px !important; border-bottom: 1px solid rgba(120, 180, 255, .18) !important;
     cursor: pointer; }
