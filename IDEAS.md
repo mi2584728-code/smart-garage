@@ -378,11 +378,11 @@ Total so far: 98 items.
 [ ] 303. A GIF of the cars parking, for the README
 [ ] 304. An Open Graph image that shows the numbers panel too
 [ ] 305. A share link that carries the deck and the bay
-[ ] 306. A copy-link button in the panel that says what it copied
+[x] 306. A copy-link button in the panel that says what it copied
 [ ] 307. A QR code image for the demo link, for the hall
 [ ] 308. A one-page PDF about the project, generated from the README
-[ ] 309. A cross-link to Lumi on the garage page, which the credit block has
-[ ] 310. A cross-link from Lumi back to the garage
+[x] 309. A cross-link to Lumi on the garage page, which the credit block has
+[x] 310. A cross-link from Lumi back to the garage
 [ ] 311. A short caption under the canvas naming the author and the course
 [!] 312. The public description of the project in his voice
 [!] 313. His approval of the copy before it goes anywhere public
