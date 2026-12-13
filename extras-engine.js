@@ -381,13 +381,15 @@
   }
 
   /* ---- 116: one car parks badly, as a joke ---------------------------- */
-  var badParked = false;
+  var badParked = false, badInfo = null;
   var placeParkedBase = placeParked;
   placeParked = function (c, bay) {
     placeParkedBase(c, bay);
     if (!badParked && bay && bay.row && !bay.row.y) {
       badParked = true;
       c.x += 0.7; c.heading += 0.28; c.badPark = 1;
+      badInfo = { id: c.id, bay: bay.id, x: +c.x.toFixed(2), h: +c.heading.toFixed(2) };
+      if (typeof toast === "function") toast("العربية دي واقفة بالعرض");
     }
   };
 
@@ -605,7 +607,7 @@
     try { drawBatch2(t); } catch (e) { trip(e); }
   };
 
-  E.badPark = function () { for (var i = 0; i < cars.length; i++) if (cars[i].badPark) return { x: +cars[i].x.toFixed(2), h: +cars[i].heading.toFixed(2) }; return null; };
+  E.badPark = function () { return badInfo; };
   E.disabled = function () { return DISABLED ? DISABLED.id : null; };
   E.queueLabel = function () { return qEl.style.display === "none" ? null : qEl.textContent; };
   E.mix = function (v) { if (v) { MIX = v; sel.value = v; } return MIX; };
