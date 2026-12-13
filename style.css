@@ -40,13 +40,13 @@ kbd { display: inline-block; min-width: 12px; padding: 1px 6px; margin-right: 2p
 .big i { font: 600 8.5px/1 "Consolas", monospace; letter-spacing: 1.6px; font-style: normal; color: #7d94b8; }
 .occ { height: 4px; border-radius: 3px; background: rgba(60, 255, 150, .35); overflow: hidden; margin-bottom: 9px; }
 .occ u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb23a, #ff5a4a); transition: width .4s ease; }
-.row { display: flex; justify-content: space-between; color: #9fb4cf; margin: 2px 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: #9fb4cf; margin: 3px 0; }
 /* the counter digits carry meaning at a glance, and Arabic-Indic ٥ and ٠ are
    a ring and a dot: at 12.5px monospace they read as the same glyph. Larger,
    and in a face that has the digits. */
-.row b { color: #eaf7ff; font: 700 15px/1.1 "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
+.row b { color: #eaf7ff; font: 700 18px/1.15 "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
 .row.small { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(96, 214, 255, .12); font-size: 12px; }
-.row.small b { font-size: 14px; }
+.row.small b { font-size: 16px; }
 b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { color: #6dffa6; }
 
 #mpanel { top: 340px; right: 16px; width: 276px; opacity: 0; pointer-events: none; transform: translateX(14px); max-height: calc(100vh - 360px); overflow: hidden; }

@@ -42,7 +42,7 @@
  }
  #stats .big em { font-size: 30px; }
  #stats .row { font-size: 12px; }
- #stats .row b { font-size: 15px; }
+ #stats .row b { font-size: 17px; }
 
  /* matrix inspector: under the title bar, never over the status card */
  #mpanel {
@@ -99,7 +99,7 @@
  #stats .big em { font-size: 24px; }
  #stats .occ { margin-bottom: 6px; }
  #stats .row { font-size: 11.5px; margin: 1px 0; }
- #stats .row b { font-size: 14px; }
+ #stats .row b { font-size: 16px; }
  #stats .row.small { margin-top: 4px; padding-top: 4px; }
  #mpanel { right: 262px; max-height: calc(100vh - 140px); }
  #toast { top: auto; bottom: 86px; }
