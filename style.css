@@ -156,7 +156,8 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #mtouch { height: 200px !important; max-height: 200px !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch; }
-  #mtouch .mtbtn { height: 38px !important; }
+  #mtouch { gap: 4px !important; }
+  #mtouch .mtbtn { height: 34px !important; font-size: 11px !important; }
   /* a soft edge so the pad reads as something you can scroll */
   #mtouch::after { content: ""; position: sticky; bottom: 0; grid-column: 1 / -1;
     height: 10px; margin-top: -10px; pointer-events: none;
