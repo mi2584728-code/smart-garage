@@ -852,7 +852,11 @@
   drawMesh = function (mesh, model, opts) {
     drawMeshBase(mesh, model, opts);
     if (!wire || shadowPass || mirrorPass) return;
+    /* the lines sit exactly on the triangles, so they would z-fight with them:
+       the wireframe pass ignores depth and draws over the picture instead */
+    gl.disable(gl.DEPTH_TEST);
     gl.drawElements(gl.LINES, mesh.count, gl.UNSIGNED_SHORT, 0);
+    gl.enable(gl.DEPTH_TEST);
   };
 
   function drawFrustum() {
