@@ -28,9 +28,12 @@ Every figure on the page is read from the simulation, never typed in. [docs/NUMB
 
 ## Arabic and Latin, on purpose
 
-The interface is Arabic, and every counter on it counts in Arabic-Indic digits
-(`0123456789`) through a single formatter in `script.js`. Four things stay
-Latin, deliberately, and they should not be "fixed" later:
+The interface is Arabic. The digits are Latin, by Mohamed's call: Arabic-Indic 5
+is a closed ring and 0 is a dot, and at HUD size the two read as the same glyph,
+so a counter saying 15 reads as "10". Every number goes through one formatter in
+`script.js`, so the choice lives in a single place and is reversible in a minute.
+Four things stay Latin for a different reason, and they should not be "fixed"
+later:
 
 - **Key names** in the key list: `F`, `Space`, `Mouse drag`. They are printed on
   the visitor's keyboard, not on the page.

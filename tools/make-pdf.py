@@ -32,7 +32,7 @@ BULLETS = {
 EXTRA = [
     "مصفوفة الفحص بتوريك مصفوفات العرض والإسقاط الحقيقية لكل عربية، واحدة واحدة.",
     "الأرقام كلها بتتحسب من المحاكاة في نفس الفريم، مفيش رقم مكتوب بإيد.",
-    "الصفحة عربي بالكامل، والأرقام عربي-هندي، والمفاتيح بس بالحروف اللاتينية زي ما هي على الكيبورد.",
+    "الصفحة عربي بالكامل، والأرقام لاتيني لأن الخمسة والصفر العربي-هندي شكلهم واحد في الصغر، وأسماء المفاتيح بالحروف اللي على الكيبورد.",
 ]
 KEYS = [("Space", "إيقاف وتشغيل"), ("F", "تابع عربية"), ("V", "طيران سينمائي"),
         ("M", "مصفوفة الفحص"), ("1-8", "مناظر جاهزة"), ("R", "مطر")]
@@ -97,7 +97,7 @@ def main():
     y = 200
     y = rtl("الجراج الذكي", font(150, True), y, CYAN)
     tw = d.textlength("CITY GARAGE · parking simulation", font=font(64, latin=True))
-    d.text((W - M - tw, y), "CITY GARAGE · parking simulation", font=font(64, latin=True), fill=GREY)
+    d.text((W - M - tw, y + 30), "CITY GARAGE · parking simulation", font=font(64, latin=True), fill=GREY)
     y += 130
 
     y = rtl("محاكاة جراج بطابقين مكتوبة من الصفر: من غير مكتبات جاهزة، ومن غير خطوة بناء. كل مصفوفة في المشهد مبنية بإيد، والصفحة بتوريك هي.",
@@ -116,7 +116,7 @@ def main():
 
     # the scene itself, straight from the repo's own social image, cropped to
     # the band that is left for it so nothing below can be pushed off the page
-    HERO_TOP, HERO_BOTTOM = 1430, 2130
+    HERO_TOP, HERO_BOTTOM = 1500, 2130
     if y > HERO_TOP - 40:
         sys.exit("the text above the picture runs into it: raise HERO_TOP or cut copy (y=%d)" % y)
     hero_path = ROOT / "og-garage.jpg"
