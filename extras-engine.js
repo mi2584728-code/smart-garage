@@ -1115,10 +1115,20 @@
     b.addEventListener("click", function () { var on = fn(); b.classList.toggle("on", on); });
     return b;
   }
-  chip("gwire2", "شبكة سلكية", "اعرض الرسم كخطوط خضراء", function () { wire = !wire; return wire; });
+  var wireChip = chip("gwire2", "شبكة سلكية", "اعرض الرسم كخطوط خضراء", function () {
+    wire = !wire;
+    if (E.toggleView) E.toggleView("wire", wire);      // batch 6 keeps its own copy of the flag
+    return wire;
+  });
+  var dupWire = document.getElementById("gwire");
+  if (dupWire) dupWire.style.display = "none";
   chip("gbeams", "أعمدة النور", "اعرض مخروط النور تحت كل عمود", function () { beams = !beams; return beams; });
 
-  E.wire = function (v) { wire = v === undefined ? !wire : !!v; return wire; };
+  E.wire = function (v) {
+    wire = v === undefined ? !wire : !!v;
+    if (E.toggleView) E.toggleView("wire", wire);
+    return wire;
+  };
   E.beams = function (v) { beams = v === undefined ? !beams : !!v; return beams; };
   E.dayNight = function () {
     var day = (simClock % 60) / 60;
