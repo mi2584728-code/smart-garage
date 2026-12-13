@@ -283,11 +283,11 @@ Total so far: 98 items.
 
 ## Performance
 
-[ ] 226. A device-pixel-ratio cap on phones
+[x] 226. A device-pixel-ratio cap on phones
 [ ] 227. A lower shadow map on small screens
-[ ] 228. A stop to the render loop when the tab is hidden
+[x] 228. A stop to the render loop when the tab is hidden
 [ ] 229. A check that buffers are freed when the page unloads
-[ ] 230. A cap on the number of cars so the frame rate holds
+[x] 230. A cap on the number of cars so the frame rate holds
 [ ] 231. A 'low quality' switch that turns off bloom and rain
 [ ] 232. A first-paint panel that reports real progress
 [ ] 233. A console with no warnings, checked file by file
@@ -299,7 +299,7 @@ Total so far: 98 items.
 [ ] 236. Split script.js into the files it already implies (geometry, shaders, cars, camera, HUD)
 [ ] 237. A single config object for every tunable number instead of scattered constants
 [ ] 238. A comment at the top of each file saying what it owns
-[ ] 239. A guard so each extras file can be removed without breaking the page
+[x] 239. A guard so each extras file can be removed without breaking the page
 [ ] 240. A tiny test page that runs the maths helpers and prints pass or fail
 [ ] 241. A test for the bay id parser
 [ ] 242. A test for the camera fly, checking the end position
@@ -307,12 +307,12 @@ Total so far: 98 items.
 [ ] 244. A lint pass with no unused variables
 [ ] 245. A strict mode check on every file
 [ ] 246. A note in the README about the load order of the scripts
-[ ] 247. A version stamp in the page, so a cached copy is obvious
-[ ] 248. A cache-busting query on the script tags
+[x] 247. A version stamp in the page, so a cached copy is obvious
+[x] 248. A cache-busting query on the script tags
 [ ] 249. A single place that knows the bay list, used by the map and the finder
 [ ] 250. A check that no file reads a global that another file might not define
 [ ] 251. A debug page that draws every bay with its id on the floor
-[ ] 252. A debug overlay that shows the camera numbers live
+[x] 252. A debug overlay that shows the camera numbers live
 [ ] 253. A seed control so the simulation can be reproduced exactly
 [ ] 254. A record and replay of a session as a list of events
 [ ] 255. A small harness that plays a recorded session back at ten times speed
