@@ -1,23 +1,128 @@
 # Smart Garage — a two-level parking simulation
 
-Live demo: **https://mi2584728-code.github.io/smart-garage/**
+**Live: https://mi2584728-code.github.io/smart-garage/**
 
-![City Garage at night, seen from above](og-garage.jpg)
+A car park written in **raw WebGL** — no three.js, no libraries, no build step. Every matrix in the scene is built by hand and the page can show them to you.
 
-A car-park simulation written in **raw WebGL** (no three.js, no libraries) for a Computer Graphics course project.
+## What you are looking at
 
-- **Two decks**: a ground level and an upper deck joined by a **spiral ramp** and a **lift**.
-- 60 marked bays, with cars arriving at the entry gate, waiting for the barrier, driving in, parking, reversing out and leaving through the exit barrier.
-- Pedestrians walk the lanes; rain falls over the whole scene.
-- Every transformation (the ramp, the lift, the cars' wheels, the barriers) is a hand-built matrix; the **M** overlay shows the real matrices being used.
-- Camera presets (1-8), follow-cam, free camera, cinematic fly-through, orthographic plan view, and a live HUD with free/occupied spaces and barrier states.
-- An **overhead map** in the corner: every bay coloured by state (free, reserved, taken) in the same colours as the light strips on the floor, the lift, the barriers, every car on the floor, and the car you are driving picked out in cyan.
-- **You can drive too.** "Drive" puts you in a blue car at the kerb outside; the pad drives it, the chase camera follows. The autonomous traffic sees your car and queues behind it, and your car cannot pass through another car, the walls, the lamp masts, the lift shaft or a barrier that is down.
+- **Two decks**: a ground level and an upper deck, joined by a **spiral ramp** (a true arc, not a straight slope) and a **car lift**.
+- **60 bays** in rows of ten. Cars arrive at the entry gate, wait for the barrier, drive the lane, pick a free bay, park nose-in or reverse out, then leave through the exit barrier.
+- Pedestrians walk the lanes, rain falls over the whole scene, and the barriers lift only when a car is at them.
+- The HUD counts free and occupied spaces, cars inside, cars waiting and both barrier states, live from the simulation.
 
-Controls: mouse drag to orbit, right drag to pan, wheel to zoom, **1-8** for camera presets, F to follow a car (F again picks the next one), G free camera, O auto-orbit, **V** cinematic fly-through, P perspective/orthographic, M matrix inspector, X send a car out, R rain, +/- simulation speed, Space pause, H hide the panels.
+## Controls
 
-On a phone the controls collapse to a "Controls" toggle and a tap row along the bottom, and the layout reflows for portrait and landscape: in landscape the tap row wraps to two rows so every button is on screen without swiping, and in portrait the status card becomes a slim strip under the title bar - free, occupied and the occupancy bar - that unfolds the full counters when tapped, so the garage stays the biggest thing on the screen.
+Mouse drag orbits, the wheel zooms, `1`–`8` fly to camera presets. The full list is in [docs/SHORTCUTS.md](docs/SHORTCUTS.md), and `?` shows the same list over the scene.
 
-Every car in the simulation is checked against every other one, frame by frame: the build runs a 400-second test with 29 cars and reports zero overlapping bodies, and the self test (`index.html#test=180`) reports zero overlaps and zero stuck cars.
+## The numbers
 
-Open `index.html` in Chrome (or any WebGL-capable browser). No server or build step needed.
+Every figure on the page is read from the simulation, never typed in. [docs/NUMBERS.md](docs/NUMBERS.md) explains each one and where it comes from.
+
+## The files, and what each one owns
+
+| file | what it owns |
+| --- | --- |
+| `index.html` | the canvas, the HUD markup, the script order |
+| `style.css` | the HUD, the panels, the phone layout |
+| `script.js` | the renderer: WebGL setup, the seven shader programs, the geometry, the textures, the cars, the camera, the HUD writes, the keyboard |
+| `framing.js` | how the camera frames the garage on a phone, a wide window and a tall one |
+| `mobile.js` | touch: drag to orbit, pinch to zoom, and the touch strip |
+| `drive.js` | the car you can drive yourself, and the world queries it needs: the ramp height, the deck, the walls, the gates |
+| `minimap.js` | the 2D map panel |
+| `replay.js` | recording and replaying a camera run |
+| `views.js` | the extras layer: the numbers panel, the control sheet, the teaching and accessibility tools |
+
+`views.js` is loaded last and every block inside it checks what it needs before it runs, so the page still works if it is removed.
+
+## The garage layout
+
+Rows are lettered and bays are numbered inside the row, so a bay is `A1` … `F10`:
+
+```
+        entry gate  (west, z = +8)
+  A  A1 A2 A3 A4 A5 A6 A7 A8 A9 A10     z = -13.4
+  B  B1 B2 B3 B4 B5 B6 B7 B8 B9 B10     z =  -2.6
+  ---- lane ----
+  C  C1 ... C10                          z =  +2.6
+  D  D1 ... D10                          z = +13.4
+        exit gate   (west, z = -8)
+```
+
+The upper deck repeats the pattern on two more rows, reached by the spiral ramp at the east end (`x ≈ 36`) or by the lift.
+
+## The maths
+
+- **View**: the camera is a yaw/pitch/distance orbit around a target point; the view matrix is built from that, so `cam.yaw`, `cam.pitch`, `cam.dist` and `cam.target` are the whole state.
+- **Projection**: `perspective(fov, aspect, near, far)` with a 60° field of view, or `ortho(...)` for the plan view (`P` switches between them).
+- **Ramp arc**: a real arc — `x = cx + r·cos a`, `z = cz + r·sin a` over a 3π sweep — and the leg carrying it rises linearly with the arc length, so a car's heading and height are both exact the whole way round.
+- **Cars**: each car follows a path made of legs; a leg is a sampled path with a speed profile, so the car's position and heading come from one number, `s`, along the leg.
+
+Press `M` at any time to see the real view and projection matrices, or open the control sheet and use **المصفوفات نص** to copy them as text.
+
+## The shaders
+
+Seven programs, all written by hand in `script.js`:
+
+| program | what it draws |
+| --- | --- |
+| `progObj` | everything solid: decks, walls, cars, people — lit, textured |
+| `progLine` | the rain, drawn as pairs of points |
+| `progSky` | the sky gradient behind the scene |
+| `progBright` | the bright pass of the bloom |
+| `progBlur` | the blur pass of the bloom |
+| `progComp` | the composite that puts the bloom back over the scene |
+| `progSoft` | soft-edged sprites for the lamp glows |
+
+The control sheet has **كود الشيدر**, which prints the object shader's source on screen.
+
+## Collision and bay choice
+
+A car does not plan a route through the garage; it asks the world a few questions each frame:
+
+- `gapAhead(car)` — is the car in front too close?
+- `laneClear(bay)` — is the lane behind this bay free to reverse into?
+- `onDeck(x, z)` and `rampHeight(x, z)` — is this point on a deck or on the ramp, and how high is the floor there?
+
+A waiting car takes the first free bay whose lane is clear; if none is free it stays in the queue. That is why the garage sometimes looks like it is hesitating: it is waiting for a gap, not for a timer.
+
+## Draw order and transparency
+
+Opaque geometry goes first, then the rain (blended lines), then the sky, then the bloom passes, then the HUD (which is HTML, not WebGL). Rain and lamp glows are drawn with blending on and depth writes off, so they never hide a car behind them.
+
+## Textures
+
+Every texture is painted in code on a 2D canvas at load: 256×256 for the deck and wall surfaces, 128×128 for the small markings, 512×160 for the LED display, 1024×256 for the big sign, 64×64 for the noise. Sizes are powers of two so WebGL 1 can repeat and mipmap them; the LED display is redrawn while the page runs, so it uses a non-power-of-two canvas with no mips.
+
+## The phone layout, and why there is a control sheet
+
+On a phone the scene is the whole screen, so every panel has to earn its space. The HUD stays at the bottom, the numbers panel folds away, and everything else lives behind one small **🎚 تحكم** button that opens a sheet with a capped height that scrolls inside itself. The sheet is closed on load; nothing covers the garage unless you ask for it.
+
+Touch: drag to orbit, pinch to zoom, and the round pad at the bottom left orbits with one thumb.
+
+## Running it locally
+
+```bash
+git clone https://github.com/mi2584728-code/smart-garage
+cd smart-garage
+open index.html          # or: python3 -m http.server 8000
+```
+
+No build step, no dependencies. If you open the file directly and the browser blocks something, serve the folder over HTTP instead.
+
+## Browsers tested
+
+Chrome 120+ and Safari 17+ on macOS and iOS, and Chrome on Android. The page needs WebGL 1; if the context cannot be created it says so instead of showing a blank canvas.
+
+## Changelog
+
+- **Round 1** — the garage itself: geometry, the ramp, the lift, the cars, the barriers, the camera, the HUD.
+- **Round 2** — the driving car, the minimap, the replay, the framing for phones.
+- **Round 3** — the numbers panel: occupancy chart, per-deck split, bay finder, session log, CSV and PNG export, share link, undo.
+- **Round 4** — the control sheet: rain strength, freeze, single step, fill, empty, send out, nearest car, frame rate, traffic modes, sound off by default, a bay dot map, the teaching tools (matrices as text, shader source, draw calls and triangles, the printable command sheet) and the accessibility pass.
+
+`IDEAS.md` in this repo lists every idea for the project, numbered, with its state.
+
+## Licence
+
+MIT. The code is mine; the car and texture art is painted in code, so there is no third-party asset in the repo.
