@@ -2636,7 +2636,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.41";
+  var VERSION = "v.42";
   if (bar) {
     var v = document.createElement("span");
     v.id = "gver";
@@ -2939,4 +2939,60 @@
     }
   }, 500);
   window.garageHorn = { last: function () { return last; } };
+})();
+
+/* ==========================================================================
+   34) A CONTRAST CHECK ON THE COUNTERS
+       Reads the colours the HUD actually uses and reports the contrast ratio
+       of each counter against its card, so the projector question has a number
+       instead of an opinion.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  function rgb(str) {
+    var m = String(str || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return m ? [+m[1], +m[2], +m[3]] : null;
+  }
+  function lum(c) {
+    var a = c.map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  }
+  function ratio(fg, bg) {
+    var a = lum(fg), b = lum(bg);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+
+  function run() {
+    var out = [];
+    ["sFree", "sOcc"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var card = el.closest ? (el.closest(".card") || el.parentElement) : el.parentElement;
+      var fg = rgb(getComputedStyle(el).color);
+      var bg = rgb(getComputedStyle(card || document.body).backgroundColor);
+      if (!fg || !bg) return;
+      var r = ratio(fg, bg);
+      out.push({ id: id, ratio: +r.toFixed(1), pass: r >= 4.5 });
+    });
+    return out;
+  }
+
+  var btn = document.createElement("button");
+  btn.className = "chip"; btn.type = "button"; btn.id = "gcontrast";
+  btn.textContent = "فحص التباين";
+  btn.setAttribute("aria-label", "افحص تباين أرقام العدادات");
+  var body = document.querySelector("#gsim .body");
+  if (!body) return;
+  body.appendChild(btn);
+  btn.addEventListener("click", function () {
+    var res = run();
+    var msg = res.map(function (x) { return x.id + " " + x.ratio + (x.pass ? " ✓" : " ✗"); }).join(" · ");
+    if (typeof toast === "function") toast(msg || "مفيش عدادات");
+    window.__gContrast = res;
+  });
+  window.garageContrast = { run: run };
 })();
