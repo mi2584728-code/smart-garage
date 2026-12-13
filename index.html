@@ -52,6 +52,8 @@
     <a href="https://github.com/mi2584728-code" target="_blank" rel="noopener">More projects</a>
     <a href="https://github.com/mi2584728-code/smart-garage/blob/main/docs/NUMBERS.md" target="_blank" rel="noopener">How the numbers work</a>
     <a href="https://github.com/mi2584728-code/smart-garage/blob/main/docs/SHORTCUTS.md" target="_blank" rel="noopener">Shortcuts</a>
+    <a href="https://mi2584728-code.github.io/lumi-3d-robot/">The robot (Lumi)</a>
+    <button id="gcopylink" class="chip" type="button">انسخ الرابط</button>
   </div>
 </div>
 
@@ -92,5 +94,26 @@
 <script defer src="replay.js?v=68"></script>
 <script defer src="views.js?v=68"></script>
 <script defer src="extras-engine.js?v=68"></script>
+<script>
+/* 306: copy the address of what is on screen, and say so, so a visitor knows
+   the link is on the clipboard and not just clicked. */
+(function () {
+  var btn = document.getElementById('gcopylink');
+  if (!btn) return;
+  var label = btn.textContent;
+  btn.addEventListener('click', function () {
+    var url = location.href;
+    var done = function () {
+      btn.textContent = 'تم نسخ الرابط';
+      setTimeout(function () { btn.textContent = label; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt('انسخ الرابط', url); });
+    } else {
+      window.prompt('انسخ الرابط', url);
+    }
+  });
+})();
+</script>
 </body>
 </html>
