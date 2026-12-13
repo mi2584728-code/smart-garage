@@ -189,7 +189,7 @@
     var best = null;
     for (var i = 0; i < cars.length; i++) {
       var c = cars[i];
-      if (c.state === "gone" || !(c.y > 0.25)) continue;
+      if (c.state === "gone" || !(c.y > 0.25) || c.y > DECK_Y - 0.3) continue;
       if (!best || c.y > best.y) best = c;
     }
     return best;
@@ -333,7 +333,15 @@
     },
     lamp: function () { return +EXTRA.lampOn.toFixed(2); },
     clock: function () { return clockAngles(); },
-    bumpPitch: function () { return +bumpPitch({ x: BUMP.x, z: BUMP.z, y: 0, v: 3 }).toFixed(3); },
+    bumpPitch: function () { return +bumpPitch({ x: BUMP.x - BUMP.half * 0.5, z: BUMP.z, y: 0, v: 3 }).toFixed(3); },
+    /* the browser here paints a frame every second or so, which makes a drive-in
+       take minutes of wall time. This steps the simulation on its own so the
+       new behaviour can be checked quickly. */
+    advance: function (secs) {
+      var n = Math.round((secs || 30) * 20);
+      for (var i = 0; i < n; i++) updateSim(0.05);
+      return n;
+    },
     van: function () { return VAN_BAYS.map(function (b) { return b.id + ":" + b.state; }).join(" "); },
     bikes: function () { return BIKES.length; },
     rampHeight: function () { var c = rampCar(); return c ? +c.y.toFixed(2) : null; },
