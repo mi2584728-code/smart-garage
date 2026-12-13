@@ -1275,3 +1275,185 @@
     empty: function () { btnEmpty.click(); }
   };
 })();
+
+/* ==========================================================================
+   21) VIEW HELPERS: smooth preset changes, a 16:9 frame, a locked height,
+       straight-to-the-ramp and straight-to-the-lift views, a reset that also
+       puts the field of view back, and two guards for a broken canvas.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || typeof preset !== "function") return;
+
+  function say(t) { if (typeof toast === "function") toast(t); }
+  function here() {
+    return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist,
+             tx: cam.target[0], ty: cam.target[1], tz: cam.target[2] };
+  }
+  function go(v, dur) {
+    if (window.garageCam && window.garageCam.fly) window.garageCam.fly(v, dur || 800);
+  }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+
+  function addBtn(label, id) {
+    if (!body) return null;
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = id; b.textContent = label;
+    body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 23: a preset change glides instead of cutting ---- */
+  var PRESET_KEYS = { Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4",
+                      Digit5: "5", Digit6: "6", Digit7: "7", Digit8: "8",
+                      Numpad1: "1", Numpad2: "2", Numpad3: "3", Numpad4: "4",
+                      Numpad5: "5", Numpad6: "6", Numpad7: "7", Numpad8: "8" };
+  window.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    var k = PRESET_KEYS[e.code];
+    if (!k) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var before = here();
+    preset(k);                       /* let the page work out where it wants to be */
+    var after = here();
+    /* put the camera back, then glide to the answer */
+    cam.yaw = before.yaw; cam.pitch = before.pitch; cam.dist = before.dist;
+    cam.target[0] = before.tx; cam.target[1] = before.ty; cam.target[2] = before.tz;
+    go(after, 850);
+  }, true);
+
+  /* ---- 25: a 16:9 frame for recording ---- */
+  var bars = null;
+  function buildBars() {
+    if (bars) return bars;
+    bars = {};
+    ["top", "bottom", "left", "right"].forEach(function (side) {
+      var d = document.createElement("div");
+      d.style.cssText = "position:fixed;background:#000;z-index:41;pointer-events:none;display:none;" +
+        (side === "top" ? "left:0;right:0;top:0" : side === "bottom" ? "left:0;right:0;bottom:0" :
+         side === "left" ? "top:0;bottom:0;left:0" : "top:0;bottom:0;right:0");
+      document.body.appendChild(d);
+      bars[side] = d;
+    });
+    return bars;
+  }
+  var letterOn = false;
+  function sizeBars() {
+    if (!bars || !letterOn) return;
+    var w = window.innerWidth, h = window.innerHeight, want = 16 / 9;
+    var bh = 0, bw = 0;
+    if (w / h > want) bw = Math.round((w - h * want) / 2);
+    else bh = Math.round((h - w / want) / 2);
+    bars.top.style.height = bh + "px"; bars.top.style.width = "100%"; bars.top.style.display = bh ? "block" : "none";
+    bars.bottom.style.height = bh + "px"; bars.bottom.style.width = "100%"; bars.bottom.style.display = bh ? "block" : "none";
+    bars.left.style.width = bw + "px"; bars.left.style.height = "100%"; bars.left.style.display = bw ? "block" : "none";
+    bars.right.style.width = bw + "px"; bars.right.style.height = "100%"; bars.right.style.display = bw ? "block" : "none";
+  }
+  var btnLetter = addBtn("إطار ٩:١٦", "gviewLetter");
+  if (btnLetter) btnLetter.addEventListener("click", function () {
+    letterOn = !letterOn;
+    buildBars();
+    btnLetter.classList.toggle("on", letterOn);
+    if (!letterOn) { ["top", "bottom", "left", "right"].forEach(function (s) { bars[s].style.display = "none"; }); }
+    else sizeBars();
+    say(letterOn ? "إطار ٩:١٦" : "الإطار اتشال");
+  });
+  window.addEventListener("resize", sizeBars);
+
+  /* ---- 30: keep the camera at one height for teaching ---- */
+  var lockY = null;
+  var btnLock = addBtn("ثبّت الارتفاع", "gviewLock");
+  if (btnLock) btnLock.addEventListener("click", function () {
+    if (lockY === null) { lockY = cam.target[1]; btnLock.classList.add("on"); say("الارتفاع ثابت"); }
+    else { lockY = null; btnLock.classList.remove("on"); say("الارتفاع حر"); }
+  });
+  (function holdHeight() {
+    if (lockY !== null && cam.mode !== "follow") cam.target[1] = lockY;
+    requestAnimationFrame(holdHeight);
+  })();
+
+  /* ---- 31 and 32: straight to the ramp and straight to the lift ---- */
+  var btnRamp = addBtn("الرامب", "gviewRamp");
+  if (btnRamp) btnRamp.addEventListener("click", function () {
+    if (typeof RAMP === "undefined") return;
+    go({ yaw: -1.15, pitch: 0.42, dist: 34,
+         tx: RAMP.cx - RAMP.r * 0.6, ty: DECK_Y * 0.5, tz: RAMP.cz }, 900);
+    say("الرامب الحلزوني");
+  });
+  var btnLift = addBtn("المصعد", "gviewLift");
+  if (btnLift) btnLift.addEventListener("click", function () {
+    if (typeof LIFT === "undefined") return;
+    go({ yaw: -0.55, pitch: 0.5, dist: 26, tx: LIFT.x, ty: LIFT.y * 0.6, tz: LIFT.z }, 900);
+    say("مصعد العربيات");
+  });
+
+  /* ---- 33: a reset that puts the field of view back too ---- */
+  var btnReset = addBtn("إعادة الضبط", "gviewReset");
+  if (btnReset) btnReset.addEventListener("click", function () {
+    cam.fov = Math.PI / 3;
+    lockY = null;
+    if (btnLock) btnLock.classList.remove("on");
+    go({ yaw: -0.75, pitch: 0.52, dist: 56, tx: -8, ty: 2, tz: 2 }, 900);
+    say("رجعت للوضع الأصلي");
+  });
+
+  /* ---- 48: a lost WebGL context gets an offer to reload ---- */
+  var canvasEl = document.querySelector("canvas");
+  if (canvasEl) {
+    canvasEl.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      if (document.getElementById("glLost")) return;
+      var box = document.createElement("div");
+      box.id = "glLost";
+      box.style.cssText = "position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;" +
+        "background:rgba(4,8,14,.92);color:#dff0ff;font:600 14px/1.6 inherit;direction:rtl;text-align:center;padding:20px";
+      box.innerHTML = '<div>الرسم اتوقف لأن المتصفح فقد سياق WebGL.<br>' +
+        '<button id="glLostBtn" style="margin-top:12px;padding:9px 16px;border-radius:9px;border:1px solid rgba(120,180,255,.5);' +
+        'background:rgba(90,160,255,.2);color:#e8f4ff;font:600 13px inherit;cursor:pointer">إعادة تحميل الصفحة</button></div>';
+      document.body.appendChild(box);
+      document.getElementById("glLostBtn").addEventListener("click", function () { location.reload(); });
+    });
+    canvasEl.addEventListener("webglcontextrestored", function () {
+      var b = document.getElementById("glLost");
+      if (b) b.remove();
+    });
+
+    /* ---- 49: a canvas that collapses to nothing on a rotate ---- */
+    function checkSize() {
+      setTimeout(function () {
+        if (canvasEl.clientWidth < 2 || canvasEl.clientHeight < 2) {
+          window.dispatchEvent(new Event("resize"));
+          say("المقاس اتصفّر، جرّبت أصلحه");
+        }
+      }, 320);
+    }
+    window.addEventListener("orientationchange", checkSize);
+    window.addEventListener("resize", checkSize);
+  }
+
+  /* ---- 46: does this browser even allow localStorage? ---- */
+  var lsOk = true;
+  try { window.localStorage.setItem("garage.probe", "1"); window.localStorage.removeItem("garage.probe"); }
+  catch (err) { lsOk = false; }
+  if (!lsOk && strip) {
+    var warn = document.createElement("div");
+    warn.style.cssText = "font:600 10.5px/1.4 inherit;color:#ffb4a2;background:rgba(8,16,28,.9);" +
+      "border:1px solid rgba(255,140,120,.35);border-radius:8px;padding:5px 7px;margin-bottom:5px";
+    warn.textContent = "المتصفح مانع التخزين المحلي، الحفظ بيتصرف كأنه مش موجود";
+    strip.insertBefore(warn, strip.firstChild);
+  }
+
+  window.garageView = {
+    preset: function (k) { var b = here(); preset(k); var a = here();
+      cam.yaw = b.yaw; cam.pitch = b.pitch; cam.dist = b.dist;
+      cam.target[0] = b.tx; cam.target[1] = b.ty; cam.target[2] = b.tz; go(a, 850); },
+    letterbox: function (v) { if (btnLetter) { if (!!v !== letterOn) btnLetter.click(); } },
+    lockHeight: function (v) { if (btnLock && (lockY === null) !== !!v) btnLock.click(); }
+  };
+})();
