@@ -190,8 +190,8 @@ Total so far: 98 items.
 [x] 146. Bloom strength that can be changed from the page
 [x] 147. A 'no bloom' switch for slow machines
 [ ] 148. A wireframe view of the whole garage
-[ ] 149. A normals view that colours each face by its direction
-[ ] 150. A depth view, useful in a graphics class
+[x] 149. A normals view that colours each face by its direction
+[x] 150. A depth view, useful in a graphics class
 [x] 151. A grid overlay that shows the bay spacing
 [x] 152. The frustum drawn as lines for the current camera
 [ ] 153. A light helper that shows where each lamp points
@@ -199,8 +199,8 @@ Total so far: 98 items.
 [ ] 155. A mipmap toggle, to show what it changes
 [x] 156. An antialiasing note in the HUD when it is off
 [ ] 157. A sky that turns from blue to orange to black over a minute
-[ ] 158. Stars at night, drawn as points
-[ ] 159. A moon that moves
+[x] 158. Stars at night, drawn as points
+[x] 159. A moon that moves
 [x] 160. Headlights that light the floor in front of each car
 [x] 161. Brake lights that come on when a car slows
 [x] 162. Indicators that blink before a turn
