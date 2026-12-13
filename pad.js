@@ -1,0 +1,84 @@
+'use strict';
+/* ==========================================================================
+ City Garage - the phone keypad, grouped
+ Loaded last. On a phone the thumb strip had grown into one flat run of
+ thirty buttons added by five different files: the eight camera presets sat
+ next to eight saved-view slots (empty ones reading "+", which looked like a
+ broken number pad), the speed pair was split across a row boundary, and
+ «وضع المناقشة» was a floating panel lying on top of the last cell.
+ This file only runs when the window is narrow. It hides the saved-view
+ slots, moves the defence button into the grid as a normal cell, and sorts
+ everything into named groups with a label row before each one.
+ ========================================================================== */
+(function () {
+  "use strict";
+
+  var GROUPS = [
+    { label: "التشغيل", match: /^(تسجيل|تشغيل|سواقة|تابع|مطر|إيقاف)$/ },
+    { label: "الكاميرا", match: /^(مصفوفة|سينمائي|منظور)$/ },
+    { label: "السرعة", match: /^(أبطأ|أسرع)$/ },
+    { label: "المواضع", match: /^[١-٨]$/ },
+    { label: "الأدوات", match: /^(عربية خارجة|فيديو|صورة|أرقام|جولة|انسخ الرابط|وضع المناقشة)$/ }
+  ];
+
+  function labelOf(b) {
+    return (b.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function groupOf(text) {
+    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].match.test(text)) return i;
+    return GROUPS.length; /* anything unknown goes last, still labelled */
+  }
+
+  function arrange() {
+    if (window.innerWidth >= 760) return;
+    var strip = document.getElementById("mtouch");
+    if (!strip) return;
+
+    /* the saved-view slots: eight more buttons that read as numbers or "+" */
+    Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
+      if (/^view \d+$/.test(b.getAttribute("aria-label") || "")) b.style.display = "none";
+    });
+
+    /* the defence button belongs in the grid, not on top of it */
+    var defence = document.getElementById("gdefence");
+    if (defence && defence.parentNode !== strip) {
+      defence.classList.add("mtbtn");
+      strip.appendChild(defence);
+    }
+
+    var buttons = Array.prototype.filter.call(strip.children, function (el) {
+      return el.tagName === "BUTTON" && el.style.display !== "none";
+    });
+    if (!buttons.length) return;
+
+    var buckets = GROUPS.map(function () { return []; });
+    var extra = [];
+    buttons.forEach(function (b) {
+      var g = groupOf(labelOf(b));
+      (g < GROUPS.length ? buckets[g] : extra).push(b);
+    });
+
+    /* idempotent: drop the labels we added last time, then re-append in order */
+    Array.prototype.forEach.call(strip.querySelectorAll(".mtgroup"), function (l) { l.remove(); });
+
+    GROUPS.forEach(function (g, i) {
+      if (!buckets[i].length) return;
+      var row = document.createElement("div");
+      row.className = "mtgroup";
+      row.textContent = g.label;
+      strip.appendChild(row);
+      buckets[i].forEach(function (b) { strip.appendChild(b); });
+    });
+    if (extra.length) {
+      var last = document.createElement("div");
+      last.className = "mtgroup";
+      last.textContent = "كمان";
+      strip.appendChild(last);
+      extra.forEach(function (b) { strip.appendChild(b); });
+    }
+  }
+
+  [0, 400, 1200, 2600, 5000].forEach(function (ms) { setTimeout(arrange, ms); });
+  window.addEventListener("resize", arrange);
+})();
