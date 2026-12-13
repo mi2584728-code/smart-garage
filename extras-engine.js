@@ -1125,3 +1125,189 @@
     return { shadowK: window.__shadowK, skyT: +(day < 0.5 ? day * 2 : 1 - (day - 0.5) * 2).toFixed(2) };
   };
 })();
+
+/* ==========================================================================
+   BATCH 10 - small tools a visitor can use while the demo runs: a paint
+   colour, a ruler, a budget bar, a car list, a frozen car and a note about
+   what is still unfinished.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof stats !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var body = document.querySelector("#gsim .body");
+  function row(id, css) {
+    var d = document.createElement("div");
+    d.id = id;
+    d.style.cssText = css || "display:flex;align-items:center;gap:6px;margin:4px 0;font:12px system-ui,sans-serif;color:#cfe6ff";
+    if (body) body.appendChild(d);
+    return d;
+  }
+  function hexToRgb(h) {
+    var n = parseInt(String(h).replace("#", ""), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  var paint = null;
+  var drawCarBase = drawCar;
+  drawCar = function (c) {
+    if (!paint) { drawCarBase(c); return; }
+    var old = c.color;
+    c.color = paint;
+    drawCarBase(c);
+    c.color = old;
+  };
+  var paintRow = row("gpaintw");
+  var lbl = document.createElement("span"); lbl.textContent = "لون العربيات";
+  var paintIn = document.createElement("input");
+  paintIn.type = "color"; paintIn.id = "gpaint"; paintIn.value = "#3aa0ff";
+  paintIn.style.cssText = "width:34px;height:22px;border:0;background:none;padding:0";
+  var clearPaint = document.createElement("button");
+  clearPaint.type = "button"; clearPaint.className = "chip"; clearPaint.textContent = "الأصلي";
+  paintIn.addEventListener("input", function () { paint = hexToRgb(paintIn.value); });
+  clearPaint.addEventListener("click", function () { paint = null; });
+  paintRow.appendChild(lbl); paintRow.appendChild(paintIn); paintRow.appendChild(clearPaint);
+
+  var ruler = false;
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (!ruler || mirrorPass || shadowPass) return;
+    try {
+      for (var m = -20; m <= 20; m++) {
+        var big = m % 5 === 0;
+        drawMesh(cubeMesh, M.mul(M.translate(m, 0.03, 15.2), M.scale(0.06, 0.02, big ? 1.4 : 0.7)),
+          { color: [0.85, 0.95, 1], emissive: 0.5, alpha: 0.8, noShadow: true });
+      }
+      for (var i = 0; i < 10; i++) {
+        var x = BAYX0 + BAYW * i;
+        drawMesh(cubeMesh, M.mul(M.translate(x + BAYW / 2, 0.03, 15.2), M.scale(BAYW, 0.02, 0.06)),
+          { color: [1, 0.8, 0.3], emissive: 0.4, alpha: 0.6, noShadow: true });
+      }
+    } catch (e) { if (window.console) console.warn("ruler", e); }
+  };
+
+  function bar(id, label, max) {
+    var d = row(id);
+    var s = document.createElement("span"); s.textContent = label;
+    var track = document.createElement("i");
+    track.style.cssText = "display:block;width:88px;height:6px;background:#132234;border-radius:3px;overflow:hidden";
+    var fill = document.createElement("b");
+    fill.style.cssText = "display:block;height:6px;width:0;background:#58ff9a";
+    track.appendChild(fill);
+    var num = document.createElement("span"); num.textContent = "0";
+    d.appendChild(s); d.appendChild(track); d.appendChild(num);
+    return { set: function (v) {
+      var p = Math.min(1, v / max);
+      fill.style.width = (p * 100).toFixed(0) + "%";
+      fill.style.background = p > 0.85 ? "#ff6a5a" : p > 0.6 ? "#ffd166" : "#58ff9a";
+      num.textContent = Math.round(v);
+    } };
+  }
+  var callsBar = bar("gcallbar", "draw calls", 500);
+  var trisBar = bar("gtrisbar", "triangles", 400000);
+
+  var longEl = document.createElement("div");
+  longEl.id = "glong";
+  longEl.style.cssText = "position:fixed;right:12px;top:12px;z-index:45;background:rgba(255,60,40,.9);color:#fff;" +
+    "font:600 12px system-ui,sans-serif;padding:3px 7px;border-radius:6px;display:none";
+  longEl.textContent = "إطار طويل";
+  document.body.appendChild(longEl);
+  var lastFrame = 0, longCount = 0;
+  var frameBase = frame;
+  frame = function (ms) {
+    var now = performance.now();
+    var dtms = lastFrame ? now - lastFrame : 0;
+    lastFrame = now;
+    if (dtms > 50) {
+      longCount++;
+      longEl.style.display = "block";
+      clearTimeout(longEl._t);
+      longEl._t = setTimeout(function () { longEl.style.display = "none"; }, 900);
+    }
+    frameBase(ms);
+  };
+
+  var copyBtn = document.createElement("button");
+  copyBtn.type = "button"; copyBtn.className = "chip"; copyBtn.id = "gcopycount";
+  copyBtn.textContent = "انسخ الأرقام";
+  if (body) body.appendChild(copyBtn);
+  copyBtn.addEventListener("click", function () {
+    var s = stats();
+    var txt = "City Garage · فاضي " + s.free + " · مشغول " + s.occ + " · داخل " + s.inside +
+      " · دخل " + s.entered + " · خرج " + s.exited + " · مستني " + s.waiting;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    if (typeof toast === "function") toast("اتنسخ");
+  });
+
+  var seedRow = row("gseedw");
+  var seedLbl = document.createElement("span"); seedLbl.textContent = "بذرة";
+  var seedIn = document.createElement("input");
+  seedIn.type = "number"; seedIn.id = "gseed"; seedIn.value = "20261205";
+  seedIn.style.cssText = "width:92px;background:#0b1420;color:#cfe6ff;border:1px solid #24405e;border-radius:6px;padding:2px 4px";
+  var seedBtn = document.createElement("button");
+  seedBtn.type = "button"; seedBtn.className = "chip"; seedBtn.textContent = "طبّق";
+  seedBtn.addEventListener("click", function () {
+    var v = parseInt(seedIn.value, 10);
+    if (!isFinite(v)) return;
+    simSeed = v;
+    if (typeof toast === "function") toast("البذرة اتحوّلت");
+  });
+  seedRow.appendChild(seedLbl); seedRow.appendChild(seedIn); seedRow.appendChild(seedBtn);
+
+  var laneRow = row("glanes");
+  var laneA = document.createElement("span"), laneB = document.createElement("span");
+  laneRow.appendChild(laneA); laneRow.appendChild(laneB);
+
+  var listBox = document.createElement("div");
+  listBox.id = "gcarlist";
+  listBox.style.cssText = "max-height:120px;overflow:auto;font:11px/1.5 ui-monospace,monospace;color:#bcd6ef;margin-top:4px";
+  if (body) body.appendChild(listBox);
+  var frozen = {};
+  var stepCarBase = stepCar;
+  stepCar = function (c, dt) {
+    if (frozen[c.id]) { c.v = 0; return; }
+    stepCarBase(c, dt);
+  };
+
+  setInterval(function () {
+    if (window.garageGL) {
+      callsBar.set(window.garageGL.calls ? window.garageGL.calls() : 0);
+      trisBar.set(window.garageGL.tris ? window.garageGL.tris() : 0);
+    }
+    var pos = 0, neg = 0, i;
+    for (i = 0; i < cars.length; i++) {
+      if (cars[i].state === "parked" || cars[i].state === "gone") continue;
+      if (cars[i].z > 0) pos++; else neg++;
+    }
+    laneA.textContent = "حارة +: " + pos;
+    laneB.textContent = "  حارة −: " + neg;
+    var rows = [];
+    for (i = 0; i < Math.min(cars.length, 14); i++) {
+      var c = cars[i];
+      rows.push('<div><button data-car="' + c.id + '" style="cursor:pointer;background:none;border:0;color:' +
+        (frozen[c.id] ? "#ff6a5a" : "#8fd6ff") + '">❄</button> #' + c.id + " " + c.state + (c.bay ? " · " + c.bay.id : "") + "</div>");
+    }
+    listBox.innerHTML = rows.join("");
+    Array.prototype.forEach.call(listBox.querySelectorAll("button[data-car]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-car");
+        frozen[id] = !frozen[id];
+        b.style.color = frozen[id] ? "#ff6a5a" : "#8fd6ff";
+      });
+    });
+  }, 700);
+
+  var note = document.createElement("details");
+  note.id = "gnote";
+  note.style.cssText = "font:11px/1.5 system-ui,sans-serif;color:#9fb6cc;margin-top:6px";
+  note.innerHTML = "<summary style='cursor:pointer'>اللي لسه ناقص</summary>" +
+    "<div>شبكة سلكية محتاجة ضبط · كابل الشاحن محتاج مراجعة بصرية · فيديوهات الشرح لسه · اختبار على موبايل حقيقي لسه</div>";
+  if (body) body.appendChild(note);
+
+  E.paint = function (hex) { paint = hex ? hexToRgb(hex) : null; return !!paint; };
+  E.ruler = function (v) { ruler = v === undefined ? !ruler : !!v; return ruler; };
+  E.longFrames = function () { return longCount; };
+  E.frozenCars = function () { return Object.keys(frozen).filter(function (k) { return frozen[k]; }).length; };
+  E.tools = function () { return { paint: !!paint, ruler: ruler, long: longCount }; };
+})();
