@@ -112,6 +112,7 @@
         b.className = "mtbtn";
         b.type = "button";
         b.setAttribute("aria-label", "منظر " + NUM[i]);
+        b.setAttribute("data-mview", "1");
         var timer = 0, held = false;
 
         function down() {

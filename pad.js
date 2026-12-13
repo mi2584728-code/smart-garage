@@ -44,7 +44,7 @@
 
     /* the saved-view slots: eight more buttons that read as numbers or "+" */
     Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
-      if (/^view \d+$/.test(b.getAttribute("aria-label") || "")) b.style.display = "none";
+      if (b.hasAttribute("data-mview") || /^view \d+$/.test(b.getAttribute("aria-label") || "")) b.style.display = "none";
     });
 
     /* the defence button belongs in the grid, not on top of it */

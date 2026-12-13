@@ -1748,10 +1748,14 @@
     } catch (e) { toast("مش قادر"); }
   });
 
+  /* ---- one numeral system: Arabic-Indic digits inside Arabic lines ---- */
+  var ARD = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+
   /* ---- 254 / 255: record the session, replay it ten times faster ---- */
   var recRow = row("grec");
   var recBtn = chip("سجّل", "grecbtn");
-  var playBtn = chip("شغّل ×10", "gplaybtn");
+  var playBtn = chip("شغّل ×" + ar(10), "gplaybtn");
   var recOut = document.createElement("span"); recOut.id = "grecout"; recOut.style.cssText = "font:11px ui-monospace;color:#9ad";
   recRow.appendChild(recBtn); recRow.appendChild(playBtn); recRow.appendChild(recOut);
   var tape = [], recording = false, t0 = 0;
@@ -1759,14 +1763,14 @@
     recording = !recording;
     if (recording) { tape = []; t0 = Date.now(); }
     recBtn.textContent = recording ? "وقّف التسجيل" : "سجّل";
-    recOut.textContent = recording ? "بنسجل…" : tape.length + " حدث";
+    recOut.textContent = recording ? "بنسجل…" : ar(tape.length) + " حدث";
   });
   setInterval(function () {
     if (!recording) return;
     var s = stats();
     tape.push({ t: Date.now() - t0, inside: s.inside, occ: s.occ, waiting: s.waiting, entered: s.entered, exited: s.exited });
     if (tape.length > 600) tape.shift();
-    recOut.textContent = "بنسجل… " + tape.length;
+    recOut.textContent = "بنسجل… " + ar(tape.length);
   }, 500);
   playBtn.addEventListener("click", function () {
     if (!tape.length) { toast("مفيش تسجيل"); return; }
