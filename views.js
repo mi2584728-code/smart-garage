@@ -1457,3 +1457,221 @@
     lockHeight: function (v) { if (btnLock && (lockY === null) !== !!v) btnLock.click(); }
   };
 })();
+
+/* ==========================================================================
+   22) THE TEACHING AND ACCESSIBILITY LAYER
+       A button for the matrix inspector, a printable command sheet, the
+       matrices as text, live counters (average parked time, cars turned away,
+       longest wait at the gate, the clock, how many are inside, the followed
+       car's heading and speed), and the small things that make the page usable
+       with a keyboard, a screen reader or a projector.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  var bar = strip && strip.querySelector(".bar");
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  /* ---- keyboard focus, phone sizes, a high contrast mode ---- */
+  var css = document.createElement("style");
+  css.textContent =
+    "#gsim .chip:focus-visible,#gnum button:focus-visible,#gsim input:focus-visible{outline:2px solid #7fd6ff;outline-offset:2px}" +
+    "#gskip{position:fixed;top:-60px;left:12px;z-index:70;background:#0b1626;color:#dff0ff;padding:10px 14px;border-radius:0 0 10px 10px;" +
+      "font:600 12px inherit;text-decoration:none;border:1px solid rgba(120,180,255,.5);transition:top .15s}" +
+    "#gskip:focus{top:0}" +
+    "#gprint{display:none}" +
+    "@media print{body>*{display:none!important}#gprint{display:block!important;color:#000;background:#fff;" +
+      "font:12px/1.6 Georgia,serif;padding:18mm 16mm}#gprint h1{font-size:18pt;margin:0 0 4pt}" +
+      "#gprint h2{font-size:12pt;margin:14pt 0 4pt}#gprint table{border-collapse:collapse;width:100%}" +
+      "#gprint td{border-bottom:1px solid #bbb;padding:3pt 6pt;vertical-align:top}#gprint td:first-child{width:34%;font-weight:700}}" +
+    "@media(max-width:700px){#gsim .chip{min-height:44px;font-size:11px;padding:0 9px}" +
+      "#gsim .rng{min-height:44px}#gsim .rng span{font-size:11px}#gsim .fps{font-size:11px}}" +
+    "body.ghc #gnum,body.ghc #gsim .bar,body.ghc #gsim .body,body.ghc #gsim .rng{background:#000!important}" +
+    "body.ghc #gnum .row,body.ghc #gnum span,body.ghc #gsim span{color:#fff!important}" +
+    "body.ghc #gnum b,body.ghc #gsim b{color:#fff700!important}" +
+    "body.ghc #gsim .chip{color:#fff!important;border-color:#fff!important;background:#000!important}";
+  document.head.appendChild(css);
+
+  /* ---- a skip link and a described canvas ---- */
+  var skip = document.createElement("a");
+  skip.id = "gskip"; skip.href = "#gsim"; skip.textContent = "تخطَّ للتحكم";
+  document.body.insertBefore(skip, document.body.firstChild);
+  var cv = document.querySelector("canvas");
+  if (cv) {
+    cv.setAttribute("role", "img");
+    cv.setAttribute("aria-label",
+      "محاكاة جراج سيارات ثلاثية الأبعاد: طابقان، بوابة دخول وبوابة خروج، " +
+      "رامب حلزوني ومصعد. كل الأرقام والتحكم موجودة في اللوحات الجانبية.");
+  }
+
+  function addBtn(label, id, aria) {
+    if (!body) return null;
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = id; b.textContent = label;
+    b.setAttribute("aria-label", aria || label);
+    body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 52: the matrix inspector, opened from a button ---- */
+  var btnMat = addBtn("المصفوفات", "gviewMat", "افتح فاحص المصفوفات");
+  if (btnMat) btnMat.addEventListener("click", function () {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyM", key: "m", bubbles: true }));
+  });
+
+  /* ---- 60: the same matrices as plain text, copyable ---- */
+  function fmt(name, m) {
+    var out = name + ":\n";
+    for (var i = 0; i < m.length; i++) {
+      var rowv = [];
+      for (var j = 0; j < m[i].length; j++) rowv.push((+m[i][j]).toFixed(3).padStart(8));
+      out += rowv.join(" ") + "\n";
+    }
+    return out;
+  }
+  var btnMatText = addBtn("المصفوفات نص", "gviewMatText", "اعرض المصفوفات كنص");
+  if (btnMatText) btnMatText.addEventListener("click", function () {
+    if (!lastMatrices) { say("لسه مفيش إطار مرسوم"); return; }
+    var box = document.getElementById("gmat");
+    if (box) { box.remove(); return; }
+    box = document.createElement("div");
+    box.id = "gmat";
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:58;max-width:min(680px,92vw);" +
+      "max-height:70vh;overflow:auto;background:rgba(6,12,22,.97);border:1px solid rgba(120,180,255,.4);border-radius:12px;" +
+      "padding:12px 14px;direction:ltr;text-align:left";
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px">' +
+      '<b style="color:#9fc4ee;font:600 12px Consolas,monospace">PROJECTION / VIEW</b>' +
+      '<button id="gmatX" style="background:none;border:1px solid rgba(120,180,255,.4);color:#cfe8ff;border-radius:7px;' +
+      'padding:4px 9px;cursor:pointer;font:600 11px inherit">إغلاق</button></div>' +
+      '<pre style="margin:0;color:#dff0ff;font:11px/1.5 Consolas,monospace;white-space:pre-wrap">' +
+      fmt("proj", lastMatrices.proj) + "\n\n" + fmt("view", lastMatrices.view) + "</pre>";
+    document.body.appendChild(box);
+    document.getElementById("gmatX").addEventListener("click", function () { box.remove(); });
+  });
+
+  /* ---- 57: a command sheet that prints cleanly ---- */
+  function row(a, b) { return "<tr><td>" + a + "</td><td>" + b + "</td></tr>"; }
+  var sheet = document.createElement("div");
+  sheet.id = "gprint";
+  sheet.innerHTML =
+    '<h1>City Garage · محاكاة جراج سيارات</h1>' +
+    '<p>Computer Graphics course project · Mohamed Ibrahem · WebGL خام بدون مكتبات</p>' +
+    '<h2>لوحة المفاتيح</h2><table>' +
+    row("F", "متابعة عربية (وبعدها التالية)") +
+    row("G", "كاميرا حرة") + row("0", "دوران تلقائي") +
+    row("V", "مرور سينمائي") + row("P", "منظور / مسقط") +
+    row("M", "فاحص المصفوفات") + row("1 – 8", "مناظر جاهزة") +
+    row("+ / -", "سرعة المحاكاة") + row("Space", "إيقاف مؤقت") +
+    row("X", "إخراج عربية") + row("R", "المطر") + row("H", "إخفاء الواجهة") +
+    row("K / L", "تسجيل وإعادة") + row("S / A / E", "حفظ منظر، المنظر التالي، تصدير") +
+    row("Z", "رجوع خطوة للكاميرا") + row("?", "اختصارات") +
+    '</table><h2>الأرقام</h2><table>' +
+    row("السعة", "٦٠ مكان في الطابق الأرضي و٢٠ في الدور العلوي") +
+    row("الطوابق", "أرضي وعلوي، يوصل بينهما رامب حلزوني ومصعد") +
+    row("القياس", "كل الأرقام من المحاكاة نفسها، مش أرقام مكتوبة") + '</table>';
+  document.body.appendChild(sheet);
+  var btnPrint = addBtn("طباعة الورقة", "gviewPrint", "اطبع ورقة الأوامر");
+  if (btnPrint) btnPrint.addEventListener("click", function () { window.print(); });
+
+  /* ---- 86 and 87: the counters can be zeroed and exported ---- */
+  var btnZero = addBtn("صفر العدّادات", "gviewZero", "ارجع عدادات الدخول والخروج للصفر");
+  if (btnZero) btnZero.addEventListener("click", function () {
+    entered = 0; exited = 0; simClock = 0;
+    say("العدّادات اتصفّرت");
+  });
+  var btnCsv = addBtn("عدّادات CSV", "gviewCsv", "نزّل العدادات كملف CSV");
+  if (btnCsv) btnCsv.addEventListener("click", function () {
+    var s = stats();
+    var rows = [["counter", "value"],
+      ["free", s.free], ["occupied", s.occ], ["total", s.total],
+      ["free_upper", s.free2], ["occupied_upper", s.occ2], ["total_upper", s.total2],
+      ["inside", s.inside], ["entered", s.entered], ["exited", s.exited],
+      ["sim_seconds", Math.round(simClock)]];
+    var csv = rows.map(function (r) { return r.join(","); }).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "garage-counters.csv";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    say("نزل ملف العدادات");
+  });
+
+  /* ---- 97: a high contrast mode for a projector ---- */
+  var btnHc = addBtn("تباين عالي", "gviewHc", "شغّل وضع التباين العالي");
+  if (btnHc) btnHc.addEventListener("click", function () {
+    document.body.classList.toggle("ghc");
+    btnHc.classList.toggle("on", document.body.classList.contains("ghc"));
+  });
+
+  /* ---- 59: how many cars are inside, on the bar itself ---- */
+  var chipInside = null;
+  if (bar) {
+    chipInside = document.createElement("span");
+    chipInside.className = "fps";
+    chipInside.style.color = "#9fc4ee";
+    chipInside.textContent = "داخل —";
+    bar.appendChild(chipInside);
+  }
+
+  /* ---- 82, 84, 85, 88: live counters from the simulation itself ---- */
+  var stat = document.createElement("div");
+  stat.className = "gstat";
+  stat.style.cssText = "width:100%;display:flex;flex-wrap:wrap;gap:4px 10px;font:600 10.5px/1.5 inherit;" +
+    "color:#9fc4ee;border-top:1px solid rgba(120,180,255,.2);margin-top:2px;padding-top:5px;direction:rtl";
+  if (body) body.appendChild(stat);
+
+  var seen = {}, everParked = {}, queueAt = {}, parkedAt = {};
+  var stayTotal = 0, stayCount = 0, turnedAway = 0, maxWait = 0;
+
+  setInterval(function () {
+    var now = Date.now(), live = {}, list = (typeof cars !== "undefined") ? cars : [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      live[c.id] = 1;
+      if (c.state === "parked") {
+        everParked[c.id] = 1;
+        if (!parkedAt[c.id]) parkedAt[c.id] = now;
+        if (queueAt[c.id]) { maxWait = Math.max(maxWait, (now - queueAt[c.id]) / 1000); delete queueAt[c.id]; }
+      } else {
+        if (parkedAt[c.id]) { stayTotal += (now - parkedAt[c.id]) / 1000; stayCount++; delete parkedAt[c.id]; }
+        if ((c.state === "queue" || c.state === "arrive") && !queueAt[c.id]) queueAt[c.id] = now;
+      }
+      seen[c.id] = 1;
+    }
+    for (var id in seen) {
+      if (live[id]) continue;
+      if (parkedAt[id]) { stayTotal += (now - parkedAt[id]) / 1000; stayCount++; delete parkedAt[id]; }
+      if (!everParked[id]) turnedAway++;
+      delete seen[id]; delete queueAt[id];
+    }
+
+    var s = stats();
+    if (chipInside) chipInside.textContent = "داخل " + num(s.inside);
+    var bits = [];
+    bits.push("ركن متوسط " + (stayCount ? num(Math.round(stayTotal / stayCount)) + " ث" : "—"));
+    bits.push("اتردّوا " + num(turnedAway));
+    bits.push("أطول انتظار " + (maxWait ? num(Math.round(maxWait)) + " ث" : "—"));
+    /* 85: the simulation clock as a time of day, starting at eight */
+    var mins = 8 * 60 + Math.floor(simClock / 60);
+    var hh = Math.floor(mins / 60) % 24, mm = mins % 60;
+    bits.push("الساعة " + num(("0" + hh).slice(-2)) + ":" + num(("0" + mm).slice(-2)));
+    /* 61: the followed car, heading and speed */
+    if (cam.mode === "follow" && cam.car) {
+      var deg = Math.round((cam.car.heading * 180 / Math.PI + 360) % 360);
+      bits.push("متابعة: اتجاه " + num(deg) + "° · " + num((cam.car.v || 0).toFixed(1)) + " م/ث");
+    }
+    stat.textContent = bits.join(" · ");
+  }, 1000);
+
+  /* ---- 68: open the page already in cinematic mode ---- */
+  if (/[?&]cine=1/.test(location.search) && typeof setCine === "function") {
+    setTimeout(function () { setCine(true); }, 900);
+  }
+
+  window.garageTeach = { matrices: function () { if (btnMatText) btnMatText.click(); },
+    print: function () { window.print(); }, zero: function () { if (btnZero) btnZero.click(); } };
+})();
