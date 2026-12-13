@@ -2616,3 +2616,95 @@
   window.garageMore = { demo: function () { btnDemo.click(); }, still: function () { btnStill.click(); },
     audit: function () { btnAudit.click(); return window.__gSmall; } };
 })();
+
+/* ==========================================================================
+   29) A DEVICE CAP, A HIDDEN-TAB PAUSE, A CAR CAP, A VERSION STAMP AND A
+       LIVE CAMERA READOUT.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  var bar = strip && strip.querySelector(".bar");
+
+  /* ---- 247: a version stamp, so a cached copy is obvious ---- */
+  var VERSION = "v.29";
+  if (bar) {
+    var v = document.createElement("span");
+    v.className = "fps";
+    v.style.color = "#7d93ad";
+    v.textContent = VERSION;
+    v.title = "نسخة ملف الإضافات، لو الرقم قديم يبقى المتصفح لسه على نسخة قديمة";
+    bar.appendChild(v);
+  }
+
+  /* ---- 226: a device pixel ratio cap on a phone ---- */
+  try {
+    if (window.innerWidth < 760 && window.devicePixelRatio > 1.5) {
+      var cv = document.querySelector("canvas");
+      if (cv) {
+        var s = Math.min(1, 1.5 / window.devicePixelRatio);
+        cv.width = Math.round(window.innerWidth * s);
+        cv.height = Math.round(window.innerHeight * s);
+        cv.style.width = "100%"; cv.style.height = "100%";
+      }
+    }
+  } catch (e) {}
+
+  /* ---- 228: nothing to compute while the tab is hidden ---- */
+  var wasRunning = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      wasRunning = !paused;
+      if (wasRunning) paused = true;
+    } else if (wasRunning) {
+      paused = false;
+      wasRunning = false;
+    }
+  });
+
+  /* ---- 230: a cap on cars so the frame rate holds ---- */
+  var CAR_CAP = 46;
+  setInterval(function () {
+    if (typeof cars === "undefined" || cars.length <= CAR_CAP) return;
+    /* drop the oldest car that is still waiting, never a parked one */
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state === "queue" || c.state === "arrive") {
+        cars.splice(i, 1);
+        break;
+      }
+    }
+  }, 2500);
+
+  /* ---- 252: the camera numbers, live, for a debug view ---- */
+  if (body) {
+    var btn = document.createElement("button");
+    btn.className = "chip"; btn.type = "button"; btn.id = "gcamdbg"; btn.textContent = "أرقام الكاميرا";
+    btn.setAttribute("aria-label", "اعرض أرقام الكاميرا");
+    body.appendChild(btn);
+    var line = document.createElement("div");
+    line.style.cssText = "width:100%;font:600 10px/1.5 Consolas,monospace;color:#9fc4ee;direction:ltr;text-align:left;display:none";
+    body.appendChild(line);
+    var on = false;
+    btn.addEventListener("click", function () {
+      on = !on;
+      line.style.display = on ? "block" : "none";
+      btn.classList.toggle("on", on);
+    });
+    setInterval(function () {
+      if (!on) return;
+      line.textContent = "yaw " + cam.yaw.toFixed(2) + "  pitch " + cam.pitch.toFixed(2) +
+        "  dist " + cam.dist.toFixed(1) + "  target " + cam.target.map(function (n) { return n.toFixed(1); }).join(", ") +
+        (cam.ortho ? "  ortho" : "");
+    }, 400);
+  }
+
+  window.garagePerf = { version: VERSION, cap: CAR_CAP };
+})();
