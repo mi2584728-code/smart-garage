@@ -1,3 +1,4 @@
+'use strict';
 /* ==========================================================================
    City Garage - saved views and a short video export
    Four camera views can be stored by hand and flown back to with one tap, and
@@ -2634,7 +2635,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.33";
+  var VERSION = "v.34";
   if (bar) {
     var v = document.createElement("span");
     v.className = "fps";
@@ -2837,4 +2838,32 @@
   });
 
   window.garageTests = { run: function () { btn.click(); return results; }, parseBay: parseBay };
+})();
+
+/* ==========================================================================
+   31) RAIN OFF ON A WEAK DEVICE
+       Watch the frame rate for the first few seconds; if the machine cannot
+       hold a usable rate, drop the rain rather than the whole scene.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof rainOn === "undefined") return;
+  var samples = [], done = false;
+  (function watch(now) {
+    if (done) return;
+    samples.push(now);
+    if (samples.length > 12) {
+      var span = samples[samples.length - 1] - samples[0];
+      var fps = (samples.length - 1) * 1000 / Math.max(1, span);
+      if (fps < 24) {
+        rainOn = false;
+        if (typeof toast === "function") toast("الجهاز بطيء، قفلت المطر");
+        window.garageWeak = { fps: Math.round(fps), rain: false };
+        done = true;
+        return;
+      }
+      if (samples.length > 90) { window.garageWeak = { fps: Math.round(fps), rain: true }; done = true; return; }
+    }
+    requestAnimationFrame(watch);
+  })(performance.now());
 })();
