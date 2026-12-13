@@ -1774,3 +1774,157 @@
     state: function () { return ctx ? ctx.state : "none"; }
   };
 })();
+
+/* ==========================================================================
+   24) TOUCH, CAPTIONS AND THE SMALL VIEW EXTRAS
+       A thumb pad for a phone (orbit with one finger, the pinch zoom is
+       mobile.js), a stop button inside the follow banner, a slow orbit for a
+       background loop, an orthographic view of the deck, a caption that names
+       the view you just moved to, an explanation of why a square is two
+       triangles, and respect for a device that asks for less motion.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function stopIntro() {
+    if (typeof INTRO !== "undefined") INTRO.on = false;
+    if (typeof setCine === "function") setCine(false);
+  }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  function addBtn(label, id, aria) {
+    if (!body) return null;
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = id; b.textContent = label;
+    b.setAttribute("aria-label", aria || label);
+    body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 3 and 19: a thumb pad that orbits the camera ---- */
+  var touchy = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+  if (touchy) {
+    var padCss = document.createElement("style");
+    padCss.textContent =
+      "#gpad{position:fixed;left:10px;bottom:214px;width:96px;height:96px;border-radius:50%;z-index:43;" +
+      "background:rgba(8,16,28,.55);border:1px solid rgba(120,180,255,.35);touch-action:none}" +
+      "#gpad .knob{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;" +
+      "background:rgba(140,200,255,.5);border:1px solid rgba(200,230,255,.8)}" +
+      "#gpad span{position:absolute;left:0;right:0;bottom:-17px;text-align:center;font:600 10px inherit;color:#9fc4ee}" +
+      "@media(min-width:760px){#gpad{display:none}}";
+    document.head.appendChild(padCss);
+    var pad = document.createElement("div");
+    pad.id = "gpad";
+    pad.innerHTML = '<div class="knob"></div><span>حرّك الكاميرا</span>';
+    document.body.appendChild(pad);
+    var knob = pad.querySelector(".knob");
+    var drag = null;
+    pad.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, y: e.clientY };
+      pad.setPointerCapture(e.pointerId);
+      stopIntro();
+      e.preventDefault();
+    });
+    pad.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      cam.yaw -= dx * 0.008;
+      cam.pitch = clamp(cam.pitch + dy * 0.006, 0.04, 1.54);
+      cam.auto = false; cam.idle = 0;
+      knob.style.transform = "translate(" + clamp(dx, -28, 28) + "px," + clamp(dy, -28, 28) + "px)";
+      drag = { x: e.clientX, y: e.clientY };
+    });
+    function release() { drag = null; knob.style.transform = ""; }
+    pad.addEventListener("pointerup", release);
+    pad.addEventListener("pointercancel", release);
+  }
+
+  /* ---- 10: a stop button inside the follow banner ---- */
+  var fl = document.getElementById("follow");
+  if (fl) {
+    var stopBtn = document.createElement("button");
+    stopBtn.type = "button";
+    stopBtn.textContent = "توقّف";
+    stopBtn.setAttribute("aria-label", "توقّف عن متابعة العربية");
+    stopBtn.style.cssText = "margin-right:10px;padding:3px 9px;border-radius:7px;cursor:pointer;" +
+      "border:1px solid rgba(200,230,255,.7);background:rgba(90,160,255,.25);color:#eaf6ff;font:600 10px inherit";
+    stopBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      cam.mode = "orbit"; cam.car = null; fl.style.opacity = 0;
+      say("وقفت المتابعة");
+    });
+    fl.appendChild(stopBtn);
+  }
+
+  /* ---- 29: a slow orbit for a background loop ---- */
+  var orbitOn = false;
+  var btnOrbit = addBtn("دوران بطيء", "gviewOrbit", "دوران بطيء للكاميرا للخلفية");
+  if (btnOrbit) btnOrbit.addEventListener("click", function () {
+    orbitOn = !orbitOn;
+    btnOrbit.classList.toggle("on", orbitOn);
+    if (orbitOn) { stopIntro(); cam.auto = false; say("دوران بطيء"); }
+    else say("الدوران وقف");
+  });
+  (function spin() {
+    if (orbitOn) { cam.yaw += 0.0016; cam.idle = 0; }
+    requestAnimationFrame(spin);
+  })();
+  window.addEventListener("pointerdown", function () { if (orbitOn) { orbitOn = false; if (btnOrbit) btnOrbit.classList.remove("on"); } }, true);
+
+  /* ---- 34: an orthographic view of the deck ---- */
+  var btnOrtho = addBtn("مسقط علوي", "gviewOrtho", "منظر مسقط عمودي على الدور العلوي");
+  if (btnOrtho) btnOrtho.addEventListener("click", function () {
+    stopIntro();
+    cam.ortho = true; cam.yaw = 0; cam.pitch = 1.52; cam.dist = 52;
+    cam.target[0] = (GX0 + GX1) / 2; cam.target[1] = 0; cam.target[2] = (GZ0 + GZ1) / 2;
+    say("مسقط علوي على الجراج");
+  });
+
+  /* ---- 56: a caption that names the view you just moved to ---- */
+  var cap = document.createElement("div");
+  cap.id = "gcap";
+  cap.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:42;padding:7px 14px;" +
+    "border-radius:9px;background:rgba(8,16,28,.86);border:1px solid rgba(120,180,255,.3);color:#dff0ff;" +
+    "font:600 12px inherit;opacity:0;transition:opacity .25s;pointer-events:none;direction:rtl;white-space:nowrap";
+  document.body.appendChild(cap);
+  var capTimer = null;
+  function caption(t) {
+    cap.textContent = t;
+    cap.style.opacity = 1;
+    clearTimeout(capTimer);
+    capTimer = setTimeout(function () { cap.style.opacity = 0; }, 2600);
+  }
+  var NAMES = { "1": "نظرة عامة", "2": "مسقط علوي", "3": "بوابة الدخول", "4": "بوابة الخروج",
+                "5": "مستوى الممر", "6": "الدور العلوي", "7": "الرامب الحلزوني", "8": "مصعد العربيات" };
+  window.addEventListener("keydown", function (e) {
+    var k = /^(Digit|Numpad)([1-8])$/.exec(e.code || "");
+    if (k && NAMES[k[2]]) caption("منظر " + k[2] + " · " + NAMES[k[2]]);
+  }, true);
+
+  /* ---- 64: why a square is two triangles ---- */
+  var note = document.createElement("div");
+  note.style.cssText = "position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:39;max-width:min(720px,94vw);" +
+    "padding:6px 12px;border-radius:9px 9px 0 0;background:rgba(8,16,28,.72);border:1px solid rgba(120,180,255,.18);" +
+    "border-bottom:0;color:#9fc4eb;font:600 10.5px/1.6 inherit;direction:rtl;text-align:center";
+  note.innerHTML = "ليه المربع بيتقسم لمثلثين؟ كل مثلث بيترسم بـ٣ رؤوس، وWebGL مابيرسمش مربع مباشرة: " +
+    "بنقسم المربع قطر واحد فيطلع مسطّحين، وكل مسطّح مثلث برؤوسه. الأرضية كلها والحيطان مبنيين كده.";
+  document.body.appendChild(note);
+
+  /* ---- 91: a device that asks for less motion gets no intro sweep ---- */
+  try {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stopIntro();
+      if (typeof INTRO !== "undefined") INTRO.on = false;
+    }
+  } catch (e) {}
+
+  window.garageTouch = { orbit: function () { if (btnOrbit) btnOrbit.click(); },
+    ortho: function () { if (btnOrtho) btnOrtho.click(); },
+    caption: caption };
+})();
