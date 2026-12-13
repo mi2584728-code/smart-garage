@@ -1772,6 +1772,7 @@
     prev = s;
   }, 700);
 
+  window.garageBeep = function (freq, dur, level) { blip(freq || 440, dur || 0.09, level || 0.3); };
   window.garageSound = {
     muted: function () { return muted; },
     toggle: function () { btn.click(); return muted; },
@@ -2635,7 +2636,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.40";
+  var VERSION = "v.41";
   if (bar) {
     var v = document.createElement("span");
     v.id = "gver";
@@ -2907,4 +2908,35 @@
   });
 
   window.garageDefence = { toggle: function () { chip.click(); return document.body.classList.contains("gdefence"); } };
+})();
+
+/* ==========================================================================
+   33) A HORN WHEN TWO CARS MEET ON THE RAMP
+       Two cars inside the ramp area and close to each other get a short
+       two-tone horn, at most once every three seconds.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof RAMP === "undefined") return;
+  var last = 0;
+  setInterval(function () {
+    var now = Date.now();
+    if (now - last < 3000) return;
+    var onRamp = cars.filter(function (c) {
+      return c.state !== "gone" && Math.abs(c.x - RAMP.cx) < RAMP.r + 4 && Math.abs(c.z - RAMP.cz) < RAMP.r + 4;
+    });
+    for (var i = 0; i < onRamp.length; i++) {
+      for (var j = i + 1; j < onRamp.length; j++) {
+        var a = onRamp[i], b = onRamp[j];
+        var d = Math.hypot(a.x - b.x, a.z - b.z);
+        if (d < 5) {
+          last = now;
+          if (window.garageBeep) { window.garageBeep(392, 0.12, 0.32); setTimeout(function () { window.garageBeep(523, 0.14, 0.3); }, 150); }
+          if (typeof toast === "function") toast("عربيتين على الرامب · كلاكس");
+          return;
+        }
+      }
+    }
+  }, 500);
+  window.garageHorn = { last: function () { return last; } };
 })();
