@@ -11,14 +11,14 @@ decision).
 
 [x] 1. A speed slider instead of the plus and minus buttons
 [x] 2. Arrow keys on the page move the camera, not only drag
-[ ] 3. A joystick-style pan pad for touch devices
+[x] 3. A joystick-style pan pad for touch devices
 [ ] 4. Pinch to zoom on touch (already in mobile.js) documented on the page
 [x] 5. A keyboard shortcut list shown inside the page, not only in the HUD
 [x] 6. An undo for the last camera move
 [x] 7. A double tap on the canvas to reset the camera to the overview
 [x] 8. A three-finger tap that toggles the rain
 [ ] 9. A long press on a bay that parks the nearest car there
-[ ] 10. A 'follow this car' button inside the follow banner
+[x] 10. A 'follow this car' button inside the follow banner
 [x] 11. A button that steps the simulation one frame while paused
 [x] 12. A slider for rain intensity
 [x] 13. A toggle that freezes only the cars, not the camera
@@ -27,7 +27,7 @@ decision).
 [x] 16. A 'empty the garage' button for a clean demo
 [x] 17. A shortcut that cycles through the eight presets automatically
 [x] 18. A shortcut that jumps to the car nearest the entry gate
-[ ] 19. A pad that orbits the camera with one thumb, zoom with two
+[x] 19. A pad that orbits the camera with one thumb, zoom with two
 [ ] 20. A gesture that opens the matrix inspector with two fingers
 
 ## Camera and framing
@@ -40,12 +40,12 @@ decision).
 [ ] 26. A portrait-safe framing that keeps the garage out from under the counters
 [ ] 27. A camera that never clips through the upper deck
 [ ] 28. A 'shot' URL parameter that freezes the camera for a screenshot
-[ ] 29. A camera path that orbits the garage once, slowly, for a background loop
+[x] 29. A camera path that orbits the garage once, slowly, for a background loop
 [x] 30. A toggle that locks the camera height for teaching
 [x] 31. A 'look at the ramp' preset
 [x] 32. A 'look at the lift' preset
 [x] 33. A camera reset that also restores the field of view
-[ ] 34. An orthographic view that stays centred on the deck
+[x] 34. An orthographic view that stays centred on the deck
 [ ] 35. A minimap click that moves the main camera to that spot
 
 ## Performance and robustness
@@ -73,7 +73,7 @@ decision).
 [ ] 53. An axes overlay that shows X, Y and Z at the origin
 [ ] 54. A grid overlay on the ground to make translation readable
 [ ] 55. A step-by-step demo that walks through every requirement in order
-[ ] 56. A caption bar under the scene naming the current demo step
+[x] 56. A caption bar under the scene naming the current demo step
 [x] 57. A one-page command sheet that prints cleanly
 [ ] 58. A 'defence mode' that hides the extras and shows only the graded work
 [x] 59. A counter of how many cars are inside, in the demo bar
@@ -81,7 +81,7 @@ decision).
 [x] 61. A readout of the car's heading and speed for the follow camera
 [ ] 62. A button that shows the collision boxes
 [ ] 63. A button that shows the bay occupancy grid as numbers
-[ ] 64. A short explanation of why the square needs two triangles, on the page
+[x] 64. A short explanation of why the square needs two triangles, on the page
 [ ] 65. A link from the garage to the robot project and back (garage side done, robot side still to do)
 
 ## Sharing and presentation
