@@ -119,7 +119,7 @@ decision).
 ## Accessibility
 
 [x] 89. Buttons reachable by keyboard with a visible focus ring
-[ ] 90. Colour contrast checked on the counters
+[x] 90. Colour contrast checked on the counters
 [ ] 91. Reduced motion support: no intro sweep when the OS asks for less
 [x] 92. Labels on every icon-only button
 [x] 93. The canvas described in text for screen readers
@@ -144,7 +144,7 @@ Total so far: 98 items.
 ## Cars and the simulation
 
 [ ] 106. A car that hesitates at the gate instead of driving straight through
-[ ] 107. A horn when two cars meet at the ramp
+[x] 107. A horn when two cars meet at the ramp
 [ ] 108. A patrol drone that follows a fixed route with a lamp
 [ ] 109. Cars that queue in a real line instead of overlapping
 [x] 110. A car that gives up and leaves when the garage is full
