@@ -71,6 +71,11 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 #credit b { display: block; color: #cfe8ff; font-size: 12px; letter-spacing: .4px; }
 #credit a { color: #8ef3ff; text-decoration: none; border-bottom: 1px solid rgba(142, 243, 255, .35); }
 #credit a:hover { color: #e6fdff; }
+#credit a { white-space: nowrap; }
+/* Arabic labels: no tracking (it pulls the letters apart) and a face that has
+   the glyphs, unlike the monospace stack the Latin labels use */
+#brand, .shead, .shead span, b.gate { letter-spacing: .2px; font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif; }
+#brand { font-size: 10px; }
 #credit a + a { margin-left: 12px; }
 /* A phone used to lose the credit block entirely, and with it the links to the
    source and to Lumi. It stays on a portrait phone, compact and wrapped; only a

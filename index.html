@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>City Garage - Parking Simulation (Raw WebGL)</title>
+<title>الجراج الذكي · محاكاة جراج بـ WebGL خام</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Crect x='8' y='10' width='16' height='12' rx='3' fill='%238ef3ff'/%3E%3Ccircle cx='13' cy='16' r='2' fill='%230b1220'/%3E%3Ccircle cx='19' cy='16' r='2' fill='%230b1220'/%3E%3Crect x='15' y='5' width='2' height='5' fill='%238ef3ff'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0b1220">
-<meta name="description" content="A two-level parking garage simulated in raw WebGL: 60 bays, a spiral ramp, a car lift and live HUD counters. Computer Graphics project by Mohamed Ibrahem.">
+<meta name="description" content="محاكاة جراج بطابقين مكتوبة بـ WebGL خام: ٦٠ مكان، رامب حلزوني، أسانسير عربيات، وعدادات بتتحدث لحظيًا. مشروع حاسبات لـ Mohamed Ibrahem.">
 <link rel="canonical" href="https://mi2584728-code.github.io/smart-garage/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Mohamed Ibrahem - Computer Graphics">
-<meta property="og:title" content="City Garage - parking simulation (raw WebGL)">
-<meta property="og:description" content="A two-level parking garage simulated in raw WebGL: 60 bays, a spiral ramp, a car lift and live HUD counters. Computer Graphics project by Mohamed Ibrahem.">
+<meta property="og:site_name" content="Mohamed Ibrahem · مشروع حاسبات">
+<meta property="og:title" content="الجراج الذكي · محاكاة جراج بـ WebGL خام">
+<meta property="og:description" content="محاكاة جراج بطابقين مكتوبة بـ WebGL خام: ٦٠ مكان، رامب حلزوني، أسانسير عربيات، وعدادات بتتحدث لحظيًا. مشروع حاسبات لـ Mohamed Ibrahem.">
 <meta property="og:url" content="https://mi2584728-code.github.io/smart-garage/">
 <meta property="og:image" content="https://mi2584728-code.github.io/smart-garage/og-garage.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A two-level parking garage at night in the rain, seen from above, with the City Garage sign at the entrance">
+<meta property="og:image:alt" content="جراج بطابقين بالليل في المطر من فوق، ولافتة CITY GARAGE عند المدخل">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://mi2584728-code.github.io/smart-garage/og-garage.jpg">
-<meta name="twitter:title" content="City Garage - parking simulation (raw WebGL)">
-<meta name="twitter:description" content="A two-level parking garage simulated in raw WebGL: 60 bays, a spiral ramp, a car lift and live HUD counters. Computer Graphics project by Mohamed Ibrahem.">
-<link rel="stylesheet" href="style.css?v=90">
+<meta name="twitter:title" content="الجراج الذكي · محاكاة جراج بـ WebGL خام">
+<meta name="twitter:description" content="محاكاة جراج بطابقين مكتوبة بـ WebGL خام: ٦٠ مكان، رامب حلزوني، أسانسير عربيات، وعدادات بتتحدث لحظيًا. مشروع حاسبات لـ Mohamed Ibrahem.">
+<link rel="stylesheet" href="style.css?v=91">
 </head>
 <body>
 
@@ -32,16 +32,16 @@
 <div id="hud">
   <h1>الجراج الذكي <span>CITY GARAGE &middot; parking simulation</span></h1>
   <ul>
-    <li><kbd>Mouse drag</kbd><span>orbit</span><kbd>Right drag</kbd><span>pan</span></li>
-    <li><kbd>Wheel</kbd><span>zoom</span></li>
-    <li class="key"><kbd>F</kbd><span>follow a car (again: next)</span></li>
-    <li><kbd>G</kbd><span>free camera</span><kbd>O</kbd><span>auto orbit</span></li>
-    <li class="key"><kbd>V</kbd><span>cinematic fly-through</span></li>
-    <li class="key"><kbd>P</kbd><span>perspective / orthographic</span></li>
-    <li class="key"><kbd>M</kbd><span>matrix inspector</span></li>
-    <li><kbd>1</kbd>-<kbd>8</kbd><span>camera presets</span></li>
-    <li><kbd>+</kbd><kbd>-</kbd><span>sim speed</span><kbd>Space</kbd><span>pause</span></li>
-    <li><kbd>X</kbd><span>send a car out</span><kbd>R</kbd><span>rain</span><kbd>H</kbd><span>hide</span></li>
+    <li><kbd>Mouse drag</kbd><span>لفّة الكاميرا</span><kbd>Right drag</kbd><span>تحريك</span></li>
+    <li><kbd>Wheel</kbd><span>تقريب</span></li>
+    <li class="key"><kbd>F</kbd><span>تابع عربية (وتاني: اللي بعدها)</span></li>
+    <li><kbd>G</kbd><span>كاميرا حرة</span><kbd>O</kbd><span>لف تلقائي</span></li>
+    <li class="key"><kbd>V</kbd><span>طيران سينمائي</span></li>
+    <li class="key"><kbd>P</kbd><span>منظور / متعامد</span></li>
+    <li class="key"><kbd>M</kbd><span>مصفوفة الفحص</span></li>
+    <li><kbd>1</kbd>-<kbd>8</kbd><span>مناظر الكاميرا</span></li>
+    <li><kbd>+</kbd><kbd>-</kbd><span>سرعة المحاكاة</span><kbd>Space</kbd><span>إيقاف مؤقت</span></li>
+    <li><kbd>X</kbd><span>طلّع عربية</span><kbd>R</kbd><span>مطر</span><kbd>H</kbd><span>إخفاء</span></li>
   </ul>
 
   <!-- who built it, and where the code is -->
@@ -59,7 +59,7 @@
 
 <!-- ===================== Live counters ===================== -->
 <div id="stats">
-  <div class="shead"><span>الحالة</span><span id="sSpd">1x</span></div>
+  <div class="shead"><span>الحالة</span><span id="sSpd">١×</span></div>
   <div class="big">
     <div><em id="sFree">0</em><i>متاح</i></div>
     <div><em id="sOcc" class="red">0</em><i>مشغول</i></div>
@@ -68,33 +68,33 @@
   <div class="row"><span>عربيات جوه</span><b id="sIn">0</b></div>
   <div class="row"><span>دخلوا</span><b id="sEnt">0</b></div>
   <div class="row"><span>خرجوا</span><b id="sExit">0</b></div>
-  <div class="row"><span>Waiting at the gate</span><b id="sWait">0</b></div>
-  <div class="row"><span>Entry barrier</span><b id="sGateIn" class="gate">CLOSED</b></div>
-  <div class="row"><span>Exit barrier</span><b id="sGateOut" class="gate">CLOSED</b></div>
-  <div class="row small"><span>Total spaces</span><b id="sTotal">60</b></div>
-  <div class="row small"><span>Upper deck free</span><b id="sL2">0 / 20</b></div>
+  <div class="row"><span>مستنيين عند البوابة</span><b id="sWait">0</b></div>
+  <div class="row"><span>حاجز الدخول</span><b id="sGateIn" class="gate">مقفول</b></div>
+  <div class="row"><span>حاجز الخروج</span><b id="sGateOut" class="gate">مقفول</b></div>
+  <div class="row small"><span>إجمالي الأماكن</span><b id="sTotal">٦٠</b></div>
+  <div class="row small"><span>فاضي في العلوي</span><b id="sL2">٠ / ٢٠</b></div>
 </div>
 
 <!-- ============ Matrix inspector (key M) ============ -->
 <div id="mpanel">
-  <div class="shead"><span>MATRIX INSPECTOR</span><span>row-major view</span></div>
+  <div class="shead"><span>مصفوفة الفحص</span><span>الصفوف الأول</span></div>
   <div id="mbody"></div>
 </div>
 
 <div id="follow"></div>
 <div id="toast"></div>
-<div id="brand">COMPUTER GRAPHICS PROJECT &middot; RAW WEBGL</div>
+<div id="brand">مشروع حاسبات &middot; WebGL خام من غير مكتبات</div>
 <div id="bars"><i class="top"></i><i class="bot"></i></div>
 
-<script src="script.js?v=90"></script>
-<script defer src="framing.js?v=90"></script>
-<script defer src="mobile.js?v=90"></script>
-<script defer src="drive.js?v=90"></script>
-<script defer src="minimap.js?v=90"></script>
-<script defer src="replay.js?v=90"></script>
-<script defer src="views.js?v=90"></script>
-<script defer src="extras-engine.js?v=90"></script>
-<script defer src="pad.js?v=90"></script>
+<script src="script.js?v=91"></script>
+<script defer src="framing.js?v=91"></script>
+<script defer src="mobile.js?v=91"></script>
+<script defer src="drive.js?v=91"></script>
+<script defer src="minimap.js?v=91"></script>
+<script defer src="replay.js?v=91"></script>
+<script defer src="views.js?v=91"></script>
+<script defer src="extras-engine.js?v=91"></script>
+<script defer src="pad.js?v=91"></script>
 <script>
 /* 306: copy the address of what is on screen, and say so, so a visitor knows
    the link is on the clipboard and not just clicked. */

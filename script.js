@@ -2443,8 +2443,8 @@ function updateStats() {
   $("sBar").style.width = (100 * s.occ / s.total) + "%";
   $("sTotal").textContent = s.total;
   $("sL2").textContent = s.free2 + " / " + s.total2;
-  $("sGateIn").className = entryGate.open > 0.5 ? "gate open" : "gate"; $("sGateIn").textContent = entryGate.open > 0.5 ? "OPEN" : "CLOSED";
-  $("sGateOut").className = exitGate.open > 0.5 ? "gate open" : "gate"; $("sGateOut").textContent = exitGate.open > 0.5 ? "OPEN" : "CLOSED";
+  $("sGateIn").className = entryGate.open > 0.5 ? "gate open" : "gate"; $("sGateIn").textContent = entryGate.open > 0.5 ? "مفتوح" : "مقفول";
+  $("sGateOut").className = exitGate.open > 0.5 ? "gate open" : "gate"; $("sGateOut").textContent = exitGate.open > 0.5 ? "مفتوح" : "مقفول";
   $("sSpd").textContent = String(simSpeed).replace(/[0-9]/g, function (d) {
     return "٠١٢٣٤٥٦٧٨٩"[+d];
   }) + "×" + (paused ? " (متوقف)" : "");
