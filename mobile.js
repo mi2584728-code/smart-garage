@@ -160,7 +160,7 @@
  var btn = document.createElement("button");
  btn.id = "mhudbtn";
  btn.type = "button";
- btn.textContent = "Controls";
+ btn.textContent = "تحكم";
  btn.setAttribute("aria-expanded", "false");
  hud.appendChild(btn);
 
@@ -168,7 +168,7 @@
  hud.classList.toggle("open", open);
  btn.classList.toggle("on", open);
  btn.setAttribute("aria-expanded", open ? "true" : "false");
- btn.textContent = open ? "Hide controls" : "Controls";
+ btn.textContent = open ? "إخفاء التحكم" : "تحكم";
  }
 
  btn.addEventListener("click", function (e) {
@@ -182,11 +182,11 @@
  strip.id = "mtouch";
 
  var acts = [
- ["Follow", "KeyF"], ["Rain", "KeyR"], ["Pause", "Space"], ["Matrix", "KeyM"],
- ["Cine", "KeyV"], ["Proj", "KeyP"], ["Car out", "KeyX"], ["Auto", "KeyO"],
+ ["تابع", "KeyF"], ["مطر", "KeyR"], ["إيقاف", "Space"], ["مصفوفة", "KeyM"],
+ ["سينمائي", "KeyV"], ["منظور", "KeyP"], ["عربية خارجة", "KeyX"], ["تلقائي", "KeyO"],
  ["-", "Minus"], ["+", "Equal"],
- ["1", "Digit1"], ["2", "Digit2"], ["3", "Digit3"], ["4", "Digit4"],
- ["5", "Digit5"], ["6", "Digit6"], ["7", "Digit7"], ["8", "Digit8"]
+ ["١", "Digit1"], ["٢", "Digit2"], ["٣", "Digit3"], ["٤", "Digit4"],
+ ["٥", "Digit5"], ["٦", "Digit6"], ["٧", "Digit7"], ["٨", "Digit8"]
  ];
 
  function press(code) {

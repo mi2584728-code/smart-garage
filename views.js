@@ -1918,12 +1918,16 @@
 
   /* ---- 64: why a square is two triangles ---- */
   var note = document.createElement("div");
+  note.id = "gwhy";
+  note.title = "اضغط للمزيد";
   note.style.cssText = "position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:39;max-width:min(720px,94vw);" +
     "padding:6px 12px;border-radius:9px 9px 0 0;background:rgba(8,16,28,.72);border:1px solid rgba(120,180,255,.18);" +
     "border-bottom:0;color:#9fc4eb;font:600 10.5px/1.6 inherit;direction:rtl;text-align:center";
   note.innerHTML = "ليه المربع بيتقسم لمثلثين؟ كل مثلث بيترسم بـ٣ رؤوس، وWebGL مابيرسمش مربع مباشرة: " +
     "بنقسم المربع قطر واحد فيطلع مسطّحين، وكل مسطّح مثلث برؤوسه. الأرضية كلها والحيطان مبنيين كده.";
   document.body.appendChild(note);
+  /* on a phone it is a one-line chip; a tap opens it over the scene */
+  note.addEventListener("click", function () { note.classList.toggle("open"); });
 
   /* ---- 91: a device that asks for less motion gets no intro sweep ---- */
   try {

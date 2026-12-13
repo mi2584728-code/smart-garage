@@ -93,13 +93,32 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 }
 
 /* ---- one column, one band each, on a portrait phone --------------------
-   Measured at 390x844 before this block: the live counter card landed at
-   top 56 and the credit strip ended at 154, so the card covered the strip
-   and the simulator dock landed inside the card. Each panel gets its own
-   band here, top to bottom: title and credit, counters, the scene, the
-   dock, then the thumb controls the phone layout already places. */
+   Measured at 390x844. Every fixed panel owns a band, top to bottom: title
+   and credit, the counters, the scene, the simulator dock, the teaching
+   note (one line, opens on a tap), the joystick, the thumb buttons. The
+   two instrumentation readouts (frame warning, queue length) are hidden
+   here: they are developer numbers, and on a phone they only sat on top of
+   the dock and the controls button. */
 @media (max-width: 700px) and (orientation: portrait) {
-  #stats { top: 162px !important; bottom: auto !important; left: 8px; right: 8px;
-    width: auto !important; max-height: 32vh; overflow-y: auto; }
-  #gsim { top: auto !important; bottom: 318px !important; }
+  #hud { padding: 7px 88px 7px 10px; }
+  #credit { margin-top: 6px; padding-top: 5px; font-size: 10.5px; line-height: 1.4; }
+  #credit b { font-size: 11px; }
+  #credit span { font-size: 10.5px; }
+  /* the link rule runs the full hit area instead of hugging the word */
+  #credit a { display: inline-block; line-height: 1.25; padding: 1px 0 2px;
+    margin: 0 9px 1px 0; border-bottom: 1px solid rgba(142, 243, 255, .55); }
+
+  #stats { top: 104px !important; bottom: auto !important; left: 8px; right: 8px;
+    width: auto !important; max-height: none; padding: 8px 12px 7px; }
+  #stats .row, #stats .occ { display: none !important; }
+
+  #gsim { top: auto !important; bottom: 350px !important; }
+
+  #gwhy { top: auto !important; bottom: 326px !important; left: 8px !important; right: 8px !important;
+    transform: none !important; max-width: none !important; max-height: 26px; overflow: hidden;
+    border-radius: 9px !important; border-bottom: 1px solid rgba(120, 180, 255, .18) !important;
+    cursor: pointer; }
+  #gwhy.open { max-height: 40vh; overflow: auto; }
+
+  #glong, #gqlen { display: none !important; }
 }
