@@ -351,3 +351,262 @@
     rampVisible: function () { return rampEl.style.display !== "none"; }
   };
 })();
+
+/* ==========================================================================
+   BATCH 2 - a second pass over the same engine, loaded after batch 1.
+   Everything here wraps a function again, so batch 1 keeps working.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof drawWorld !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+
+  function bayById(id) {
+    for (var i = 0; i < bays.length; i++) if (bays[i].id === id) return bays[i];
+    return null;
+  }
+  function freeBay(b) {
+    if (!b) return;
+    if (b.car) for (var i = cars.length - 1; i >= 0; i--) if (cars[i] === b.car) cars.splice(i, 1);
+    b.state = 0; b.car = null;
+  }
+  function chip(label, aria) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label;
+    if (aria) b.setAttribute("aria-label", aria);
+    var body = document.querySelector("#gsim .body");
+    if (body) body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 116: one car parks badly, as a joke ---------------------------- */
+  var badParked = false;
+  var placeParkedBase = placeParked;
+  placeParked = function (c, bay) {
+    placeParkedBase(c, bay);
+    if (!badParked && bay && bay.row && !bay.row.y) {
+      badParked = true;
+      c.x += 0.7; c.heading += 0.28; c.badPark = 1;
+    }
+  };
+
+  /* ---- 132: a disabled bay next to the lift, marked on the floor ------ */
+  var DISABLED = bayById("A1");
+  if (DISABLED) freeBay(DISABLED);
+  var pickBayBase = pickBay;
+  pickBay = function (level) {
+    var b = pickBayBase(level), guard = 0;
+    while (b && DISABLED && b.id === DISABLED.id && guard++ < 6) b = pickBayBase(level);
+    return b;
+  };
+
+  /* ---- 136: the queue length, floating above the gate ------------------ */
+  var qEl = document.createElement("div");
+  qEl.id = "gqlen";
+  qEl.style.cssText = "position:absolute;left:0;top:0;transform:translate(-50%,-50%);z-index:35;" +
+    "font:600 13px/1 system-ui,sans-serif;color:#e9f6ff;background:rgba(6,12,20,.82);" +
+    "border:1px solid #2a4a6a;border-radius:999px;padding:5px 9px;pointer-events:none;display:none";
+  document.body.appendChild(qEl);
+  function project(x, y, z) {
+    var m = viewProj;
+    var cx = m[0]*x + m[4]*y + m[8]*z + m[12];
+    var cy = m[1]*x + m[5]*y + m[9]*z + m[13];
+    var cw = m[3]*x + m[7]*y + m[11]*z + m[15];
+    if (cw <= 0.0001) return null;
+    return [(cx / cw * 0.5 + 0.5) * canvas.clientWidth, (1 - (cy / cw * 0.5 + 0.5)) * canvas.clientHeight];
+  }
+  function placeQueueLabel() {
+    var p = project(GATE_X + 1.0, 3.6, ENTRY_Z + 2.6);
+    var n = 0;
+    for (var i = 0; i < cars.length; i++) if (cars[i].state === "queue" || cars[i].state === "arrive") n++;
+    if (!p || !n) { qEl.style.display = "none"; return; }
+    qEl.style.display = "block";
+    qEl.textContent = n + " في الطابور";
+    qEl.style.left = p[0] + "px";
+    qEl.style.top = p[1] + "px";
+  }
+
+  /* ---- 138: the car type mix, chosen from the page --------------------- */
+  var MIX = "mix";
+  var newCarBase = newCar;
+  newCar = function () {
+    var c = newCarBase();
+    if (MIX !== "mix" && CAR_TYPES[MIX]) c.type = CAR_TYPES[MIX];
+    return c;
+  };
+  var sel = document.createElement("select");
+  sel.id = "gmix";
+  sel.style.cssText = "margin:4px 6px 4px 0;font:12px system-ui,sans-serif;background:#0b1420;color:#cfe6ff;" +
+    "border:1px solid #24405e;border-radius:6px;padding:3px 4px";
+  [["mix", "خليط"], ["sedan", "سيدان"], ["hatch", "هاتشباك"], ["suv", "دفع رباعي"]].forEach(function (o) {
+    var op = document.createElement("option");
+    op.value = o[0]; op.textContent = o[1];
+    sel.appendChild(op);
+  });
+  (function () {
+    var body = document.querySelector("#gsim .body");
+    if (body) body.appendChild(sel);
+  })();
+  sel.addEventListener("change", function () {
+    MIX = sel.value;
+    if (typeof toast === "function") toast("نوع العربيات: " + sel.options[sel.selectedIndex].text);
+  });
+
+  /* ---- 117: a tow truck that clears a bay ------------------------------ */
+  var TOW = { on: false, t: 0, car: null, x0: 0, z0: 0, laneZ: 0, seg: 0 };
+  function towPick() {
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state === "parked" && c.bay && !c.bay.row.y && !c.towed) return c;
+    }
+    return null;
+  }
+  function towStart() {
+    if (TOW.on) return false;
+    var c = towPick();
+    if (!c) return false;
+    c.towed = 1; c.dwell = 1e9;
+    TOW.on = true; TOW.t = 0; TOW.car = c; TOW.seg = 0;
+    TOW.x0 = c.x; TOW.z0 = c.z; TOW.laneZ = c.bay.row.laneZ;
+    if (c.bay) { c.bay.state = 0; c.bay.car = null; }
+    if (typeof toast === "function") toast("ونش بيسحب عربية من الحوش");
+    return true;
+  }
+  function towStep(dt) {
+    if (!TOW.on || !TOW.car) return;
+    var c = TOW.car;
+    TOW.t += dt;
+    var x = TOW.x0, z = TOW.z0;
+    if (TOW.seg === 0) {
+      var k = Math.min(1, TOW.t / 3.2);
+      z = TOW.z0 + (TOW.laneZ - TOW.z0) * k;
+      c.heading = TOW.laneZ > TOW.z0 ? 0 : Math.PI;
+      if (k >= 1) { TOW.seg = 1; TOW.t = 0; }
+    } else {
+      var k2 = Math.min(1, TOW.t / 10);
+      x = TOW.x0 + (-42 - TOW.x0) * k2;
+      c.heading = -Math.PI / 2;
+      if (k2 >= 1) { c.state = "gone"; TOW.on = false; TOW.car = null; }
+    }
+    c.x = x; c.z = z; c.y = 0; c.v = 0;
+    TOW.x = x; TOW.z = z;
+  }
+  var towBtn = chip("ونش", "اسحب عربية من الحوش بونش");
+  towBtn.id = "gtow";
+  towBtn.addEventListener("click", function () { if (!towStart()) toast("مفيش عربية واقفة"); });
+
+  /* ---- 134: a car wash as an extra building ---------------------------- */
+  var WASH = { x: 27.5, z: -6.0, w: 5.2, d: 8.4, h: 3.4, brush: 0, t: 0, in: false };
+  function washStep(dt) {
+    WASH.brush += dt * 2.6;
+    WASH.t += dt;
+    if (!WASH.in && WASH.t > 26) { WASH.in = true; WASH.t = 0; }
+    else if (WASH.in && WASH.t > 12) { WASH.in = false; WASH.t = 0; }
+  }
+
+  /* ---- 124/125: dusk, and the lamps coming on one at a time ------------ */
+  var DUSK = { t: 0, on: false, lamps: 6 };
+  function duskStep(dt) {
+    var target = DUSK.on ? 1 : 0;
+    DUSK.t += (target - DUSK.t) * Math.min(1, dt * 0.7);
+    if (DUSK.t < 0.02) DUSK.t = 0;
+    DUSK.lamps = Math.max(0, Math.min(6, Math.round(DUSK.t * 6.4)));
+  }
+  var setLightsBase = setLights;
+  setLights = function () {
+    setLightsBase();
+    var k = 1 - 0.5 * DUSK.t, u = progObj.u;
+    gl.uniform3fv(u.uKeyColor, new Float32Array([0.40 * k, 0.46 * k, 0.72 * k]));
+    gl.uniform3fv(u.uFog, new Float32Array([0.07 * (1 - 0.35 * DUSK.t), 0.08 * (1 - 0.35 * DUSK.t), 0.17]));
+    if (typeof WARM !== "undefined") {
+      var w = 1 + 1.1 * DUSK.t;
+      gl.uniform3fv(u.uLampColor, new Float32Array([WARM[0] * w, WARM[1] * w, WARM[2] * w]));
+    }
+  };
+  var duskBtn = chip("وقت الغروب", "بدّل بين النهار والغروب وإضاءة اللمبات");
+  duskBtn.id = "gdusk";
+  duskBtn.addEventListener("click", function () {
+    DUSK.on = !DUSK.on;
+    duskBtn.classList.toggle("on", DUSK.on);
+    toast(DUSK.on ? "الغروب: اللمبات بتولّع واحدة واحدة" : "النهار رجع");
+  });
+
+  /* ---- the draw pass for batch 2 -------------------------------------- */
+  function drawBatch2(t) {
+    var i, m;
+    /* 132: the disabled bay, blue patch and a white symbol */
+    if (DISABLED) {
+      var dz = DISABLED.zc;
+      m = M.mul(M.translate(DISABLED.x, 0.03, dz), M.scale(BAYW - 0.4, 0.02, Math.abs(DISABLED.row.z1 - DISABLED.row.z0) - 0.5));
+      drawMesh(cubeMesh, m, { color: [0.10, 0.30, 0.85], emissive: 0.28, alpha: 0.55, noShadow: true });
+      drawMesh(cubeMesh, M.mul(M.translate(DISABLED.x, 0.05, dz), M.scale(0.34, 0.02, 0.9)), { color: [0.95, 0.97, 1], emissive: 0.3, noShadow: true });
+      drawMesh(sphereMesh, M.mul(M.translate(DISABLED.x + 0.42, 0.10, dz + 0.55), M.scale(0.42, 0.12, 0.42)), { color: [0.95, 0.97, 1], emissive: 0.3, noShadow: true });
+    }
+    /* 117: the tow truck */
+    if (TOW.on && TOW.car) {
+      var c = TOW.car, dir = TOW.seg === 0 ? (TOW.laneZ > TOW.z0 ? -1 : 1) : 1;
+      var tx = TOW.seg === 0 ? c.x : c.x - 4.6, tz = TOW.seg === 0 ? c.z + dir * 4.4 : c.z;
+      var tb = M.mul(M.translate(tx, 0, tz), M.rotY(c.heading));
+      drawMesh(cubeMesh, M.mul(tb, M.mul(M.translate(0, 0.95, 0), M.scale(2.2, 1.5, 4.6))), { color: [0.92, 0.55, 0.10], spec: 0.8 });
+      drawMesh(cubeMesh, M.mul(tb, M.mul(M.translate(0, 1.95, -0.9), M.scale(2.0, 1.1, 1.8))), { color: [0.06, 0.09, 0.13], spec: 1.2 });
+      drawMesh(cubeMesh, M.mul(tb, M.mul(M.translate(0, 1.75, 1.5), M.scale(0.18, 0.5, 2.6))), { color: [0.85, 0.85, 0.9], spec: 0.6 });
+      drawHalo([tx, 2.2, tz], 1.2, [1, 0.55, 0.1], 0.5);
+      for (var w = 0; w < 4; w++) {
+        var wx = w % 2 ? 0.95 : -0.95, wz = w < 2 ? 1.5 : -1.5;
+        drawMesh(cylX, M.mul(M.mul(tb, M.translate(wx, 0.45, wz)), M.scale(0.30, 0.9, 0.9)), { color: [1, 1, 1], tex: tireTex, uvScale: [1, 3] });
+      }
+    }
+    /* 134: the car wash building, its brush and the car inside */
+    var W = WASH, hw = W.w / 2, hd = W.d / 2;
+    drawMesh(cubeMesh, M.mul(M.translate(W.x, 0.02, W.z), M.scale(W.w + 1.2, 0.06, W.d + 1.2)), { color: [0.30, 0.32, 0.36], tex: concreteTex, uvScale: [2, 3] });
+    for (var s = -1; s <= 1; s += 2) {
+      drawMesh(cubeMesh, M.mul(M.translate(W.x + s * hw, W.h / 2, W.z), M.scale(0.25, W.h, W.d)), { color: [0.42, 0.48, 0.55], spec: 0.5 });
+    }
+    drawMesh(cubeMesh, M.mul(M.translate(W.x, W.h, W.z), M.scale(W.w + 0.6, 0.22, W.d + 0.4)), { color: [0.16, 0.20, 0.26], spec: 0.4 });
+    drawMesh(cubeMesh, M.mul(M.translate(W.x, W.h + 0.35, W.z + hd - 0.2), M.scale(W.w, 0.5, 0.14)), { color: [0.10, 0.75, 0.95], emissive: 1.1, noShadow: true });
+    drawHalo([W.x, W.h + 0.4, W.z + hd], 2.4, [0.15, 0.8, 1], 0.5);
+    /* the brush: a tall cylinder turning in the middle of the bay */
+    drawMesh(cylY, M.mul(M.mul(M.translate(W.x, 1.7, W.z), M.rotY(W.brush)), M.scale(1.5, 2.6, 1.5)),
+      { color: [0.95, 0.35, 0.55], spec: 0.4 });
+    drawMesh(cylY, M.mul(M.translate(W.x, 3.15, W.z), M.scale(1.6, 0.3, 1.6)), { color: [0.12, 0.14, 0.18] });
+    if (WASH.in) {
+      var wz = W.z + hd - (WASH.t / 12) * (W.d - 1);
+      var cb = M.mul(M.translate(W.x, 0, wz), M.rotY(0));
+      drawMesh(cubeMesh, M.mul(cb, M.mul(M.translate(0, 0.75, 0), M.scale(1.9, 1.1, 4.3))), { color: [0.75, 0.78, 0.82], spec: 0.9 });
+      drawMesh(cubeMesh, M.mul(cb, M.mul(M.translate(0, 1.5, -0.2), M.scale(1.7, 0.7, 2.2))), { color: [0.06, 0.10, 0.14], spec: 1.2 });
+      for (var q = 0; q < 3; q++) drawHalo([W.x + (q - 1) * 0.9, 1.2, wz], 1.1, [0.6, 0.9, 1], 0.35);
+    }
+    /* 124/125: the six lamps, coming on one at a time as the light goes */
+    var lit = DUSK.t > 0.02 ? DUSK.lamps : 6;
+    for (i = 0; i < 6; i++) {
+      if (i >= lit) continue;
+      var lp = lampPos[i];
+      var strength = 0.30 + 0.55 * (DUSK.t > 0.02 ? 1 : 0.4);
+      drawHalo([lp[0], lp[1] - 0.2, lp[2]], 3.0, [1, 0.87, 0.62], strength);
+      drawSoft(M.mul(M.translate(lp[0], 0.07, lp[2]), M.scale(13, 1, 13)), blobTex, [1, 0.86, 0.62], 0.30 + 0.35 * DUSK.t);
+    }
+  }
+
+  var errs = 0;
+  function trip(e) { errs++; if (window.console && console.warn) console.warn("extras2", e); if (errs > 4) { drawWorld = drawWorldBase; updateSim = updateSimBase; } }
+  var updateSimBase = updateSim;
+  updateSim = function (dt) {
+    updateSimBase(dt);
+    try { towStep(dt); duskStep(dt); washStep(dt); placeQueueLabel(); } catch (e) { trip(e); }
+  };
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try { drawBatch2(t); } catch (e) { trip(e); }
+  };
+
+  E.badPark = function () { for (var i = 0; i < cars.length; i++) if (cars[i].badPark) return { x: +cars[i].x.toFixed(2), h: +cars[i].heading.toFixed(2) }; return null; };
+  E.disabled = function () { return DISABLED ? DISABLED.id : null; };
+  E.queueLabel = function () { return qEl.style.display === "none" ? null : qEl.textContent; };
+  E.mix = function (v) { if (v) { MIX = v; sel.value = v; } return MIX; };
+  E.tow = function () { return towStart(); };
+  E.towState = function () { return TOW.on ? +TOW.t.toFixed(1) : null; };
+  E.dusk = function (on) { DUSK.on = on === undefined ? !DUSK.on : !!on; return { on: DUSK.on, t: +DUSK.t.toFixed(2), lamps: DUSK.lamps }; };
+  E.wash = function () { return { x: WASH.x, z: WASH.z, brush: +WASH.brush.toFixed(2), in: WASH.in }; };
+})();
