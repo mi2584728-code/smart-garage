@@ -113,12 +113,20 @@
       if (/[0-9]/.test(n.nodeValue)) n.nodeValue = toArabic(n.nodeValue);
     }
   }
-  setInterval(function () {
+  var watching = [];
+  function watch(id) {
+    var el = document.getElementById(id);
+    if (!el || watching.indexOf(el) !== -1) return;
+    watching.push(el);
+    convert(el);
+    new MutationObserver(function () { convert(el); })
+      .observe(el, { childList: true, subtree: true, characterData: true });
+  }
+  function watchAll() {
     if (window.innerWidth >= 760) return;
-    ["stats", "gsim", "mtouch", "gpad"].forEach(function (id) {
-      convert(document.getElementById(id));
-    });
-  }, 250);
+    ["stats", "gsim", "mtouch", "gpad"].forEach(watch);
+  }
+  [0, 600, 1500, 3000].forEach(function (ms) { setTimeout(watchAll, ms); });
 
   [0, 400, 1200, 2600, 5000].forEach(function (ms) { setTimeout(arrange, ms); });
   window.addEventListener("resize", arrange);

@@ -159,7 +159,7 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #mtouch { box-sizing: border-box; height: 241px !important; max-height: 241px !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch; }
-  #mtouch { gap: 2px !important; padding: 3px !important; }
+  #mtouch { gap: 2px !important; padding: 3px !important; direction: rtl !important; }
   /* the tagline costs a row on a phone; the name and the links say enough */
   #credit span { display: none; }
   #mtouch .mtbtn { height: 31px !important; font-size: 11px !important; }
