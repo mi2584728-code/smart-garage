@@ -1,41 +1,41 @@
-# The numbers on the page, and where they come from
+# الأرقام اللي على الصفحة، وبتتحسب إزاي
 
-Every figure is computed from the simulation on the frame it is drawn. Nothing is typed in, and nothing is estimated.
+كل رقم بيتحسب من المحاكاة في نفس الفريم اللي بيتعرض فيه. مفيش رقم مكتوب بإيد، ومفيش رقم بالتقدير.
 
-## On the HUD (top right)
+## على لوحة الحالة (فوق يمين)
 
-| figure | where it comes from |
+| الرقم | بيتحسب إزاي |
 | --- | --- |
-| Free / Occupied | `bays` filtered by `state`: a bay with a car has `state = 2` |
-| Cars inside | cars whose `x` is past the entry gate and before the east wall |
-| Entered / Exited | counters incremented when a car crosses each gate |
-| Waiting at the gate | cars in state `queue` or `arrive` |
-| Entry / Exit barrier | the gate's own `open` value, which the barrier animation drives |
-| Total spaces / Upper deck free | the length of `bays`, and the same count restricted to rows on the upper deck |
+| متاح / مشغول | `bays` مفلترة بـ `state`: المكان اللي فيه عربية `state = 2` |
+| عربيات جوه | العربيات اللي `x` بتاعها عدّت بوابة الدخول وقبل الحيطة الشرقية |
+| دخلوا / خرجوا | عدادات بتزيد لما عربية تعدّي البوابة |
+| مستنيين عند البوابة | العربيات في حالة `queue` أو `arrive` |
+| حاجز الدخول / حاجز الخروج | قيمة `open` بتاعت البوابة نفسها، وهي اللي بتحرّك الحاجز |
+| إجمالي الأماكن / فاضي في العلوي | طول `bays`، ونفس العدد محصور على صفوف الدور العلوي |
 
-## In the numbers panel (bottom left)
+## في لوحة الأرقام (تحت شمال)
 
-| figure | where it comes from |
+| الرقم | بيتحسب إزاي |
 | --- | --- |
-| The occupancy chart | one sample a second of the occupied count, kept for three minutes |
-| Peak | the highest sample since the page loaded |
-| Per deck | the same count split by whether the row is on the upper deck |
-| Bay finder | the bay list itself; typing `B7` flies the camera to that bay |
-| Session log | every entry, park, exit and warning, with filter chips |
-| Time to find a bay | the seconds between a car entering and a bay becoming occupied |
-| Uptime | the page's own clock |
-| Average parked time, cars turned away, longest gate wait | tracked per car id while the page runs |
-| The clock | the simulation clock, starting at 08:00 |
-| Draw calls and triangles | counted by wrapping `gl.drawArrays` and `gl.drawElements` |
+| مخطط الإشغال | قراءة كل ثانية لعدد الأماكن المشغولة، محفوظة لآخر ٣ دقايق |
+| أعلى | أعلى قراءة من ساعة ما الصفحة فتحت |
+| كل دور | نفس العدد مقسوم على حسب الصف في الدور العلوي ولا لأ |
+| دوّر على مكان | لستة الأماكن نفسها؛ لو كتبت `B7` الكاميرا تطير للمكان ده |
+| لوج الجلسة | كل دخول وركنة وخروج وتحذير، بفلاتر |
+| وقت إيجاد مكان | الثواني بين دخول العربية وإشغال المكان |
+| مدة الفتح | ساعة الصفحة نفسها |
+| متوسط الركنة، اللي اتردّوا، أطول انتظار | بتتتبع لكل عربية طول ما الصفحة شغالة |
+| الساعة | ساعة المحاكاة، بتبدأ ٠٨:٠٠ |
+| نداءات الرسم والمثلثات | بتتحسب عن طريق تغليف `gl.drawArrays` و `gl.drawElements` |
 
-## In the control sheet
+## في لوحة التحكم
 
-| figure | where it comes from |
+| الرقم | بيتحسب إزاي |
 | --- | --- |
-| Frame rate | the real `requestAnimationFrame` rate, measured over two seconds |
-| Frame time graph | the last 58 frame durations |
-| Bay grid | every bay with its number and state |
-| Row fill bars | occupied over total, per row |
-| Heat map on the dot map | how many times each bay has been taken since the page loaded |
+| معدل الفريمات | معدل `requestAnimationFrame` الحقيقي، مقاس على ثانيتين |
+| رسم زمن الفريم | آخر ٥٨ فريم بزمنهم |
+| شبكة الأماكن | كل مكان برقمه وحالته |
+| شرايط امتلاء الصفوف | المشغول على الإجمالي، لكل صف |
+| خريطة الحرارة على الخريطة | كل مكان اتاخد كام مرة من ساعة ما الصفحة فتحت |
 
-If a number looks wrong, the number is wrong: it is read, not written.
+لو رقم باين إنه غلط، يبقى هو غلط فعلًا: الرقم بيتقرأ، مش بيتكتب.

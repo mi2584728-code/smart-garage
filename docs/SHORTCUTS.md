@@ -1,71 +1,71 @@
-# Every keyboard shortcut
+# كل اختصارات الكيبورد
 
-Press `?` in the page to see this list over the scene.
+دوس `?` جوّه الصفحة، اللستة دي بتطلع فوق المشهد.
 
-## Camera
+## الكاميرا
 
-| key | what it does |
+| الزرار | بيعمل إيه |
 | --- | --- |
-| drag | orbit around the target |
-| right drag (or shift + drag) | pan the target |
-| wheel | zoom |
-| `1` - `8` | fly to a camera preset (overview, plan, entry gate, exit gate, lane level, upper deck, ramp, lift) |
-| `G` | free camera |
-| `F` | follow a car; press again for the next car |
-| `V` | cinematic fly-through |
-| `P` | perspective / orthographic |
-| `0` | automatic slow orbit |
-| `Z` | step back through the camera history |
-| double click / double tap | go home |
+| drag | يلف الكاميرا حوالين الهدف |
+| right drag (أو shift + drag) | يحرّك الهدف |
+| wheel | تقريب |
+| `1` - `8` | طيران لمنظر جاهز (نظرة عامة، مسقط علوي، بوابة الدخول، بوابة الخروج، مستوى الممر، الدور العلوي، الرامب، المصعد) |
+| `G` | كاميرا حرة |
+| `F` | تابع عربية، ودوس تاني لللي بعدها |
+| `V` | طيران سينمائي |
+| `P` | منظور / متعامد |
+| `0` | لف تلقائي بطيء |
+| `Z` | رجوع خطوة في تاريخ الكاميرا |
+| دبل كليك / دبل تاتش | رجوع للمنظر الرئيسي |
 
-## The simulation
+## المحاكاة
 
-| key | what it does |
+| الزرار | بيعمل إيه |
 | --- | --- |
-| `Space` | pause / run |
-| `+` / `-` | faster / slower |
-| `X` | send a car out |
-| `R` | rain on / off |
-| `H` | hide the HUD |
+| `Space` | إيقاف / تشغيل |
+| `+` / `-` | أسرع / أبطأ |
+| `X` | يطلّع عربية |
+| `R` | المطر شغال / مقفول |
+| `H` | يخفي الشاشات |
 
-## Recording and views
+## التسجيل والمناظر
 
-| key | what it does |
+| الزرار | بيعمل إيه |
 | --- | --- |
-| `K` | start recording a camera run |
-| `L` | replay it |
-| `S` | save the current view |
-| `A` | next saved view |
-| `E` | export a clip |
+| `K` | يبدأ تسجيل لفة كاميرا |
+| `L` | يشغّل التسجيل تاني |
+| `S` | يحفظ المنظر الحالي |
+| `A` | المنظر المحفوظ اللي بعده |
+| `E` | يصدّر مقطع |
 
-## Teaching
+## للشرح
 
-| key | what it does |
+| الزرار | بيعمل إيه |
 | --- | --- |
-| `M` | matrix inspector: the real view and projection matrices |
-| `?` | this list, over the scene |
+| `M` | مصفوفة الفحص: مصفوفات العرض والإسقاط الحقيقية |
+| `?` | اللستة دي فوق المشهد |
 
-## In the control sheet
+## في لوحة التحكم
 
-| button | what it does |
+| الزرار | بيعمل إيه |
 | --- | --- |
-| شدة المطر | rain strength, from off to full |
-| تجميد العربية | freeze the cars, the camera keeps working |
-| خطوة واحدة | advance the simulation by one frame while frozen |
-| املا الجراج / فضّي الجراج | fill every bay / clear them for a clean demo |
-| خرّج الكل | send every parked car out through the normal exit |
-| أقرب عربية للبوابة | fly to the car nearest the entry gate |
-| إطار ٩:١٦ | letterbox the picture for recording |
-| ثبّت الارتفاع | lock the camera height for teaching |
-| الرامب / المصعد | straight to the ramp / the lift |
-| إعادة الضبط | back to the home view, field of view included |
-| المصفوفات / المصفوفات نص | the matrix inspector, and the matrices as copyable text |
-| كود الشيدر | the object shader's source |
-| طباعة الورقة | a printable one-page command sheet |
-| صفر العدّادات / عدّادات CSV | reset the counters / download them |
-| تباين عالي / خط أكبر / ألوان آمنة | projector contrast, larger text, colour-blind safe colours |
-| وقّف الحركة | stop the automatic camera motion |
-| وضع الصورة | hide every overlay for a clean screenshot |
-| يوم العرض | a full garage and a good camera, for a demo |
-| شبكة الأرقام | every bay with its number and state |
-| الركنة الأطول | the cars inside, sorted by how long they have been parked |
+| شدة المطر | قوة المطر، من مقفول لآخره |
+| تجميد العربية | يجمّد العربيات والكاميرا تفضل شغالة |
+| خطوة واحدة | يقدّم المحاكاة فريم واحد وهي متجمّدة |
+| املا الجراج / فضّي الجراج | يملأ كل الأماكن / يفضيها لعرض نضيف |
+| خرّج الكل | يطلّع كل عربية واقفة من بوابة الخروج |
+| أقرب عربية للبوابة | يطير للعربية الأقرب لبوابة الدخول |
+| إطار ٩:١٦ | يعمل إطار سينمائي للتصوير |
+| ثبّت الارتفاع | يثبّت ارتفاع الكاميرا وقت الشرح |
+| الرامب / المصعد | على طول للرامب / للمصعد |
+| إعادة الضبط | يرجع للمنظر الرئيسي بزاوية الرؤية |
+| المصفوفات / المصفوفات نص | مصفوفة الفحص، والمصفوفات كنص يتنسخ |
+| كود الشيدر | كود الشيدر بتاع الأجسام |
+| طباعة الورقة | ورقة أوامر صفحة واحدة تتطبع |
+| صفر العدّادات / عدّادات CSV | يصفّر العدادات / ينزّلها |
+| تباين عالي / خط أكبر / ألوان آمنة | تباين للبروجيكتور، خط أكبر، ألوان تناسب عمى الألوان |
+| وقّف الحركة | يوقف حركة الكاميرا التلقائية |
+| وضع الصورة | يخفي كل الطبقات لصورة نضيفة |
+| يوم العرض | جراج مليان وكاميرا حلوة، للعرض |
+| شبكة الأرقام | كل مكان برقمه وحالته |
+| الركنة الأطول | العربيات اللي جوّه مرتبة بمدة ركنها |
