@@ -48,6 +48,13 @@ kbd { display: inline-block; min-width: 12px; padding: 1px 6px; margin-right: 2p
 .row b { color: #eaf7ff; font: 700 15px/1.15 "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; }
 .row.small { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(96, 214, 255, .12); font-size: 12px; }
 .row.small b { font-size: 14px; }
+/* A value that is an Arabic sentence with numbers in it has to pick its own
+   base direction, or the numbers land in the wrong order: "14 من 20" in a
+   left-to-right box reads as 20 first. plaintext takes the direction from the
+   first strong character, so the sentence reads right-to-left while a bare 43
+   or a bay code B7 is left alone. */
+#stats .row b, #mpanel .row b, #gL1, #gL2, #gdeckfree, #gstepno, #gpeak,
+#glog, #gfeed, #gtest { unicode-bidi: plaintext; }
 b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { color: #6dffa6; }
 
 #mpanel { top: 340px; right: 16px; width: 276px; opacity: 0; pointer-events: none; transform: translateX(14px); max-height: calc(100vh - 360px); overflow: hidden; }
