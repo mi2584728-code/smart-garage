@@ -1890,10 +1890,10 @@
   /* ---- 56: a caption that names the view you just moved to ---- */
   var cap = document.createElement("div");
   cap.id = "gcap";
-  cap.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:42;padding:7px 14px;" +
+  cap.style.cssText = "position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:42;padding:7px 14px;" +
     "border-radius:9px;background:rgba(8,16,28,.86);border:1px solid rgba(120,180,255,.3);color:#dff0ff;" +
     "font:600 12px inherit;opacity:0;transition:opacity .25s;pointer-events:none;direction:rtl;white-space:nowrap";
-  function placeCap() { cap.style.bottom = window.innerWidth < 760 ? "208px" : "18px"; }
+  function placeCap() { cap.style.bottom = window.innerWidth < 760 ? "208px" : "74px"; }
   placeCap();
   window.addEventListener("resize", placeCap);
   document.body.appendChild(cap);
