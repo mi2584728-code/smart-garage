@@ -320,26 +320,26 @@ Total so far: 98 items.
 
 ## The repository and the docs
 
-[ ] 256. A README section for each file and what it owns
+[x] 256. A README section for each file and what it owns
 [ ] 257. A screenshot in the README taken from the live site
 [ ] 258. A GIF of the tour in the README
-[ ] 259. A short changelog per round
-[ ] 260. A note on how the garage is laid out, with the row diagram
-[ ] 261. A section on the shaders and what each one does
-[ ] 262. A section on the maths: the view matrix, the projection, the ramp arc
-[ ] 263. A section on the collision and the bay choice
-[ ] 264. A section on the HUD numbers and where they come from
-[ ] 265. A section on the mobile layout and why the strip exists
-[ ] 266. A note about the draw order and the transparency
-[ ] 267. A note about the texture sizes and why they were chosen
-[ ] 268. A CONTRIBUTING note, even for a solo project, saying how to run it
-[ ] 269. A licence line
-[ ] 270. A link from the repo to the live demo at the top
-[ ] 271. A link from the live demo to the repo, which the credit block already has
-[ ] 272. A page that lists every keyboard shortcut, linked from the README
-[ ] 273. A page that explains the numbers panel for a visitor
-[ ] 274. An issue template for ideas, matching this file
-[ ] 275. A note on the browser versions tested
+[x] 259. A short changelog per round
+[x] 260. A note on how the garage is laid out, with the row diagram
+[x] 261. A section on the shaders and what each one does
+[x] 262. A section on the maths: the view matrix, the projection, the ramp arc
+[x] 263. A section on the collision and the bay choice
+[x] 264. A section on the HUD numbers and where they come from
+[x] 265. A section on the mobile layout and why the strip exists
+[x] 266. A note about the draw order and the transparency
+[x] 267. A note about the texture sizes and why they were chosen
+[x] 268. A CONTRIBUTING note, even for a solo project, saying how to run it
+[x] 269. A licence line
+[x] 270. A link from the repo to the live demo at the top
+[x] 271. A link from the live demo to the repo, which the credit block already has
+[x] 272. A page that lists every keyboard shortcut, linked from the README
+[x] 273. A page that explains the numbers panel for a visitor
+[x] 274. An issue template for ideas, matching this file
+[x] 275. A note on the browser versions tested
 [!] 276. A note naming the course, the year and the supervisor, which needs his words
 
 
