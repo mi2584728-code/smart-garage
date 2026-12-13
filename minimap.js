@@ -42,7 +42,7 @@ body.mdriving #gmap, body.mhide #gmap { display: none; }
 
  var box = document.createElement("div");
  box.id = "gmap";
- box.innerHTML = ' Garage map ';
+ box.innerHTML = ' خريطة الجراج ';
  var cv = document.createElement("canvas");
  box.appendChild(cv);
  document.body.appendChild(box);
