@@ -1933,3 +1933,108 @@
     ortho: function () { if (btnOrtho) btnOrtho.click(); },
     caption: caption };
 })();
+
+/* ==========================================================================
+   25) THE BAY GRID AS NUMBERS, A CAMERA WATCHDOG, AND A NOTE WHEN THE
+       BROWSER REFUSES TO MAKE SOUND.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  function addBtn(label, id, aria) {
+    if (!body) return null;
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = id; b.textContent = label;
+    b.setAttribute("aria-label", aria || label);
+    body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 63: every bay as a number, grouped by row ---- */
+  var grid = null;
+  var btnGrid = addBtn("شبكة الأرقام", "gviewGrid", "اعرض كل مكان برقمه وحالته");
+  if (btnGrid) btnGrid.addEventListener("click", function () {
+    if (grid) { grid.remove(); grid = null; btnGrid.classList.remove("on"); return; }
+    btnGrid.classList.add("on");
+    grid = document.createElement("div");
+    grid.id = "gbays";
+    grid.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:57;" +
+      "max-width:min(720px,94vw);max-height:74vh;overflow:auto;background:rgba(6,12,22,.97);" +
+      "border:1px solid rgba(120,180,255,.4);border-radius:12px;padding:12px 14px;direction:rtl";
+    document.body.appendChild(grid);
+    paint();
+  });
+  function paint() {
+    if (!grid) return;
+    var rows = {};
+    var all = bays.concat(typeof LEVEL2 !== "undefined" ? LEVEL2 : []);
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i];
+      var key = (b.row && b.row.id) || (b.row && b.row.y ? "علوي" : "أرضي");
+      (rows[key] = rows[key] || []).push(b);
+    }
+    var free = 0, taken = 0;
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">' +
+      '<b style="color:#9fc4ee;font:600 12px Consolas,monospace">BAY GRID</b>' +
+      '<button id="gbaysX" style="background:none;border:1px solid rgba(120,180,255,.4);color:#cfe8ff;' +
+      'border-radius:7px;padding:4px 9px;cursor:pointer;font:600 11px inherit">إغلاق</button></div>';
+    for (var k in rows) {
+      html += '<div style="color:#9fc4ee;font:600 11px inherit;margin:7px 0 3px">' + k + '</div><div style="display:flex;flex-wrap:wrap;gap:4px">';
+      for (var j = 0; j < rows[k].length; j++) {
+        var bb = rows[k][j], on = !!bb.state;
+        if (on) taken++; else free++;
+        html += '<span style="font:600 10px Consolas,monospace;padding:3px 5px;border-radius:5px;' +
+          (on ? "background:rgba(255,110,110,.22);color:#ffd0d0;border:1px solid rgba(255,140,140,.4)"
+              : "background:rgba(90,220,160,.16);color:#c8ffe6;border:1px solid rgba(120,230,180,.35)") + '">' +
+          (bb.label || bb.id || "?") + '</span>';
+      }
+      html += '</div>';
+    }
+    html += '<div style="margin-top:10px;color:#9fc4ee;font:600 11px inherit">فاضي ' + num(free) +
+      ' · مشغول ' + num(taken) + ' · الإجمالي ' + num(free + taken) + '</div>';
+    grid.innerHTML = html;
+    var x = document.getElementById("gbaysX");
+    if (x) x.addEventListener("click", function () { if (btnGrid) btnGrid.click(); });
+  }
+  setInterval(paint, 1500);
+
+  /* ---- 50: a camera that goes to NaN after a rough pinch gets put back ---- */
+  var bad = 0;
+  setInterval(function () {
+    var v = [cam.yaw, cam.pitch, cam.dist, cam.target[0], cam.target[1], cam.target[2]];
+    var isBad = v.some(function (n) { return typeof n !== "number" || !isFinite(n); });
+    if (isBad) {
+      bad++;
+      cam.yaw = -0.75; cam.pitch = 0.52; cam.dist = 56;
+      cam.target[0] = -8; cam.target[1] = 2; cam.target[2] = 2;
+      if (typeof INTRO !== "undefined") INTRO.on = false;
+      say("الكاميرا اتلخبطت، رجّعتها");
+    }
+  }, 900);
+
+  /* ---- 47: no sound device, no crash, just a line that says so ---- */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var blocked = false;
+  if (!AC) blocked = true;
+  else {
+    try { var probe = new AC(); if (probe.state === "closed") blocked = true; probe.close && probe.close(); }
+    catch (e) { blocked = true; }
+  }
+  if (blocked && strip) {
+    var w = document.createElement("div");
+    w.style.cssText = "font:600 10.5px/1.4 inherit;color:#ffd9a2;background:rgba(8,16,28,.9);" +
+      "border:1px solid rgba(255,200,120,.3);border-radius:8px;padding:5px 7px;margin-bottom:5px";
+    w.textContent = "المتصفح رافض الصوت، كل حاجة تانية شغالة عادي";
+    strip.insertBefore(w, strip.firstChild);
+  }
+
+  window.garageGrid = { toggle: function () { if (btnGrid) btnGrid.click(); },
+    bad: function () { return bad; } };
+})();
