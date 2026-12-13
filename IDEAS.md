@@ -172,7 +172,7 @@ Total so far: 98 items.
 [x] 132. A disabled bay near the lift, marked on the floor
 [x] 133. An electric car that charges in one bay with a cable
 [x] 134. A car wash that a car can enter, as an extra building
-[ ] 135. A second exit that opens when the queue is long
+[x] 135. A second exit that opens when the queue is long
 [x] 136. A queue length shown above the gate
 [x] 137. A per-row fill level in the map panel
 [x] 138. A car type mix that can be changed from the page
