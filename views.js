@@ -1683,3 +1683,94 @@
   window.garageTeach = { matrices: function () { if (btnMatText) btnMatText.click(); },
     print: function () { window.print(); }, zero: function () { if (btnZero) btnZero.click(); } };
 })();
+
+/* ==========================================================================
+   23) SOUND, OFF BY DEFAULT
+       A whisper-quiet engine hum that follows the simulation speed, a beep at
+       the barrier when a car comes in, a click when a bay fills, and a mute
+       button that remembers the answer.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  if (!body) return;
+
+  var KEY = "garage.sound.v1";
+  var muted = true;                      /* silent until he asks for sound */
+  try { if (window.localStorage.getItem(KEY) === "1") muted = false; } catch (e) {}
+
+  var ctx = null, master = null, hum = null, humGain = null;
+
+  function ensure() {
+    if (ctx) return ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.06;   /* a whisper, never a blast */
+    master.connect(ctx.destination);
+    hum = ctx.createOscillator();
+    hum.type = "sine";
+    hum.frequency.value = 58;
+    humGain = ctx.createGain();
+    humGain.gain.value = 0;
+    hum.connect(humGain); humGain.connect(master);
+    hum.start();
+    return ctx;
+  }
+
+  function blip(freq, dur, level) {
+    if (muted) return;
+    var c = ensure();
+    if (!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    g.gain.value = 0;
+    o.connect(g); g.connect(master);
+    var t = c.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level || 0.5, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  var btn = document.createElement("button");
+  btn.className = "chip"; btn.type = "button"; btn.id = "gsound";
+  btn.textContent = muted ? "🔇 صوت مقفول" : "🔊 الصوت شغال";
+  btn.setAttribute("aria-label", "تشغيل أو قفل الصوت");
+  body.appendChild(btn);
+  btn.addEventListener("click", function () {
+    muted = !muted;
+    try { window.localStorage.setItem(KEY, muted ? "0" : "1"); } catch (e) {}
+    btn.textContent = muted ? "🔇 صوت مقفول" : "🔊 الصوت شغال";
+    btn.classList.toggle("on", !muted);
+    if (!muted) { ensure(); if (ctx && ctx.state === "suspended") ctx.resume(); blip(660, 0.09, 0.3); }
+    if (master) master.gain.value = muted ? 0 : 0.06;
+  });
+  if (!muted) btn.classList.add("on");
+
+  /* the hum follows the speed; the two events follow the counters */
+  var prev = null;
+  setInterval(function () {
+    var s = stats();
+    if (humGain && ctx) {
+      var want = muted ? 0 : Math.min(0.035, 0.008 * (typeof simSpeed !== "undefined" ? simSpeed : 1));
+      humGain.gain.value += (want - humGain.gain.value) * 0.2;
+      hum.frequency.value = 52 + 6 * (typeof simSpeed !== "undefined" ? simSpeed : 1);
+    }
+    if (prev) {
+      if (s.entered > prev.entered) blip(880, 0.07, 0.35);        /* the barrier */
+      if (s.occ > prev.occ) blip(1240, 0.05, 0.25);               /* a bay filled */
+    }
+    prev = s;
+  }, 700);
+
+  window.garageSound = {
+    muted: function () { return muted; },
+    toggle: function () { btn.click(); return muted; },
+    state: function () { return ctx ? ctx.state : "none"; }
+  };
+})();
