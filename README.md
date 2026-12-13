@@ -26,6 +26,19 @@ Mouse drag orbits, the wheel zooms, `1`–`8` fly to camera presets. The full li
 
 Every figure on the page is read from the simulation, never typed in. [docs/NUMBERS.md](docs/NUMBERS.md) explains each one and where it comes from.
 
+## Arabic and Latin, on purpose
+
+The interface is Arabic, and every counter on it counts in Arabic-Indic digits
+(`٠١٢٣٤٥٦٧٨٩`) through a single formatter in `script.js`. Four things stay
+Latin, deliberately, and they should not be "fixed" later:
+
+- **Key names** in the key list: `F`, `Space`, `Mouse drag`. They are printed on
+  the visitor's keyboard, not on the page.
+- **Codes**: bay ids like `B7`, and the values printed in the matrix inspector.
+  They are keyboard data and mathematical output, not counters.
+- **Format names**: `CSV`, `WebGL`.
+- **The wordmark** `CITY GARAGE`, under the Arabic title.
+
 ## The files, and what each one owns
 
 | file | what it owns |

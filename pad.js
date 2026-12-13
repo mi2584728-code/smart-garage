@@ -123,10 +123,10 @@
       .observe(el, { childList: true, subtree: true, characterData: true });
   }
   function watchAll() {
-    /* the counters panel is on the desktop too, and its numbers are written by
-       script.js in Latin digits next to Arabic labels: convert it everywhere.
-       The dock, the toolbar and the pad only exist on a phone. */
-    watch("stats");
+    /* the counters panel is written through script.js's fmt(), so it needs no
+       converter here: fixing text after the fact left Latin digits on screen
+       for a frame. These three panels belong to the phone and are written by
+       files that have no formatter of their own. */
     if (window.innerWidth >= 760) return;
     ["gsim", "mtouch", "gpad"].forEach(watch);
   }

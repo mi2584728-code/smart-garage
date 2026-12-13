@@ -2434,23 +2434,28 @@ function toast(msg) {
   toastEl.textContent = msg; toastEl.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
 }
+/* ---- one way for a number to reach the page -------------------------------
+   The counters repaint several times a second, so a converter that fixes the
+   text after the fact leaves Latin digits on screen for a frame. Every number
+   written into the HUD goes through fmt() instead. Codes and printed matrix
+   values stay Latin on purpose: they are data, not counters. */
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function fmt(n) { return String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]); }
+
 function updateStats() {
   const s = stats();
-  /* the counters are read on an Arabic page, so they count in its digits */
-  var ar = function (v) { return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); };
-  $("sFree").textContent = ar(s.free); $("sOcc").textContent = ar(s.occ); $("sIn").textContent = ar(s.inside);
-  $("sEnt").textContent = ar(s.entered); $("sExit").textContent = ar(s.exited); $("sWait").textContent = ar(s.waiting);
+  $("sFree").textContent = fmt(s.free); $("sOcc").textContent = fmt(s.occ); $("sIn").textContent = fmt(s.inside);
+  $("sEnt").textContent = fmt(s.entered); $("sExit").textContent = fmt(s.exited); $("sWait").textContent = fmt(s.waiting);
   $("sBar").style.width = (100 * s.occ / s.total) + "%";
-  $("sTotal").textContent = s.total;
-  $("sL2").textContent = s.free2 + " / " + s.total2;
+  $("sTotal").textContent = fmt(s.total);
+  /* one call for the whole pair: two calls is how «٢٠ / 10» happened */
+  $("sL2").textContent = fmt(s.free2) + " / " + fmt(s.total2);
   $("sGateIn").className = entryGate.open > 0.5 ? "gate open" : "gate"; $("sGateIn").textContent = entryGate.open > 0.5 ? "مفتوح" : "مقفول";
   $("sGateOut").className = exitGate.open > 0.5 ? "gate open" : "gate"; $("sGateOut").textContent = exitGate.open > 0.5 ? "مفتوح" : "مقفول";
-  $("sSpd").textContent = String(simSpeed).replace(/[0-9]/g, function (d) {
-    return "٠١٢٣٤٥٦٧٨٩"[+d];
-  }) + "×" + (paused ? " (متوقف)" : "");
+  $("sSpd").textContent = fmt(simSpeed) + "×" + (paused ? " (متوقف)" : "");
   if (s.free !== lastFree) { lastFree = s.free; paintLed(s.free, s.total); }
   const fl = $("follow");
-  if (cam.mode === "follow" && cam.car) { fl.style.opacity = 1; fl.textContent = "FOLLOWING CAR #" + cam.car.id + "  \u00B7  " + ({ enter: "entering", parked: "parked", reverse: "backing out", exit: "leaving", arrive: "arriving", pause: "leaving", queue: "waiting at the gate" }[cam.car.state] || cam.car.state); }
+  if (cam.mode === "follow" && cam.car) { fl.style.opacity = 1; fl.textContent = "متابع عربية رقم " + fmt(cam.car.id) + "  \u00B7  " + ({ enter: "بتدخل", parked: "مركونة", reverse: "بتطلع بالورا", exit: "خارجة", arrive: "بتوصل", pause: "بتخرج", queue: "مستنية عند البوابة" }[cam.car.state] || cam.car.state); }
   else fl.style.opacity = 0;
 }
 const f2 = v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(2);
@@ -2469,10 +2474,10 @@ function updateMatrixPanel() {
   const ndc = clip4.slice(0, 3).map(q => q / (clip4[3] || 1));
   const deg = (c.heading * 180 / Math.PI) % 360;
   $("mbody").innerHTML =
-    "<div class='mh'>MODEL  \u00B7  car #" + c.id + "<span>T(x,0,z) \u00B7 Ry(\u03C8)</span></div>" + matHtml(model, "hl") +
+    "<div class='mh'>الموديل  \u00B7  عربية " + fmt(c.id) + "<span>T(x,0,z) \u00B7 Ry(\u03C8)</span></div>" + matHtml(model, "hl") +
     "<div class='mv'>x " + f2(c.x) + "   z " + f2(c.z) + "   \u03C8 " + deg.toFixed(0) + "\u00B0</div>" +
-    "<div class='mh'>VIEW<span>inverse of the camera</span></div>" + matHtml(lastMatrices.view) +
-    "<div class='mh'>PROJECTION<span>" + (cam.ortho ? "orthographic" : "perspective, fov " + Math.round(cam.fov * 180 / Math.PI) + "\u00B0") + "</span></div>" + matHtml(lastMatrices.proj) +
+    "<div class='mh'>الكاميرا<span>معكوس مصفوفة الكاميرا</span></div>" + matHtml(lastMatrices.view) +
+    "<div class='mh'>الإسقاط<span>" + (cam.ortho ? "متعامد" : "منظور، زاوية " + fmt(Math.round(cam.fov * 180 / Math.PI)) + "\u00B0") + "</span></div>" + matHtml(lastMatrices.proj) +
     "<div class='mh'>clip = P \u00B7 V \u00B7 M \u00B7 (0,0,0,1)</div><div class='mv'>(" + clip4.map(f2).join(", ") + ")</div>" +
     "<div class='mv'>NDC = clip.xyz / w = (" + ndc.map(f2).join(", ") + ")</div>";
 }
