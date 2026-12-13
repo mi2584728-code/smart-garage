@@ -146,7 +146,7 @@ Total so far: 98 items.
 [x] 106. A car that hesitates at the gate instead of driving straight through
 [x] 107. A horn when two cars meet at the ramp
 [ ] 108. A patrol drone that follows a fixed route with a lamp
-[ ] 109. Cars that queue in a real line instead of overlapping
+[x] 109. Cars that queue in a real line instead of overlapping
 [x] 110. A car that gives up and leaves when the garage is full
 [x] 111. A statistics line for the average time a car spends inside
 [x] 112. A 'rush hour' mode that triples the arrival rate for a minute
@@ -164,13 +164,13 @@ Total so far: 98 items.
 [x] 124. Day and night in the garage, not only outside
 [x] 125. Lamps that switch on one by one at dusk
 [x] 126. A flickering lamp as a small detail
-[ ] 127. A puddle that ripples when a car passes
+[x] 127. A puddle that ripples when a car passes
 [x] 128. A speed bump that makes a car pitch slightly
 [x] 129. A car that reverses into a bay instead of driving in nose first
 [x] 130. A bay that stays reserved with a cone
 [x] 131. A 'reserved' state shown in a different colour
 [x] 132. A disabled bay near the lift, marked on the floor
-[ ] 133. An electric car that charges in one bay with a cable
+[x] 133. An electric car that charges in one bay with a cable
 [x] 134. A car wash that a car can enter, as an extra building
 [ ] 135. A second exit that opens when the queue is long
 [x] 136. A queue length shown above the gate
@@ -182,31 +182,31 @@ Total so far: 98 items.
 
 ## Rendering, light and weather
 
-[ ] 141. A sun position that follows the time of day
+[x] 141. A sun position that follows the time of day
 [ ] 142. Shadows that soften as the sun goes down
 [ ] 143. A wet floor that reflects the neon signs
 [ ] 144. Rain that splashes on the deck floor
-[ ] 145. A fog distance slider
-[ ] 146. Bloom strength that can be changed from the page
-[ ] 147. A 'no bloom' switch for slow machines
+[x] 145. A fog distance slider
+[x] 146. Bloom strength that can be changed from the page
+[x] 147. A 'no bloom' switch for slow machines
 [ ] 148. A wireframe view of the whole garage
 [ ] 149. A normals view that colours each face by its direction
 [ ] 150. A depth view, useful in a graphics class
-[ ] 151. A grid overlay that shows the bay spacing
-[ ] 152. The frustum drawn as lines for the current camera
+[x] 151. A grid overlay that shows the bay spacing
+[x] 152. The frustum drawn as lines for the current camera
 [ ] 153. A light helper that shows where each lamp points
 [ ] 154. A texture switch that shows the raw bay texture
 [ ] 155. A mipmap toggle, to show what it changes
-[ ] 156. An antialiasing note in the HUD when it is off
+[x] 156. An antialiasing note in the HUD when it is off
 [ ] 157. A sky that turns from blue to orange to black over a minute
 [ ] 158. Stars at night, drawn as points
 [ ] 159. A moon that moves
-[ ] 160. Headlights that light the floor in front of each car
-[ ] 161. Brake lights that come on when a car slows
-[ ] 162. Indicators that blink before a turn
-[ ] 163. A reflection of the car colours on the wet floor
-[ ] 164. A camera shake when a car passes close
-[ ] 165. A cheap ambient occlusion pass in the bay corners
+[x] 160. Headlights that light the floor in front of each car
+[x] 161. Brake lights that come on when a car slows
+[x] 162. Indicators that blink before a turn
+[x] 163. A reflection of the car colours on the wet floor
+[x] 164. A camera shake when a car passes close
+[x] 165. A cheap ambient occlusion pass in the bay corners
 [x] 166. A colour grading switch (warm, cold, neutral)
 [x] 167. A vignette that can be turned off
 [x] 168. A screenshot mode that hides every overlay
