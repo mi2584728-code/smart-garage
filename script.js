@@ -2436,8 +2436,10 @@ function toast(msg) {
 }
 function updateStats() {
   const s = stats();
-  $("sFree").textContent = s.free; $("sOcc").textContent = s.occ; $("sIn").textContent = s.inside;
-  $("sEnt").textContent = s.entered; $("sExit").textContent = s.exited; $("sWait").textContent = s.waiting;
+  /* the counters are read on an Arabic page, so they count in its digits */
+  var ar = function (v) { return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); };
+  $("sFree").textContent = ar(s.free); $("sOcc").textContent = ar(s.occ); $("sIn").textContent = ar(s.inside);
+  $("sEnt").textContent = ar(s.entered); $("sExit").textContent = ar(s.exited); $("sWait").textContent = ar(s.waiting);
   $("sBar").style.width = (100 * s.occ / s.total) + "%";
   $("sTotal").textContent = s.total;
   $("sL2").textContent = s.free2 + " / " + s.total2;
