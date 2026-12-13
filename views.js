@@ -2634,7 +2634,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.32";
+  var VERSION = "v.33";
   if (bar) {
     var v = document.createElement("span");
     v.className = "fps";
