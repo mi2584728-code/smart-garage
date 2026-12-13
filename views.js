@@ -2635,9 +2635,10 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.36";
+  var VERSION = "v.38";
   if (bar) {
     var v = document.createElement("span");
+    v.id = "gver";
     v.className = "fps";
     v.style.color = "#7d93ad";
     v.textContent = VERSION;
@@ -2783,6 +2784,8 @@
   }
 
   function flyCheck() {
+    if (typeof INTRO !== "undefined") INTRO.on = false;
+    cam.auto = false;
     var before = { tx: cam.target[0], ty: cam.target[1], tz: cam.target[2] };
     if (!window.garageCam || !window.garageCam.fly) return;
     window.garageCam.fly({ yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, tx: 4, ty: 1, tz: -3 }, 220);
