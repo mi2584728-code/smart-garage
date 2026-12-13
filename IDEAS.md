@@ -147,7 +147,7 @@ Total so far: 98 items.
 [ ] 107. A horn when two cars meet at the ramp
 [ ] 108. A patrol drone that follows a fixed route with a lamp
 [ ] 109. Cars that queue in a real line instead of overlapping
-[ ] 110. A car that gives up and leaves when the garage is full
+[x] 110. A car that gives up and leaves when the garage is full
 [x] 111. A statistics line for the average time a car spends inside
 [x] 112. A 'rush hour' mode that triples the arrival rate for a minute
 [x] 113. A 'quiet night' mode with two cars an hour
