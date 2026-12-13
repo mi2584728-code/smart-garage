@@ -1046,3 +1046,79 @@
   E.secondExit = function () { return { open: +SECOND.open.toFixed(2), target: SECOND.target, used: SECOND.used }; };
   E.eastOut = function () { return cars.filter(function (c) { return c.eastOut && c.state !== "gone"; }).length; };
 })();
+
+/* ==========================================================================
+   BATCH 9 - the wireframe drawn in its own colour, the lamp beams, the
+   shadows softening with the sun, and a sky that goes through a whole day.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof drawMesh !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var wire = false, beams = true;
+
+  var drawMeshBase = drawMesh;
+  drawMesh = function (mesh, model, opts) {
+    drawMeshBase(mesh, model, opts);
+    if (!wire || shadowPass || mirrorPass) return;
+    /* the object shader is still bound here, so paint the lines a flat green
+       and ignore depth: the next drawMesh resets every one of these uniforms */
+    gl.uniform3fv(progObj.u.uColor, new Float32Array([0.35, 1.0, 0.6]));
+    gl.uniform1f(progObj.u.uEmissive, 0.85);
+    gl.uniform1f(progObj.u.uAlpha, 1);
+    gl.uniform1f(progObj.u.uUseTex, 0);
+    gl.disable(gl.DEPTH_TEST);
+    gl.drawElements(gl.LINES, mesh.count, gl.UNSIGNED_SHORT, 0);
+    gl.enable(gl.DEPTH_TEST);
+  };
+
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass || !beams) return;
+    try {
+      for (var i = 0; i < 6; i++) {
+        var p = lampPos[i], h = p[1];
+        drawMesh(cylY, M.mul(M.translate(p[0], h / 2, p[2]), M.scale(0.55, h, 0.55)),
+          { color: [1, 0.9, 0.65], emissive: 0.25, alpha: 0.10, noShadow: true, noMirror: true });
+        drawMesh(cylY, M.mul(M.translate(p[0], 0.06, p[2]), M.scale(3.4, 0.02, 3.4)),
+          { color: [1, 0.88, 0.6], emissive: 0.5, alpha: 0.35, noShadow: true, noMirror: true });
+      }
+    } catch (e) { if (window.console) console.warn("beams", e); }
+  };
+
+  var setLightsBase = setLights;
+  setLights = function () {
+    setLightsBase();
+    var ang = (simClock / 360) * Math.PI * 2;
+    var elev = Math.max(0, Math.sin(ang));
+    window.__shadowK = 0.35 + 0.65 * elev;
+  };
+  var renderBase = render;
+  render = function () {
+    var day = (simClock % 60) / 60;
+    var t = day < 0.5 ? day * 2 : 1 - (day - 0.5) * 2;
+    gl.useProgram(progSky.program);
+    if (progSky.u.uSkyT) gl.uniform1f(progSky.u.uSkyT, t);
+    renderBase();
+  };
+
+  function chip(id, label, aria, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = id; b.textContent = label;
+    if (aria) b.setAttribute("aria-label", aria);
+    var body = document.querySelector("#gsim .body");
+    if (body) body.appendChild(b);
+    b.addEventListener("click", function () { var on = fn(); b.classList.toggle("on", on); });
+    return b;
+  }
+  chip("gwire2", "شبكة سلكية", "اعرض الرسم كخطوط خضراء", function () { wire = !wire; return wire; });
+  chip("gbeams", "أعمدة النور", "اعرض مخروط النور تحت كل عمود", function () { beams = !beams; return beams; });
+
+  E.wire = function (v) { wire = v === undefined ? !wire : !!v; return wire; };
+  E.beams = function (v) { beams = v === undefined ? !beams : !!v; return beams; };
+  E.dayNight = function () {
+    var day = (simClock % 60) / 60;
+    return { shadowK: window.__shadowK, skyT: +(day < 0.5 ? day * 2 : 1 - (day - 0.5) * 2).toFixed(2) };
+  };
+})();
