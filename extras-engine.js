@@ -1604,7 +1604,7 @@
   /* ---- 178: how much room is left on the upper deck ------------------ */
   setInterval(function () {
     var s = stats();
-    deckSpan.textContent = "الدور العلوي: " + s.free2 + " فاضي من " + s.total2;
+    deckSpan.textContent = "الدور العلوي: " + String(s.free2).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }) + " متاح من " + String(s.total2).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
   }, 1200);
 
   /* ---- 184: a filter on the log by car type ------------------------- */
