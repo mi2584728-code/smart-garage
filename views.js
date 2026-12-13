@@ -1976,7 +1976,7 @@
   function paint() {
     if (!grid) return;
     var rows = {};
-    var all = bays.concat(typeof LEVEL2 !== "undefined" ? LEVEL2 : []);
+    var all = bays;
     for (var i = 0; i < all.length; i++) {
       var b = all[i];
       var key = (b.row && b.row.id) || (b.row && b.row.y ? "علوي" : "أرضي");
@@ -2132,7 +2132,7 @@
   setInterval(function () {
     if (!rowBox.offsetParent) return;
     var rows = {}, order = [];
-    var all = bays.concat(typeof LEVEL2 !== "undefined" ? LEVEL2 : []);
+    var all = bays;
     for (var i = 0; i < all.length; i++) {
       var b = all[i], key = (b.row && b.row.id) || "?";
       if (!rows[key]) { rows[key] = { n: 0, on: 0 }; order.push(key); }
@@ -2422,7 +2422,7 @@
   var mapCv = mapBox.querySelector("#gbmap"), mapCtx = mapCv.getContext("2d");
   var MAP = null;
   function drawMap() {
-    var all = bays.concat(typeof LEVEL2 !== "undefined" ? LEVEL2 : []);
+    var all = bays;
     var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
     for (var i = 0; i < all.length; i++) {
       var b = all[i];
@@ -2634,7 +2634,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.29";
+  var VERSION = "v.31";
   if (bar) {
     var v = document.createElement("span");
     v.className = "fps";
