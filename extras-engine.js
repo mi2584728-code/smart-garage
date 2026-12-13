@@ -1057,10 +1057,13 @@
   var E = window.garageExtras || (window.garageExtras = {});
   var wire = false, beams = true;
 
-  var drawMeshBase = drawMesh;
+  var drawMeshBase = drawMesh, wireBudget = 0;
+  var renderBase0 = render;
+  render = function () { wireBudget = 140; renderBase0(); };
   drawMesh = function (mesh, model, opts) {
     drawMeshBase(mesh, model, opts);
     if (!wire || shadowPass || mirrorPass) return;
+    if (wireBudget-- <= 0) return;                 // keep the extra pass affordable
     /* the object shader is still bound here, so paint the lines a flat green
        and ignore depth: the next drawMesh resets every one of these uniforms */
     gl.uniform3fv(progObj.u.uColor, new Float32Array([0.35, 1.0, 0.6]));
