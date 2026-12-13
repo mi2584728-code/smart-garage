@@ -616,3 +616,63 @@
   E.dusk = function (on) { DUSK.on = on === undefined ? !DUSK.on : !!on; return { on: DUSK.on, t: +DUSK.t.toFixed(2), lamps: DUSK.lamps }; };
   E.wash = function () { return { x: WASH.x, z: WASH.z, brush: +WASH.brush.toFixed(2), in: WASH.in }; };
 })();
+
+/* ==========================================================================
+   BATCH 3 - two changes to the way cars behave.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof updateGate !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+
+  /* ---- 121: the barrier lifts only after the car has stopped at it ----- */
+  var stopped = 0, lifted = 0;
+  updateGate = function (g, dt) {
+    var want = false;
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state === "gone") continue;
+      if (c.leg && c.leg.gate === g && !c.passed) {
+        var d = c.leg.gateS - c.s;
+        if (d < 13 && d > -4) {
+          if (c.v < 0.45) { want = true; if (g.open < 0.2) stopped++; }
+        }
+      } else if (Math.abs(c.x - GATE_X) < 4.2 && Math.abs(c.z - g.z) < 3.2) {
+        want = true;
+      }
+    }
+    if (playerCar && Math.abs(playerCar.x - GATE_X) < 4.2 && Math.abs(playerCar.z - g.z) < 3.2) want = true;
+    if (want) { g.timer = 1.0; g.target = 1; if (g.open < 0.2) lifted++; }
+    else { g.timer -= dt; if (g.timer <= 0) g.target = 0; }
+    g.open += clamp(g.target - g.open, -dt * 0.9, dt * 0.9);
+  };
+
+  /* ---- 129: every third car backs into its bay ------------------------- */
+  var backed = 0;
+  var startEnteringBase = startEntering;
+  startEntering = function (c, bay) {
+    var r = bay.row;
+    if (r.y || c.id % 3 !== 0) { startEnteringBase(c, bay); return; }
+    bay.state = 1; bay.car = c; c.bay = bay;
+    var ap = approachPts(bay), S = { x: QUEUE_X, z: ENTRY_Z };
+    var pass = { x: bay.x + r.laneDir * 7.0, z: r.laneZ };
+    var run = r.laneZ > 0
+      ? [S, ap.C, pass]
+      : [S, { x: EAST_X, z: ENTRY_Z, r: 3.2 }, { x: EAST_X, z: EXIT_Z, r: 3.2 }, ap.C, pass];
+    c.state = "enter";
+    c.legs = [legFor([pass, ap.C, ap.B], 2.0, 0, { rev: true, then: "park" })];
+    setLeg(c, legFor(run, 4.6, 0, { gate: entryGate, then: "chain" }));
+    c.backsIn = 1;
+    backed++;
+  };
+
+  E.gateStops = function () { return stopped; };
+  E.gateLifts = function () { return lifted; };
+  E.backedIn = function () { return backed; };
+  E.backing = function () {
+    return cars.filter(function (c) { return c.backsIn && c.rev; }).length;
+  };
+  E.stuck = function () {
+    return cars.filter(function (c) { return (c.blockT || 0) > 4; }).length;
+  };
+})();
