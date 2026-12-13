@@ -213,7 +213,7 @@
  var css = `
 #mdrivebtn { display: none; }
 @media (max-width: 759px), (max-height: 520px) {
- #mdrivebtn { display: flex; }
+ #mdrivebtn { display: flex; align-items: center; justify-content: center; }
 }
 #mpad {
  position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 12;

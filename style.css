@@ -81,7 +81,9 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #credit b { font-size: 11px; }
   #credit a { display: inline-block; margin: 2px 0; }
   #credit a + a { margin-left: 0; margin-inline-end: 10px; }
-  #credit #gcopylink { margin-top: 4px; }
+  #credit #gcopylink { margin-top: 4px; padding: 3px 8px; border-radius: 7px; cursor: pointer;
+  font: 600 10.5px/1.4 inherit; color: #8ef3ff; background: rgba(10, 22, 40, .92);
+  border: 1px solid rgba(142, 243, 255, .4); }
 }
 @media (max-height: 520px) { #credit { display: none; } }
 
@@ -124,7 +126,9 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #glong, #gqlen { display: none !important; }
 
   /* the joystick's own label sat on the first row of thumb buttons */
-  #gpad span { bottom: 6px !important; top: auto !important; font-size: 9px !important; }
+  #gpad span { bottom: 6px !important; top: auto !important; font-size: 9px !important;
+    font-weight: 700 !important; color: #eaf6ff !important; background: rgba(8, 16, 28, .82);
+    border-radius: 6px; padding: 1px 3px; }
 
   /* the dock has a button, two counters and a field to hold in 390px: the
      bay-finder field goes, the numbers stop wrapping, and the example line

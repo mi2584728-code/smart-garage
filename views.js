@@ -679,7 +679,7 @@
     strip.appendChild(btnTour);
 
     btnShare = document.createElement("button");
-    btnShare.className = "mtbtn"; btnShare.type = "button"; btnShare.textContent = "لينك";
+    btnShare.className = "mtbtn"; btnShare.type = "button"; btnShare.textContent = "انسخ الرابط";
     btnShare.addEventListener("click", shareLink);
     strip.appendChild(btnShare);
   }
