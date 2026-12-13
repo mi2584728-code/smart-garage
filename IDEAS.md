@@ -16,17 +16,17 @@ decision).
 [x] 5. A keyboard shortcut list shown inside the page, not only in the HUD
 [x] 6. An undo for the last camera move
 [x] 7. A double tap on the canvas to reset the camera to the overview
-[ ] 8. A three-finger tap that toggles the rain
+[x] 8. A three-finger tap that toggles the rain
 [ ] 9. A long press on a bay that parks the nearest car there
 [ ] 10. A 'follow this car' button inside the follow banner
-[ ] 11. A button that steps the simulation one frame while paused
-[ ] 12. A slider for rain intensity
-[ ] 13. A toggle that freezes only the cars, not the camera
-[ ] 14. A 'send every parked car out' button
-[ ] 15. A 'fill the garage' button that spawns cars to capacity
-[ ] 16. A 'empty the garage' button for a clean demo
+[x] 11. A button that steps the simulation one frame while paused
+[x] 12. A slider for rain intensity
+[x] 13. A toggle that freezes only the cars, not the camera
+[x] 14. A 'send every parked car out' button
+[x] 15. A 'fill the garage' button that spawns cars to capacity
+[x] 16. A 'empty the garage' button for a clean demo
 [x] 17. A shortcut that cycles through the eight presets automatically
-[ ] 18. A shortcut that jumps to the car nearest the entry gate
+[x] 18. A shortcut that jumps to the car nearest the entry gate
 [ ] 19. A pad that orbits the camera with one thumb, zoom with two
 [ ] 20. A gesture that opens the matrix inspector with two fingers
 
@@ -53,7 +53,7 @@ decision).
 [ ] 36. A first-load progress bar instead of a blank canvas
 [x] 37. A clear message when the browser has no WebGL
 [ ] 38. Deferred loading of the map, replay and views files
-[ ] 39. A frame rate readout that can be switched on
+[x] 39. A frame rate readout that can be switched on
 [ ] 40. A quality switch that halves the shadow resolution
 [ ] 41. A quality switch that turns the rain off on weak devices
 [ ] 42. A quality switch that lowers the canvas resolution
