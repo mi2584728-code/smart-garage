@@ -38,7 +38,7 @@ KEYS = [("Space", "إيقاف وتشغيل"), ("F", "تابع عربية"), ("V"
         ("M", "مصفوفة الفحص"), ("1-8", "مناظر جاهزة"), ("R", "مطر")]
 
 # the figures that say what the thing is, at a glance
-FACTS = [("٦٠", "مكان"), ("٢", "طابقين"), ("٧", "برامج شيدر"), ("٠", "مكتبات")]
+FACTS = [("٦٠", "مكان"), ("٢", "طابقين"), ("٧", "برامج شيدر"), ("٨", "مناظر كاميرا")]
 
 
 def read_readme():
@@ -101,35 +101,57 @@ def main():
     y += 130
 
     y = rtl("محاكاة جراج بطابقين مكتوبة من الصفر: من غير مكتبات جاهزة، ومن غير خطوة بناء. كل مصفوفة في المشهد مبنية بإيد، والصفحة بتوريك هي.",
-            font(58), y, WHITE, wrap_at=W - 2 * M)
-    y += 40
+            font(52), y, WHITE, wrap_at=W - 2 * M)
+    y += 30
 
     for b in bullets:
         d.ellipse([W - M - 18, y + 26, W - M, y + 44], fill=CYAN)
-        y = rtl(b, font(52), y, WHITE, right=W - M - 46, wrap_at=W - 2 * M - 46)
-        y += 26
+        y = rtl(b, font(46), y, WHITE, right=W - M - 46, wrap_at=W - 2 * M - 46)
+        y += 18
     y += 30
     for line in EXTRA:
         d.ellipse([W - M - 18, y + 26, W - M, y + 44], fill=GREY)
-        y = rtl(line, font(48), y, GREY, right=W - M - 46, wrap_at=W - 2 * M - 46)
-        y += 22
+        y = rtl(line, font(42), y, GREY, right=W - M - 46, wrap_at=W - 2 * M - 46)
+        y += 14
+
+    # the scene itself, straight from the repo's own social image, cropped to
+    # the band that is left for it so nothing below can be pushed off the page
+    HERO_TOP, HERO_BOTTOM = 1430, 2130
+    if y > HERO_TOP - 40:
+        sys.exit("the text above the picture runs into it: raise HERO_TOP or cut copy (y=%d)" % y)
+    hero_path = ROOT / "og-garage.jpg"
+    if hero_path.exists():
+        hw, hh = W - 2 * M, HERO_BOTTOM - HERO_TOP
+        hero = Image.open(hero_path).convert("RGB")
+        want = hw / hh
+        have = hero.width / hero.height
+        if have > want:                     # too wide: trim the sides
+            nw = int(hero.height * want)
+            hero = hero.crop(((hero.width - nw) // 2, 0, (hero.width + nw) // 2, hero.height))
+        else:                               # too tall: trim top and bottom
+            nh = int(hero.width / want)
+            hero = hero.crop((0, (hero.height - nh) // 2, hero.width, (hero.height + nh) // 2))
+        hero = hero.resize((hw, hh), Image.LANCZOS)
+        img.paste(hero, (M, HERO_TOP))
+        d.rectangle([M, HERO_TOP, M + hw, HERO_TOP + hh], outline=(40, 70, 100), width=3)
+    y = HERO_BOTTOM + 60
 
     # the figures band
     y += 40
     box_w = (W - 2 * M) // len(FACTS)
     for i, (num, label) in enumerate(FACTS):
         bx = W - M - box_w * (i + 1)
-        d.rounded_rectangle([bx + 18, y, bx + box_w - 18, y + 260], radius=18,
+        d.rounded_rectangle([bx + 18, y, bx + box_w - 18, y + 230], radius=18,
                             fill=(6, 12, 26), outline=(40, 70, 100), width=3)
         nf, lf = font(96, True), font(44)
         nw = d.textlength(num, font=nf)
-        d.text((bx + box_w / 2 - nw / 2, y + 50), num, font=nf, fill=CYAN, direction="rtl")
+        d.text((bx + box_w / 2 - nw / 2, y + 36), num, font=nf, fill=CYAN, direction="rtl")
         lw = d.textlength(label, font=lf)
-        d.text((bx + box_w / 2 - lw / 2, y + 175), label, font=lf, fill=GREY, direction="rtl")
-    y += 320
+        d.text((bx + box_w / 2 - lw / 2, y + 152), label, font=lf, fill=GREY, direction="rtl")
+    y += 300
 
     # keys strip
-    y += 40
+    y += 10
     d.line([(M, y), (W - M, y)], fill=(40, 70, 100), width=3)
     y += 50
     kf, df = font(52, latin=True), font(50)
