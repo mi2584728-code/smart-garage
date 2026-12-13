@@ -91,3 +91,15 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 @media (max-width: 700px) {
   #gsim { top: 150px !important; }
 }
+
+/* ---- one column, one band each, on a portrait phone --------------------
+   Measured at 390x844 before this block: the live counter card landed at
+   top 56 and the credit strip ended at 154, so the card covered the strip
+   and the simulator dock landed inside the card. Each panel gets its own
+   band here, top to bottom: title and credit, counters, the scene, the
+   dock, then the thumb controls the phone layout already places. */
+@media (max-width: 700px) and (orientation: portrait) {
+  #stats { top: 162px !important; bottom: auto !important; left: 8px; right: 8px;
+    width: auto !important; max-height: 32vh; overflow-y: auto; }
+  #gsim { top: auto !important; bottom: 318px !important; }
+}
