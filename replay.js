@@ -51,7 +51,7 @@
  if (hudList) {
  var li = document.createElement("li");
  li.className = "key";
- li.innerHTML = ' K record a clip L replay it ';
+ li.innerHTML = '<kbd>K</kbd><span>سجّل مقطع</span><kbd>L</kbd><span>شغّله تاني</span>';
  hudList.appendChild(li);
  }
 

@@ -266,7 +266,7 @@
   if (hudList) {
     var li = document.createElement("li");
     li.className = "key";
-    li.innerHTML = '<kbd>S</kbd><span>save a view</span><kbd>A</kbd><span>next view</span><kbd>E</kbd><span>export a clip</span>';
+    li.innerHTML = '<kbd>S</kbd><span>احفظ منظر</span><kbd>A</kbd><span>المنظر اللي بعده</span><kbd>E</kbd><span>صدّر مقطع</span>';
     hudList.appendChild(li);
   }
 

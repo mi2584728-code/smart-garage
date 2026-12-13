@@ -123,8 +123,12 @@
       .observe(el, { childList: true, subtree: true, characterData: true });
   }
   function watchAll() {
+    /* the counters panel is on the desktop too, and its numbers are written by
+       script.js in Latin digits next to Arabic labels: convert it everywhere.
+       The dock, the toolbar and the pad only exist on a phone. */
+    watch("stats");
     if (window.innerWidth >= 760) return;
-    ["stats", "gsim", "mtouch", "gpad"].forEach(watch);
+    ["gsim", "mtouch", "gpad"].forEach(watch);
   }
   [0, 600, 1500, 3000].forEach(function (ms) { setTimeout(watchAll, ms); });
 
