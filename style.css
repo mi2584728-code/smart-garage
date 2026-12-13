@@ -145,9 +145,16 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 
 /* group label rows inside the phone keypad, and the defence button as a cell */
 @media (max-width: 759px) {
-  .mtgroup { grid-column: 1 / -1; text-align: right; padding: 5px 2px 1px;
+  .mtgroup { grid-column: 1 / -1; text-align: right; padding: 3px 2px 1px;
     font: 600 10px/1.2 inherit; color: #86a9cd; letter-spacing: .3px;
-    border-top: 1px solid rgba(96, 214, 255, .14); }
+    border-top: 1px solid rgba(96, 214, 255, .14);
+    position: sticky; top: 0; z-index: 2; background: rgba(6, 12, 22, .96); }
+  /* five named groups are taller than the band the pad owns, so the pad
+     scrolls inside it instead of growing over the joystick and the dock */
+  #mtouch { height: 200px !important; max-height: 200px !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch; }
+  #mtouch .mtbtn { height: 36px !important; }
   .mtgroup:first-child { border-top: 0; padding-top: 0; }
   #mtouch #gdefence { position: static !important; left: auto !important; bottom: auto !important;
     z-index: auto !important; padding: 0 8px !important; border-radius: 11px !important;
