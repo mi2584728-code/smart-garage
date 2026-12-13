@@ -2835,7 +2835,7 @@
     if (!results.length) return;
     var pass = results.filter(function (r) { return r.ok; }).length;
     var html = '<div style="color:' + (pass === results.length ? "#7fe0a8" : "#ffb4a2") + '">' +
-      num(pass) + " / " + num(results.length) + " نجحوا</div>";
+      num(pass) + " من " + num(results.length) + " نجحوا</div>";
     results.forEach(function (r) {
       html += '<div style="color:' + (r.ok ? "#8fd6a8" : "#ff9f8a") + '">' +
         (r.ok ? "✓ " : "✗ ") + r.name + (r.detail ? " · " + r.detail : "") + '</div>';
