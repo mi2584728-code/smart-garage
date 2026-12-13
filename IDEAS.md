@@ -153,29 +153,29 @@ Total so far: 98 items.
 [x] 113. A 'quiet night' mode with two cars an hour
 [x] 114. A weather switch that makes cars drive slower in the rain
 [x] 115. Wet tyres that leave a short track on the floor
-[ ] 116. A car that parks badly on purpose, as a joke, in one bay
-[ ] 117. A tow truck that clears a bay
+[x] 116. A car that parks badly on purpose, as a joke, in one bay
+[x] 117. A tow truck that clears a bay
 [ ] 118. A pedestrian who walks to a car and drives away
-[ ] 119. A lift that carries a car between decks, animated
+[x] 119. A lift that carries a car between decks, animated
 [x] 120. A ramp that shows the height as the car climbs
-[ ] 121. A barrier that lifts only after the car stops
+[x] 121. A barrier that lifts only after the car stops
 [x] 122. A ticket printed at the entry, drawn as a small sprite
 [ ] 123. A clock on the wall that follows the simulation time
-[ ] 124. Day and night in the garage, not only outside
-[ ] 125. Lamps that switch on one by one at dusk
+[x] 124. Day and night in the garage, not only outside
+[x] 125. Lamps that switch on one by one at dusk
 [x] 126. A flickering lamp as a small detail
 [ ] 127. A puddle that ripples when a car passes
 [x] 128. A speed bump that makes a car pitch slightly
-[ ] 129. A car that reverses into a bay instead of driving in nose first
+[x] 129. A car that reverses into a bay instead of driving in nose first
 [x] 130. A bay that stays reserved with a cone
 [x] 131. A 'reserved' state shown in a different colour
-[ ] 132. A disabled bay near the lift, marked on the floor
+[x] 132. A disabled bay near the lift, marked on the floor
 [ ] 133. An electric car that charges in one bay with a cable
-[ ] 134. A car wash that a car can enter, as an extra building
+[x] 134. A car wash that a car can enter, as an extra building
 [ ] 135. A second exit that opens when the queue is long
-[ ] 136. A queue length shown above the gate
+[x] 136. A queue length shown above the gate
 [x] 137. A per-row fill level in the map panel
-[ ] 138. A car type mix that can be changed from the page
+[x] 138. A car type mix that can be changed from the page
 [x] 139. A big car that needs two bays and cannot fit
 [x] 140. A motorcycle bay row for the corner spaces
 
