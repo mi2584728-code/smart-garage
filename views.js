@@ -2635,7 +2635,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.38";
+  var VERSION = "v.40";
   if (bar) {
     var v = document.createElement("span");
     v.id = "gver";
@@ -2672,7 +2672,7 @@
   });
 
   /* ---- 230: a cap on cars so the frame rate holds ---- */
-  var CAR_CAP = 46;
+  var CAR_CAP = 80;   /* above the 60 bays plus a queue, so it only guards a runaway count */
   setInterval(function () {
     if (typeof cars === "undefined" || cars.length <= CAR_CAP) return;
     /* drop the oldest car that is still waiting, never a parked one */
