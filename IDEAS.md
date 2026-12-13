@@ -145,7 +145,7 @@ Total so far: 98 items.
 
 [x] 106. A car that hesitates at the gate instead of driving straight through
 [x] 107. A horn when two cars meet at the ramp
-[ ] 108. A patrol drone that follows a fixed route with a lamp
+[x] 108. A patrol drone that follows a fixed route with a lamp
 [x] 109. Cars that queue in a real line instead of overlapping
 [x] 110. A car that gives up and leaves when the garage is full
 [x] 111. A statistics line for the average time a car spends inside
@@ -155,7 +155,7 @@ Total so far: 98 items.
 [x] 115. Wet tyres that leave a short track on the floor
 [x] 116. A car that parks badly on purpose, as a joke, in one bay
 [x] 117. A tow truck that clears a bay
-[ ] 118. A pedestrian who walks to a car and drives away
+[x] 118. A pedestrian who walks to a car and drives away
 [x] 119. A lift that carries a car between decks, animated
 [x] 120. A ramp that shows the height as the car climbs
 [x] 121. A barrier that lifts only after the car stops
@@ -390,17 +390,17 @@ Total so far: 98 items.
 ## Small details and polish
 
 [ ] 314. Bay numbers painted on the floor in the right font
-[ ] 315. Arrow markings that point the right way at every turn
-[ ] 316. A no-entry sign at the exit lane
+[x] 315. Arrow markings that point the right way at every turn
+[x] 316. A no-entry sign at the exit lane
 [ ] 317. A speed limit sign of five, as a joke
-[ ] 318. A 'full' sign that lights up at the gate
-[ ] 319. A clock that reads the simulation time
-[ ] 320. A poster on the wall for a made-up brand
-[ ] 321. A fire extinguisher box in the corner
-[ ] 322. A drain grate in the floor with a slight shine
+[x] 318. A 'full' sign that lights up at the gate
+[x] 319. A clock that reads the simulation time
+[x] 320. A poster on the wall for a made-up brand
+[x] 321. A fire extinguisher box in the corner
+[x] 322. A drain grate in the floor with a slight shine
 [ ] 323. Tyre marks on the ramp
-[ ] 324. A cone that gets knocked over once and stays down
-[ ] 325. A trolley parked in a corner
+[x] 324. A cone that gets knocked over once and stays down
+[x] 325. A trolley parked in a corner
 [ ] 326. A lift door that opens and closes
 [ ] 327. A lift button panel that lights up
 [ ] 328. A camera dome in the ceiling corner that turns
