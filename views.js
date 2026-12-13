@@ -2113,6 +2113,15 @@
     }
   }, 1000);
 
+  /* ---- 111: the average time a car spends inside, on one line ---- */
+  var insideLine = document.createElement("div");
+  insideLine.style.cssText = "width:100%;font:600 10.5px/1.5 inherit;color:#9fc4ee";
+  body.appendChild(insideLine);
+  setInterval(function () {
+    insideLine.textContent = "مدة العربية جوه الجراج: " +
+      (insideCount ? num(Math.round(insideTotal / insideCount)) + " ث · " + num(insideCount) + " عربية" : "لسه مفيش عربية خرجت");
+  }, 1500);
+
   /* ---- 137: a fill bar for every row ---- */
   var rowBox = document.createElement("div");
   rowBox.style.cssText = "width:100%;display:flex;flex-direction:column;gap:2px;font:600 10px/1.5 inherit;color:#9fc4ee;" +
