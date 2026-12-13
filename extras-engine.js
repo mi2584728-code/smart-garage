@@ -720,3 +720,102 @@
     return { waiting: q.length, minGap: +min.toFixed(2) };
   };
 })();
+
+/* ==========================================================================
+   BATCH 5 - picture controls and two small touches.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof setLights !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+
+  function slider(id, label, min, max, step, val, onInput) {
+    var wrap = document.createElement("label");
+    wrap.id = id + "w";
+    wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin:4px 8px 4px 0;font:12px system-ui,sans-serif;color:#cfe6ff";
+    var span = document.createElement("span");
+    span.textContent = label;
+    var inp = document.createElement("input");
+    inp.type = "range"; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    inp.style.cssText = "width:96px;accent-color:#58ff9a";
+    inp.addEventListener("input", function () { onInput(parseFloat(inp.value)); });
+    wrap.appendChild(span); wrap.appendChild(inp);
+    var body = document.querySelector("#gsim .body");
+    if (body) body.appendChild(wrap);
+    return inp;
+  }
+
+  /* ---- 145: fog distance ------------------------------------------------ */
+  slider("gfog", "المسافة", 0, 2, 0.1, 1, function (v) { window.__fogK = v; });
+
+  /* ---- 146/147: bloom strength, and a switch to turn it off ------------- */
+  slider("gbloom", "الإضاءة", 0, 2, 0.1, 1, function (v) { window.__bloomK = v; });
+  var noBloom = document.createElement("button");
+  noBloom.type = "button"; noBloom.className = "chip"; noBloom.id = "gnobloom"; noBloom.textContent = "بدون توهج";
+  noBloom.setAttribute("aria-label", "اقفل التوهج على الأجهزة البطيئة");
+  (function () { var b = document.querySelector("#gsim .body"); if (b) b.appendChild(noBloom); })();
+  noBloom.addEventListener("click", function () {
+    var off = !noBloom.classList.contains("on");
+    noBloom.classList.toggle("on", off);
+    window.__bloomK = off ? 0 : 1;
+    document.getElementById("gbloom").value = off ? 0 : 1;
+    if (typeof toast === "function") toast(off ? "التوهج مقفول" : "التوهج رجع");
+  });
+
+  /* ---- 141: the light follows the simulation clock --------------------- */
+  var sunAngle = 0;
+  var setLightsBase = setLights;
+  setLights = function () {
+    setLightsBase();
+    var u = progObj.u;
+    sunAngle = (simClock / 360) * Math.PI * 2;          // one full turn every six minutes
+    var elev = 0.35 + 0.55 * Math.abs(Math.cos(sunAngle));
+    var dir = norm3([Math.cos(sunAngle) * 0.75, elev, -0.46]);
+    gl.uniform3fv(u.uKeyDir, new Float32Array(dir));
+    var warm = 0.55 + 0.45 * Math.max(0, Math.cos(sunAngle));
+    gl.uniform3fv(u.uKeyColor, new Float32Array([0.40 * (0.7 + warm), 0.46 * (0.7 + warm * 0.8), 0.72 * (1.1 - warm * 0.5)]));
+  };
+
+  /* ---- 164: a small camera shake when a car passes close -------------- */
+  var shake = 0;
+  var updateCameraBase = updateCamera;
+  updateCamera = function (dt) {
+    updateCameraBase(dt);
+    for (var i = 0; i < cars.length; i++) {
+      var c = cars[i];
+      if (c.state === "parked" || c.state === "gone" || c.v < 2.5) continue;
+      var d = Math.hypot(c.x - eye[0], c.z - eye[2]);
+      if (d < 7 && Math.abs((c.y || 0) - eye[1]) < 6) { shake = Math.max(shake, (7 - d) / 7); break; }
+    }
+    if (shake > 0.001) {
+      eye[0] += Math.sin(clock * 31) * shake * 0.18;
+      eye[1] += Math.sin(clock * 27) * shake * 0.12;
+      shake *= 0.9;
+    }
+  };
+
+  /* ---- 165: a cheap darkening in the bay corners ---------------------- */
+  function drawAO() {
+    var i;
+    for (i = 0; i < bays.length; i++) {
+      var b = bays[i], y = (b.row.y || 0) + 0.015;
+      var half = BAYW / 2 - 0.15, dz = Math.abs(b.row.z1 - b.row.z0) / 2 - 0.2;
+      for (var s = -1; s <= 1; s += 2) {
+        drawMesh(cubeMesh, M.mul(M.translate(b.x + s * half, y, b.zc), M.scale(0.35, 0.01, dz * 2)),
+          { color: [0, 0, 0], alpha: 0.22, noShadow: true, spec: 0 });
+      }
+    }
+  }
+
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try { drawAO(); } catch (e) { if (window.console) console.warn("ao", e); }
+  };
+
+  E.picture = function () { return { fogK: window.__fogK === undefined ? 1 : window.__fogK, bloomK: window.__bloomK === undefined ? 1 : window.__bloomK, sunAngle: +sunAngle.toFixed(2), shake: +shake.toFixed(3) }; };
+  E.setFog = function (v) { window.__fogK = v; document.getElementById("gfog").value = v; return v; };
+  E.setBloom = function (v) { window.__bloomK = v; document.getElementById("gbloom").value = v; return v; };
+  E.shakeNow = function () { shake = 0.8; return shake; };
+})();
