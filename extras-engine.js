@@ -1296,7 +1296,7 @@
     for (i = 0; i < Math.min(cars.length, 14); i++) {
       var c = cars[i];
       if (c.__t0 === undefined) c.__t0 = simClock;
-      var inside = (c.state === "parked" || c.state === "gone") ? "" : " · " + Math.max(0, simClock - c.__t0).toFixed(0) + "s";
+      var inside = (c.state === "gone") ? "" : " · " + Math.max(0, simClock - c.__t0).toFixed(0) + "s";
       rows.push('<div><button data-car="' + c.id + '" style="cursor:pointer;background:none;border:0;color:' +
         (frozen[c.id] ? "#ff6a5a" : "#8fd6ff") + '">❄</button> #' + c.id + " " + c.state + (c.bay ? " · " + c.bay.id : "") + inside + "</div>");
     }
@@ -1341,6 +1341,7 @@
     if (!isFinite(v)) return;
     simSeed = v;
     seed = v;
+    window.__startSeed = v;
   })();
 
   /* ---- 493: the car list (drawn in batch 10) now shows the time inside */
@@ -1368,4 +1369,5 @@
     return +(simClock - seen[c.id]).toFixed(1);
   };
   E.seed = function () { return simSeed; };
+  E.startSeed = function () { return window.__startSeed || null; };
 })();
