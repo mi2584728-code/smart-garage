@@ -96,6 +96,30 @@
     }
   }
 
+  /* ---- one numeral system on a phone ----------------------------------
+     The counters, the dock and the badges are written by several files, most
+     of them with Latin digits, next to Arabic-Indic ones in the same line.
+     Rather than chase every writer, the phone view rewrites the digits in
+     those panels as they appear. Inputs and scripts are left alone. */
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function toArabic(s) { return s.replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function convert(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var tag = n.parentNode && n.parentNode.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "INPUT" || tag === "TEXTAREA" || tag === "OPTION") continue;
+      if (/[0-9]/.test(n.nodeValue)) n.nodeValue = toArabic(n.nodeValue);
+    }
+  }
+  setInterval(function () {
+    if (window.innerWidth >= 760) return;
+    ["stats", "gsim", "mtouch", "gpad"].forEach(function (id) {
+      convert(document.getElementById(id));
+    });
+  }, 250);
+
   [0, 400, 1200, 2600, 5000].forEach(function (ms) { setTimeout(arrange, ms); });
   window.addEventListener("resize", arrange);
 })();

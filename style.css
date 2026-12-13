@@ -116,6 +116,8 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 
   #gsim { top: auto !important; bottom: 358px !important; }
 
+  /* the note is one cut-off line at this width; it stays on desktop */
+  #gwhy { display: none !important; }
   #gwhy { top: auto !important; bottom: 316px !important; left: 8px !important; right: 8px !important;
     transform: none !important; max-width: none !important; max-height: 26px;
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
@@ -156,7 +158,7 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #mtouch { box-sizing: border-box; height: 200px !important; max-height: 200px !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch; }
-  #mtouch { gap: 3px !important; padding: 4px !important; }
+  #mtouch { gap: 2px !important; padding: 3px !important; }
   /* the tagline costs a row on a phone; the name and the links say enough */
   #credit span { display: none; }
   #mtouch .mtbtn { height: 31px !important; font-size: 11px !important; }
