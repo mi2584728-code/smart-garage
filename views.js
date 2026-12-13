@@ -2634,7 +2634,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.31";
+  var VERSION = "v.32";
   if (bar) {
     var v = document.createElement("span");
     v.className = "fps";
@@ -2707,4 +2707,134 @@
   }
 
   window.garagePerf = { version: VERSION, cap: CAR_CAP };
+})();
+
+/* ==========================================================================
+   30) A SELF-CHECK AND A SEED CONTROL
+       A button that runs the small checks that are worth running before a
+       defence: the bay id parser, a camera fly that must land where it was
+       told, the numbers panel against the HUD, and that every script file
+       declares strict mode. Plus a seed box, so a run can be reproduced.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || typeof stats !== "function") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+  function digits(t) {
+    return String(t || "").replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+  }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  if (!body) return;
+
+  /* the bay id parser, in one place, so it can be tested */
+  function parseBay(text) {
+    var m = /^\s*([A-Za-z])\s*-?\s*(\d{1,2})\s*$/.exec(String(text || ""));
+    if (!m) return null;
+    var id = m[1].toUpperCase() + Number(m[2]);
+    for (var i = 0; i < bays.length; i++) if (bays[i].id === id) return bays[i];
+    return null;
+  }
+
+  var results = [];
+  function check(name, ok, detail) {
+    results.push({ name: name, ok: !!ok, detail: detail || "" });
+  }
+
+  function runChecks() {
+    results = [];
+
+    /* 241: the bay id parser */
+    check("bay parser: B7", parseBay("B7") && parseBay("B7").id === "B7");
+    check("bay parser: spaces and case", parseBay("  b7 ") && parseBay("  b7 ").id === "B7");
+    check("bay parser: rejects Z9", parseBay("Z9") === null);
+    check("bay parser: rejects empty", parseBay("") === null);
+
+    /* 243: the panel against the HUD */
+    var s = stats();
+    var hudFree = document.getElementById("sFree");
+    var hudOcc = document.getElementById("sOcc");
+    if (hudFree && hudOcc) {
+      var f = Number(digits(hudFree.textContent).replace(/\D/g, ""));
+      var o = Number(digits(hudOcc.textContent).replace(/\D/g, ""));
+      check("panel free equals HUD free", f === s.free, f + " / " + s.free);
+      check("panel occupied equals HUD occupied", o === s.occ, o + " / " + s.occ);
+    } else {
+      check("HUD counters found", false, "sFree / sOcc missing");
+    }
+
+    /* 245: every script file declares strict mode */
+    var files = ["script.js", "framing.js", "mobile.js", "drive.js", "minimap.js", "replay.js", "views.js"];
+    var pending = files.length;
+    files.forEach(function (f) {
+      fetch(f + "?check=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
+        var head = t.split("\n").slice(0, 6).join("\n");
+        check("strict mode: " + f, /['"]use strict['"]/.test(head));
+      }).catch(function () { check("strict mode: " + f, false, "could not read"); })
+        .then(function () { pending--; if (pending === 0) paint(); });
+    });
+
+    paint();
+  }
+
+  function flyCheck() {
+    var before = { tx: cam.target[0], ty: cam.target[1], tz: cam.target[2] };
+    if (!window.garageCam || !window.garageCam.fly) return;
+    window.garageCam.fly({ yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, tx: 4, ty: 1, tz: -3 }, 220);
+    setTimeout(function () {
+      var ok = Math.abs(cam.target[0] - 4) < 0.6 && Math.abs(cam.target[2] + 3) < 0.6;
+      check("camera fly lands on its target", ok,
+        cam.target.map(function (n) { return n.toFixed(1); }).join(", "));
+      paint();
+    }, 500);
+  }
+
+  var box = document.createElement("div");
+  box.id = "gchecks";
+  box.style.cssText = "width:100%;font:600 10.5px/1.5 inherit;color:#9fc4ee;display:none";
+  body.appendChild(box);
+
+  var btn = document.createElement("button");
+  btn.className = "chip"; btn.type = "button"; btn.id = "gcheck";
+  btn.textContent = "افحص نفسك";
+  btn.setAttribute("aria-label", "شغّل الفحوصات السريعة");
+  body.appendChild(btn);
+  btn.addEventListener("click", function () {
+    box.style.display = "block";
+    box.textContent = "بجرّب…";
+    runChecks();
+    flyCheck();
+  });
+
+  function paint() {
+    if (!results.length) return;
+    var pass = results.filter(function (r) { return r.ok; }).length;
+    var html = '<div style="color:' + (pass === results.length ? "#7fe0a8" : "#ffb4a2") + '">' +
+      num(pass) + " / " + num(results.length) + " نجحوا</div>";
+    results.forEach(function (r) {
+      html += '<div style="color:' + (r.ok ? "#8fd6a8" : "#ff9f8a") + '">' +
+        (r.ok ? "✓ " : "✗ ") + r.name + (r.detail ? " · " + r.detail : "") + '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  /* ---- 253: a seed, so a run can be reproduced ---- */
+  var seedRow = document.createElement("div");
+  seedRow.style.cssText = "width:100%;display:flex;gap:5px;align-items:center;font:600 10.5px inherit;color:#9fc4ee";
+  seedRow.innerHTML = '<span>البذرة</span><input id="gseed" type="number" value="4242" ' +
+    'style="width:76px;padding:4px 6px;border-radius:6px;border:1px solid rgba(120,180,255,.35);' +
+    'background:rgba(6,12,22,.9);color:#dff0ff;font:600 10.5px Consolas,monospace">' +
+    '<button class="chip" id="gseedGo" type="button" style="padding:4px 8px">طبّق</button>';
+  body.appendChild(seedRow);
+  seedRow.querySelector("#gseedGo").addEventListener("click", function () {
+    var v = Number(seedRow.querySelector("#gseed").value) || 4242;
+    try { seed = v; } catch (e) { say("البذرة مش متاحة"); return; }
+    say("البذرة بقت " + num(v) + " · نفس التسلسل هيتكرر");
+  });
+
+  window.garageTests = { run: function () { btn.click(); return results; }, parseBay: parseBay };
 })();
