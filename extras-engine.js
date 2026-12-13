@@ -1783,3 +1783,114 @@
   E.drawCalls = function () { return lastCalls; };
   E.types = function () { return typeLog.slice(); };
 })();
+
+/* ==========================================================================
+   BATCH 14 - what the garage looks like when you stand in it: painted arrows,
+   a no-entry sign, a FULL sign that lights up, a wall clock that follows the
+   simulation, a poster, an extinguisher box, a drain grate, a cone that gets
+   knocked down, a trolley, a patrol drone and a pedestrian.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof drawWorld !== "function" || typeof bays === "undefined") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var drawWorldBase = drawWorld;
+
+  /* ---- 324: one cone, knocked over once, then it stays down ---------- */
+  var cone = { x: -6.5, z: 6.5, down: false, t: 0 };
+
+  /* ---- 118: a pedestrian who walks toward the cars ------------------- */
+  var ped = { on: true, t: 0, x: -18, z: 5.2 };
+
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try {
+      var i, k;
+
+      /* ---- 315: arrows painted on the floor at the turns ------------ */
+      var arrows = [[-14, 6.2, 0], [-8, 6.2, 0], [-2, 6.2, 0], [4, 6.2, 0], [10, 6.2, 0],
+                    [12, 2.0, Math.PI / 2], [12, -2.0, Math.PI / 2], [8, -6.2, Math.PI], [2, -6.2, Math.PI], [-4, -6.2, Math.PI]];
+      for (i = 0; i < arrows.length; i++) {
+        var a = arrows[i], base = M.mul(M.translate(a[0], 0.03, a[1]), M.rotY(a[2]));
+        drawMesh(cubeMesh, M.mul(base, M.scale(0.55, 0.02, 1.5)), { color: [0.85, 0.78, 0.2], emissive: 0.15, noShadow: true });
+        drawMesh(cubeMesh, M.mul(M.mul(base, M.translate(0, 0.02, -0.95)), M.scale(1.0, 0.02, 0.55)), { color: [0.85, 0.78, 0.2], emissive: 0.15, noShadow: true });
+      }
+
+      /* ---- 316: a no-entry sign where the exit lane starts ---------- */
+      drawMesh(cylY, M.mul(M.translate(EAST_X - 1.2, 1.5, EXIT_Z - 2.6), M.scale(0.06, 2.9, 0.06)), { color: [0.4, 0.42, 0.45] });
+      drawMesh(cylX, M.mul(M.mul(M.translate(EAST_X - 1.2, 2.7, EXIT_Z - 2.6), M.rotY(Math.PI / 2)), M.scale(0.05, 1.0, 1.0)), { color: [0.75, 0.1, 0.12], emissive: 0.1 });
+      drawMesh(cubeMesh, M.mul(M.translate(EAST_X - 1.16, 2.7, EXIT_Z - 2.6), M.scale(0.06, 0.22, 0.9)), { color: [0.95, 0.95, 0.95], emissive: 0.1, noShadow: true });
+
+      /* ---- 318: the FULL sign at the gate, lit only when it is full -- */
+      var s = stats(), full = s.free === 0;
+      drawMesh(cubeMesh, M.mul(M.translate(GATE_X - 1.2, 3.6, ENTRY_Z - 1.0), M.scale(0.1, 0.9, 2.0)),
+        { color: full ? [1, 0.25, 0.2] : [0.18, 0.2, 0.24], emissive: full ? 2.0 : 0.02, noShadow: true });
+      if (full) drawHalo([GATE_X - 1.2, 3.6, ENTRY_Z - 1.0], 2.0, [1, 0.3, 0.25], 0.5);
+
+      /* ---- 319: a wall clock that follows the simulation ------------- */
+      var cx = 0, cz = 11.6, cy = 3.4;
+      drawMesh(cylX, M.mul(M.mul(M.translate(cx, cy, cz), M.rotY(Math.PI / 2)), M.scale(0.08, 0.9, 0.9)), { color: [0.92, 0.92, 0.88] });
+      var mins = (simClock || 0) / 60, hrs = mins / 60;
+      var aH = -hrs * Math.PI * 2, aM = -mins * Math.PI * 2;
+      drawMesh(cubeMesh, M.mul(M.mul(M.translate(cx, cy, cz + 0.06), M.rotX(aH)), M.scale(0.04, 0.5, 0.05)), { color: [0.1, 0.12, 0.15], noShadow: true });
+      drawMesh(cubeMesh, M.mul(M.mul(M.translate(cx, cy, cz + 0.08), M.rotX(aM)), M.scale(0.03, 0.8, 0.04)), { color: [0.55, 0.12, 0.12], noShadow: true });
+
+      /* ---- 320: a poster for a made-up brand ------------------------ */
+      drawMesh(cubeMesh, M.mul(M.mul(M.translate(-17.5, 2.2, -3.0), M.rotY(Math.PI / 2)), M.scale(0.04, 2.2, 1.6)), { color: [0.9, 0.9, 0.9] });
+      for (k = 0; k < 4; k++) {
+        drawMesh(cubeMesh, M.mul(M.mul(M.translate(-17.4, 2.9 - k * 0.5, -3.0), M.rotY(Math.PI / 2)), M.scale(0.03, 0.34, 1.2)),
+          { color: k === 0 ? [0.95, 0.75, 0.15] : [0.2, 0.45, 0.75], emissive: 0.25, noShadow: true });
+      }
+
+      /* ---- 321: an extinguisher box in the corner ------------------- */
+      drawMesh(cubeMesh, M.mul(M.translate(17.4, 0.7, 9.6), M.scale(0.55, 1.4, 0.45)), { color: [0.72, 0.1, 0.1], emissive: 0.08 });
+      drawMesh(cubeMesh, M.mul(M.translate(17.4, 1.45, 9.6), M.scale(0.62, 0.1, 0.52)), { color: [0.9, 0.9, 0.92] });
+
+      /* ---- 322: a drain grate with a shine -------------------------- */
+      drawMesh(cubeMesh, M.mul(M.translate(-1.35, 0.015, 4.4), M.scale(2.0, 0.02, 1.3)), { color: [0.12, 0.13, 0.15], spec: 1.6, noShadow: true });
+      for (k = 0; k < 6; k++) {
+        drawMesh(cubeMesh, M.mul(M.translate(-2 + k * 0.3, 0.03, 4.4), M.scale(0.12, 0.03, 1.1)), { color: [0.3, 0.32, 0.35], spec: 1.2, noShadow: true });
+      }
+
+      /* ---- 324: the cone, and it goes down when a car clips it ------ */
+      if (!cone.down && typeof cars !== "undefined") {
+        for (i = 0; i < cars.length; i++) {
+          var cc = cars[i];
+          if (cc.state !== "gone" && Math.abs(cc.x - cone.x) < 1.6 && Math.abs(cc.z - cone.z) < 1.6) { cone.down = true; cone.t = 0; break; }
+        }
+      }
+      if (cone.down) {
+        cone.t = Math.min(1, cone.t + 0.02);
+        drawMesh(cubeMesh, M.mul(M.mul(M.translate(cone.x, 0.14, cone.z), M.rotX(1.5 * cone.t)), M.scale(0.34, 0.5, 0.34)), { color: [1, 0.45, 0.1] });
+      } else {
+        drawMesh(cubeMesh, M.mul(M.translate(cone.x, 0.26, cone.z), M.scale(0.34, 0.5, 0.34)), { color: [1, 0.45, 0.1] });
+        drawMesh(cubeMesh, M.mul(M.translate(cone.x, 0.42, cone.z), M.scale(0.36, 0.08, 0.36)), { color: [0.95, 0.95, 0.95], noShadow: true });
+      }
+
+      /* ---- 325: a trolley left in the corner ------------------------ */
+      drawMesh(cubeMesh, M.mul(M.translate(15.2, 0.55, -9.4), M.scale(0.8, 0.5, 0.55)), { color: [0.45, 0.5, 0.55], spec: 0.8 });
+      drawMesh(cubeMesh, M.mul(M.mul(M.translate(15.2, 0.95, -9.4), M.rotZ(0.25)), M.scale(0.08, 0.9, 0.08)), { color: [0.5, 0.55, 0.6] });
+
+      /* ---- 108: a patrol drone with a lamp, on a fixed route -------- */
+      var ang = (t || 0) * 0.35;
+      var dx = -6 + Math.cos(ang) * 11, dz = 1 + Math.sin(ang) * 7, dy = 6.2 + Math.sin(ang * 2) * 0.4;
+      drawMesh(cubeMesh, M.mul(M.translate(dx, dy, dz), M.scale(0.9, 0.28, 0.9)), { color: [0.22, 0.24, 0.28] });
+      drawMesh(sphereMesh, M.mul(M.translate(dx, dy - 0.22, dz), M.scale(0.16, 0.16, 0.16)), { color: [1, 0.95, 0.7], emissive: 2.4, noShadow: true });
+      drawHalo([dx, dy - 0.3, dz], 1.6, [1, 0.95, 0.7], 0.45);
+
+      /* ---- 118: the pedestrian walking toward the cars -------------- */
+      if (ped.on) {
+        ped.t += 0.006;
+        if (ped.t > 1) ped.t = 0;
+        var px = -18 + ped.t * 9, pz = 5.2 - Math.sin(ped.t * Math.PI) * 0.6;
+        var bob = Math.abs(Math.sin(ped.t * 40)) * 0.06;
+        drawMesh(cylY, M.mul(M.translate(px, 0.85 + bob, pz), M.scale(0.32, 1.1, 0.32)), { color: [0.3, 0.42, 0.6] });
+        drawMesh(sphereMesh, M.mul(M.translate(px, 1.55 + bob, pz), M.scale(0.24, 0.24, 0.24)), { color: [0.85, 0.7, 0.58] });
+      }
+    } catch (e) { if (window.console) console.warn("batch14", e); }
+  };
+
+  E.cone = function () { return { down: cone.down }; };
+  E.ped = function () { return { t: +ped.t.toFixed(2), on: ped.on }; };
+})();
