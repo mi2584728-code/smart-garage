@@ -1319,6 +1319,7 @@
     if (!k) return;
     e.stopImmediatePropagation();
     e.preventDefault();
+    if (window.garageCaption) window.garageCaption(k);
     var before = here();
     preset(k);                       /* let the page work out where it wants to be */
     var after = here();
@@ -1892,6 +1893,9 @@
   cap.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:42;padding:7px 14px;" +
     "border-radius:9px;background:rgba(8,16,28,.86);border:1px solid rgba(120,180,255,.3);color:#dff0ff;" +
     "font:600 12px inherit;opacity:0;transition:opacity .25s;pointer-events:none;direction:rtl;white-space:nowrap";
+  function placeCap() { cap.style.bottom = window.innerWidth < 760 ? "208px" : "18px"; }
+  placeCap();
+  window.addEventListener("resize", placeCap);
   document.body.appendChild(cap);
   var capTimer = null;
   function caption(t) {
@@ -1902,10 +1906,11 @@
   }
   var NAMES = { "1": "نظرة عامة", "2": "مسقط علوي", "3": "بوابة الدخول", "4": "بوابة الخروج",
                 "5": "مستوى الممر", "6": "الدور العلوي", "7": "الرامب الحلزوني", "8": "مصعد العربيات" };
-  window.addEventListener("keydown", function (e) {
-    var k = /^(Digit|Numpad)([1-8])$/.exec(e.code || "");
-    if (k && NAMES[k[2]]) caption("منظر " + k[2] + " · " + NAMES[k[2]]);
-  }, true);
+  /* the preset handler above stops the event, so it calls this instead of a
+     second keydown listener that would never see it */
+  window.garageCaption = function (k) {
+    if (NAMES[k]) caption("منظر " + k + " · " + NAMES[k]);
+  };
 
   /* ---- 64: why a square is two triangles ---- */
   var note = document.createElement("div");
