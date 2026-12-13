@@ -64,7 +64,7 @@ decision).
 [ ] 47. A check that the page still runs when the audio context is blocked
 [x] 48. Handling a lost WebGL context and offering a reload
 [ ] 49. A guard against a zero-sized canvas on rotate
-[ ] 50. A guard against a NaN camera after a rapid pinch
+[x] 50. A guard against a NaN camera after a rapid pinch
 
 ## Teaching and defence
 
@@ -80,7 +80,7 @@ decision).
 [x] 60. A readout of the projection and view matrices as text
 [x] 61. A readout of the car's heading and speed for the follow camera
 [ ] 62. A button that shows the collision boxes
-[ ] 63. A button that shows the bay occupancy grid as numbers
+[x] 63. A button that shows the bay occupancy grid as numbers
 [x] 64. A short explanation of why the square needs two triangles, on the page
 [ ] 65. A link from the garage to the robot project and back (garage side done, robot side still to do)
 
@@ -94,7 +94,7 @@ decision).
 [!] 71. A short caption under the title naming the course and the year
 [x] 72. A footer credit with the source link
 [ ] 73. A link to the API documentation
-[ ] 74. A QR-free printable one-pager
+[x] 74. A QR-free printable one-pager
 [!] 75. A 404 page in the same visual language
 
 ## Sound and feel
