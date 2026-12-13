@@ -819,3 +819,98 @@
   E.setBloom = function (v) { window.__bloomK = v; document.getElementById("gbloom").value = v; return v; };
   E.shakeNow = function () { shake = 0.8; return shake; };
 })();
+
+/* ==========================================================================
+   BATCH 6 - three teaching views: the wireframe, the camera frustum and the
+   lamp helper. They draw on top of the normal picture.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof drawMesh !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var wire = false, frustum = false, lamps = false;
+
+  var buf = gl.createBuffer(), pts = [];
+  function line(a, b) { pts.push(a[0], a[1], a[2], 0.9, b[0], b[1], b[2], 0.9); }
+  function flush(color) {
+    if (!pts.length) return;
+    gl.useProgram(progLine.program);
+    gl.uniformMatrix4fv(progLine.u.uVP, false, new Float32Array(viewProj));
+    gl.uniform3fv(progLine.u.uColor, color);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(progLine.a.aPos);
+    gl.vertexAttribPointer(progLine.a.aPos, 3, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(progLine.a.aFade);
+    gl.vertexAttribPointer(progLine.a.aFade, 1, gl.FLOAT, false, 16, 12);
+    gl.drawArrays(gl.LINES, 0, pts.length / 4);
+    gl.useProgram(progObj.program);
+    pts.length = 0;
+  }
+
+  var drawMeshBase = drawMesh;
+  drawMesh = function (mesh, model, opts) {
+    drawMeshBase(mesh, model, opts);
+    if (!wire || shadowPass || mirrorPass) return;
+    gl.drawElements(gl.LINES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  };
+
+  function drawFrustum() {
+    var fov = cam.fov, asp = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    var fwd = norm3([camT[0] - eye[0], camT[1] - eye[1], camT[2] - eye[2]]);
+    var right = norm3([fwd[2], 0, -fwd[0]]);
+    var up = cross3(fwd, right);
+    var near = 2, far = Math.max(20, cam.dist || 40);
+    function corner(d, sx, sy) {
+      var h = Math.tan(fov / 2) * d, w = h * asp;
+      return [eye[0] + fwd[0] * d + right[0] * sx * w + up[0] * sy * h,
+              eye[1] + fwd[1] * d + right[1] * sx * w + up[1] * sy * h,
+              eye[2] + fwd[2] * d + right[2] * sx * w + up[2] * sy * h];
+    }
+    var n1 = corner(near, -1, -1), n2 = corner(near, 1, -1), n3 = corner(near, 1, 1), n4 = corner(near, -1, 1);
+    var f1 = corner(far, -1, -1), f2 = corner(far, 1, -1), f3 = corner(far, 1, 1), f4 = corner(far, -1, 1);
+    line(n1, n2); line(n2, n3); line(n3, n4); line(n4, n1);
+    line(f1, f2); line(f2, f3); line(f3, f4); line(f4, f1);
+    line(n1, f1); line(n2, f2); line(n3, f3); line(n4, f4);
+    line(eye, f1); line(eye, f2); line(eye, f3); line(eye, f4);
+    flush([1, 0.85, 0.3]);
+  }
+
+  function drawLampHelper() {
+    for (var i = 0; i < 6; i++) {
+      var p = lampPos[i];
+      line(p, [p[0], 0.05, p[2]]);
+      line([p[0] - 1.2, 0.05, p[2]], [p[0] + 1.2, 0.05, p[2]]);
+      line([p[0], 0.05, p[2] - 1.2], [p[0], 0.05, p[2] + 1.2]);
+    }
+    flush([0.4, 1, 0.7]);
+  }
+
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try { if (frustum) drawFrustum(); if (lamps) drawLampHelper(); } catch (e) { if (window.console) console.warn("lines", e); }
+  };
+
+  function chip(id, label, aria, on) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = id; b.textContent = label;
+    if (aria) b.setAttribute("aria-label", aria);
+    var body = document.querySelector("#gsim .body");
+    if (body) body.appendChild(b);
+    b.addEventListener("click", function () { var v = on(); b.classList.toggle("on", v); });
+    return b;
+  }
+  chip("gwire", "شبكة سلكية", "اعرض الرسم كخطوط", function () { wire = !wire; return wire; });
+  chip("gfrust", "إطار الكاميرا", "ارسم حدود مجال الرؤية", function () { frustum = !frustum; return frustum; });
+  chip("glamphelp", "أعمدة النور", "ارسم خط من كل عمود نور للأرض", function () { lamps = !lamps; return lamps; });
+
+  E.views = function () { return { wire: wire, frustum: frustum, lamps: lamps }; };
+  E.toggleView = function (which, v) {
+    if (which === "wire") wire = v === undefined ? !wire : !!v;
+    if (which === "frustum") frustum = v === undefined ? !frustum : !!v;
+    if (which === "lamps") lamps = v === undefined ? !lamps : !!v;
+    return E.views();
+  };
+})();
