@@ -32,6 +32,7 @@
      --------------------------------------------------------------------- */
   var stepCarBase = stepCar;
   stepCar = function (c, dt) {
+    if (!c.leg && c.state !== "parked" && c.state !== "queue") return;
     var L = c.leg;
     if (L && L.gate && !c.passed && !c.rev) {
       var from = Math.max(0, L.stopS - 2.4);
@@ -486,7 +487,10 @@
       var k2 = Math.min(1, TOW.t / 10);
       x = TOW.x0 + (-42 - TOW.x0) * k2;
       c.heading = -Math.PI / 2;
-      if (k2 >= 1) { c.state = "gone"; TOW.on = false; TOW.car = null; }
+      if (k2 >= 1) {
+        for (var j = cars.length - 1; j >= 0; j--) if (cars[j] === c) cars.splice(j, 1);
+        TOW.on = false; TOW.car = null;
+      }
     }
     c.x = x; c.z = z; c.y = 0; c.v = 0;
     TOW.x = x; TOW.z = z;
