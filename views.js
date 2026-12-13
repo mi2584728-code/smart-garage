@@ -2635,7 +2635,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.34";
+  var VERSION = "v.35";
   if (bar) {
     var v = document.createElement("span");
     v.className = "fps";
@@ -2848,9 +2848,12 @@
 (function () {
   "use strict";
   if (typeof rainOn === "undefined") return;
-  var samples = [], done = false;
+  var samples = [], done = false, started = performance.now();
   (function watch(now) {
     if (done) return;
+    /* ignore the first second and a half: texture upload and the first paint
+       make any device look slow, and the rain should not be blamed for it */
+    if (now - started < 1500 || document.hidden) { requestAnimationFrame(watch); return; }
     samples.push(now);
     if (samples.length > 12) {
       var span = samples[samples.length - 1] - samples[0];
