@@ -2269,7 +2269,9 @@
   setInterval(function () {
     lastCalls = calls; lastTris = Math.round(tris);
     calls = 0; tris = 0;
-    if (chip) chip.textContent = num(lastCalls) + " نداء · " + num(lastTris) + " مثلث";
+    if (chip) chip.textContent = window.innerWidth < 760
+      ? "مثال: " + num(lastTris) + " مثلث"
+      : num(lastCalls) + " نداء · " + num(lastTris) + " مثلث";
   }, 1000);
 
   /* ---- 173: the shader source, on screen ---- */
@@ -2639,9 +2641,12 @@
   var body = strip && strip.querySelector(".body");
   var bar = strip && strip.querySelector(".bar");
 
-  /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.68";
-  if (bar) {
+  /* ---- 247: a version stamp ----
+     It used to sit in the dock bar, where a visitor could read it on the
+     canvas. It now only goes on the page when it is asked for with ?debug,
+     because a version string is for me, not for him. */
+  var VERSION = "v.71";
+  if (bar && /[?&]debug\b/.test(location.search)) {
     var v = document.createElement("span");
     v.id = "gver";
     v.className = "fps";

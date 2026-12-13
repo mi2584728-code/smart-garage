@@ -122,4 +122,16 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #gwhy.open { max-height: 40vh; overflow: auto; white-space: normal; text-overflow: clip; }
 
   #glong, #gqlen { display: none !important; }
+
+  /* the joystick's own label sat on the first row of thumb buttons */
+  #gpad span { bottom: auto !important; top: -16px !important; }
+
+  /* the dock has a button, two counters and a field to hold in 390px: the
+     bay-finder field goes, the numbers stop wrapping, and the example line
+     is the short one the script writes for a narrow screen */
+  #gsim .bar { gap: 5px; padding: 5px 6px; }
+  #gsim .bar > * { white-space: nowrap; }
+  #gsim .bar input[placeholder] { display: none !important; }
+  #gsim .fps { min-width: 0; font-size: 10px; }
+  #gsim .bar .chip { padding: 6px 7px; font-size: 11px; }
 }

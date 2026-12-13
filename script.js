@@ -2443,7 +2443,9 @@ function updateStats() {
   $("sL2").textContent = s.free2 + " / " + s.total2;
   $("sGateIn").className = entryGate.open > 0.5 ? "gate open" : "gate"; $("sGateIn").textContent = entryGate.open > 0.5 ? "OPEN" : "CLOSED";
   $("sGateOut").className = exitGate.open > 0.5 ? "gate open" : "gate"; $("sGateOut").textContent = exitGate.open > 0.5 ? "OPEN" : "CLOSED";
-  $("sSpd").textContent = simSpeed + "x" + (paused ? " (paused)" : "");
+  $("sSpd").textContent = String(simSpeed).replace(/[0-9]/g, function (d) {
+    return "٠١٢٣٤٥٦٧٨٩"[+d];
+  }) + "×" + (paused ? " (متوقف)" : "");
   if (s.free !== lastFree) { lastFree = s.free; paintLed(s.free, s.total); }
   const fl = $("follow");
   if (cam.mode === "follow" && cam.car) { fl.style.opacity = 1; fl.textContent = "FOLLOWING CAR #" + cam.car.id + "  \u00B7  " + ({ enter: "entering", parked: "parked", reverse: "backing out", exit: "leaving", arrive: "arriving", pause: "leaving", queue: "waiting at the gate" }[cam.car.state] || cam.car.state); }
