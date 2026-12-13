@@ -52,10 +52,10 @@ decision).
 
 [ ] 36. A first-load progress bar instead of a blank canvas
 [x] 37. A clear message when the browser has no WebGL
-[ ] 38. Deferred loading of the map, replay and views files
+[x] 38. Deferred loading of the map, replay and views files
 [x] 39. A frame rate readout that can be switched on
 [ ] 40. A quality switch that halves the shadow resolution
-[ ] 41. A quality switch that turns the rain off on weak devices
+[x] 41. A quality switch that turns the rain off on weak devices
 [ ] 42. A quality switch that lowers the canvas resolution
 [ ] 43. Measuring the draw call count and showing it in the debug layer
 [ ] 44. A cap on the number of cars that keeps the frame rate stable
