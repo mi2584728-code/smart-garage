@@ -988,3 +988,61 @@
   E.debugView = function (n) { dbg = n === undefined ? dbg : (n | 0); return dbg; };
   E.stars = function () { return STARS.length; };
 })();
+
+/* ==========================================================================
+   BATCH 8 - a second exit that opens when the queue at the entry gets long.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof startLeaving !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var SECOND = { open: 0, target: 0, used: 0, x: 22.4, z: EXIT_Z };
+
+  function stepSecond(dt) {
+    var waiting = 0;
+    for (var i = 0; i < cars.length; i++) if (cars[i].state === "queue" || cars[i].state === "arrive") waiting++;
+    SECOND.target = waiting >= 3 ? 1 : 0;
+    SECOND.open += clamp(SECOND.target - SECOND.open, -dt * 1.1, dt * 1.1);
+  }
+
+  var startLeavingBase = startLeaving;
+  startLeaving = function (c) {
+    startLeavingBase(c);
+    if (SECOND.open > 0.75 && c.bay && c.bay.row.laneZ > 0 && c.legs && c.legs.length) {
+      var ap = approachPts(c.bay);
+      c.legs[0] = legFor([ap.A, { x: EAST_X, z: ENTRY_Z, r: 3.2 }, { x: 26.5, z: 2, r: 3 }, { x: 30.5, z: EXIT_Z, r: 3 }, { x: 44, z: EXIT_Z }],
+        5.2, 5.2, { then: "gone" });
+      c.eastOut = 1;
+      SECOND.used++;
+    }
+  };
+
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try {
+      /* the doorway in the east wall, and its barrier arm */
+      var lift = SECOND.open;
+      drawMesh(cubeMesh, M.mul(M.translate(SECOND.x, 1.9, SECOND.z), M.scale(0.3, 3.8, 7.2)),
+        { color: [0.05, 0.06, 0.09], emissive: 0.05, spec: 0.2 });
+      drawMesh(cubeMesh, M.mul(M.translate(SECOND.x - 0.25, 4.0, SECOND.z), M.scale(0.5, 0.3, 7.6)),
+        { color: [0.20, 0.9, 0.6], emissive: 0.9 + 0.6 * lift, noShadow: true });
+      drawMesh(cubeMesh, M.mul(M.translate(SECOND.x - 0.9, 1.0, SECOND.z - 3.4), M.scale(0.6, 2.0, 0.6)),
+        { color: [0.35, 0.38, 0.42], spec: 0.6 });
+      var arm = M.mul(M.mul(M.translate(SECOND.x - 0.9, 1.9, SECOND.z - 3.4), M.rotX(-lift * 1.35)),
+        M.mul(M.translate(0, 0, 3.2), M.scale(0.16, 0.16, 6.4)));
+      drawMesh(cubeMesh, arm, { color: [0.95, 0.35, 0.25], emissive: 0.2 + 0.5 * lift, noShadow: true });
+      drawHalo([SECOND.x - 1.0, 3.2, SECOND.z], 2.2, [0.25, 1, 0.6], 0.25 + 0.45 * lift);
+    } catch (e) { if (window.console) console.warn("second exit", e); }
+  };
+
+  var updateSimBase = updateSim;
+  updateSim = function (dt) {
+    updateSimBase(dt);
+    try { stepSecond(dt); } catch (e) { if (window.console) console.warn("second", e); }
+  };
+
+  E.secondExit = function () { return { open: +SECOND.open.toFixed(2), target: SECOND.target, used: SECOND.used }; };
+  E.eastOut = function () { return cars.filter(function (c) { return c.eastOut && c.state !== "gone"; }).length; };
+})();
