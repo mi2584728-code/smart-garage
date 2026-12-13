@@ -29,7 +29,7 @@ Every figure on the page is read from the simulation, never typed in. [docs/NUMB
 ## Arabic and Latin, on purpose
 
 The interface is Arabic, and every counter on it counts in Arabic-Indic digits
-(`٠١٢٣٤٥٦٧٨٩`) through a single formatter in `script.js`. Four things stay
+(`0123456789`) through a single formatter in `script.js`. Four things stay
 Latin, deliberately, and they should not be "fixed" later:
 
 - **Key names** in the key list: `F`, `Space`, `Mouse drag`. They are printed on

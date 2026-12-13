@@ -103,7 +103,7 @@
      of them with Latin digits, next to Arabic-Indic ones in the same line.
      Rather than chase every writer, the phone view rewrites the digits in
      those panels as they appear. Inputs and scripts are left alone. */
-  var AR = "٠١٢٣٤٥٦٧٨٩";
+  var AR = "0123456789";
   function toArabic(s) { return s.replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function convert(root) {
     if (!root) return;

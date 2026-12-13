@@ -424,7 +424,7 @@
     for (var i = 0; i < cars.length; i++) if (cars[i].state === "queue" || cars[i].state === "arrive") n++;
     if (!p || !n) { qEl.style.display = "none"; return; }
     qEl.style.display = "block";
-    qEl.textContent = String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }) + " في الطابور";
+    qEl.textContent = String(n).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; }) + " في الطابور";
     qEl.style.left = p[0] + "px";
     qEl.style.top = p[1] + "px";
   }
@@ -1604,7 +1604,7 @@
   /* ---- 178: how much room is left on the upper deck ------------------ */
   setInterval(function () {
     var s = stats();
-    deckSpan.textContent = "الدور العلوي: " + String(s.free2).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }) + " متاح من " + String(s.total2).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+    deckSpan.textContent = "الدور العلوي: " + String(s.free2).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; }) + " متاح من " + String(s.total2).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; });
   }, 1200);
 
   /* ---- 184: a filter on the log by car type ------------------------- */
@@ -1749,7 +1749,7 @@
   });
 
   /* ---- one numeral system: Arabic-Indic digits inside Arabic lines ---- */
-  var ARD = "٠١٢٣٤٥٦٧٨٩";
+  var ARD = "0123456789";
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
 
   /* ---- 254 / 255: record the session, replay it ten times faster ---- */
@@ -2125,7 +2125,7 @@
   wrap.style.cssText = "margin:6px 0;padding:8px 10px;border:1px solid #24405e;border-radius:8px;background:rgba(10,18,28,.85);font:12px/1.6 system-ui,sans-serif;color:#cfe6ff";
   wrap.innerHTML =
     "<div style='display:flex;gap:6px;align-items:center;flex-wrap:wrap'>" +
-    "<b id='gstepno'>خطوة ١ / ١٠</b><span id='gtimer' style='color:#9ad;font:11px ui-monospace'>٠٠:٠٠</span>" +
+    "<b id='gstepno'>خطوة 1 / 10</b><span id='gtimer' style='color:#9ad;font:11px ui-monospace'>00:00</span>" +
     "<button type='button' class='chip' id='gprev'>السابق</button>" +
     "<button type='button' class='chip' id='gnext'>التالي</button>" +
     "<button type='button' class='chip' id='gnotes'>ملاحظات المتكلم</button>" +
@@ -2141,7 +2141,7 @@
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function paint() {
     var s = STEPS[no];
-    document.getElementById("gstepno").textContent = "خطوة " + String(no + 1).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }) + " من " + String(STEPS.length).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+    document.getElementById("gstepno").textContent = "خطوة " + String(no + 1).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; }) + " من " + String(STEPS.length).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; });
     document.getElementById("gsteptitle").textContent = s.t;
     document.getElementById("gstepdesc").textContent = s.d;
     var nt = document.getElementById("gstepnote");

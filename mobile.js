@@ -189,8 +189,8 @@
  ["مصفوفة", "KeyM", "cam"], ["سينمائي", "KeyV", "cam"], ["منظور", "KeyP", "cam"], ["تلقائي", "KeyO", "cam"],
  ["عربية خارجة", "KeyX", "tools"],
  ["أبطأ", "Minus", "speed"], ["أسرع", "Equal", "speed"],
- ["١", "Digit1", "views"], ["٢", "Digit2", "views"], ["٣", "Digit3", "views"], ["٤", "Digit4", "views"],
- ["٥", "Digit5", "views"], ["٦", "Digit6", "views"], ["٧", "Digit7", "views"], ["٨", "Digit8", "views"]
+ ["1", "Digit1", "views"], ["2", "Digit2", "views"], ["3", "Digit3", "views"], ["4", "Digit4", "views"],
+ ["5", "Digit5", "views"], ["6", "Digit6", "views"], ["7", "Digit7", "views"], ["8", "Digit8", "views"]
  ];
 
  function press(code) {

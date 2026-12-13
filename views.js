@@ -15,7 +15,7 @@
 
   var KEY = "citygarage.views.v1";     // where the saved views live between visits
   var SLOTS = 4;
-  var NUM = ["١", "٢", "٣", "٤"];
+  var NUM = ["1", "2", "3", "4"];
   var CLIP_MS = 6000;                  // how long the exported video is
 
   function say(msg) { if (typeof toast === "function") toast(msg); }
@@ -216,7 +216,7 @@
     };
 
     exporting = true;
-    if (btnExp) { btnExp.textContent = "٠"; btnExp.classList.add("rec"); }
+    if (btnExp) { btnExp.textContent = "0"; btnExp.classList.add("rec"); }
 
     /* give the camera something to do while the frames are captured */
     if (window.garageReplay && window.garageReplay.hasClip()) {
@@ -234,7 +234,7 @@
       if (btnExp && left > 0) btnExp.textContent = String(Math.ceil(left / 1000));
     }, 1000);
     setTimeout(function () { if (rec.state !== "inactive") rec.stop(); }, CLIP_MS);
-    say("يسجل ٦ ثوانٍ من المشهد");
+    say("يسجل 6 ثوانٍ من المشهد");
   }
 
   if (btnExp) btnExp.addEventListener("click", exportClip);
@@ -371,7 +371,7 @@
   if (typeof bays === "undefined" || !bays || !bays.length) return;
 
   var strip = document.getElementById("mtouch");
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(m) { if (typeof toast === "function") toast(m); }
   function noIntro() { if (typeof INTRO !== "undefined") INTRO.on = false; }
@@ -454,7 +454,7 @@
   panel.innerHTML =
     '<div class="gh"><span>أرقام الجراج</span><b id="gPeak">—</b></div>' +
     '<canvas id="gSpark" width="520" height="104"></canvas>' +
-    '<div class="gl"><span>آخر ٣ دقايق</span><span id="gNow">—</span></div>' +
+    '<div class="gl"><span>آخر 3 دقايق</span><span id="gNow">—</span></div>' +
     '<div class="gk"><div class="gr"><span>الدور الأرضي</span><b id="gL1">—</b></div><div class="gbar"><u id="gB1"></u></div></div>' +
     '<div class="gk"><div class="gr"><span>الدور العلوي</span><b id="gL2">—</b></div><div class="gbar"><u id="gB2"></u></div></div>' +
     '<div class="grow"><input id="gFind" type="text" inputmode="text" autocomplete="off" placeholder="اكتب رقم مكان مثل B7"></div>' +
@@ -578,7 +578,7 @@
     "<tr><td>V</td><td>طيران سينمائي</td></tr>" +
     "<tr><td>P</td><td>منظور / إسقاط متوازي</td></tr>" +
     "<tr><td>M</td><td>فاحص المصفوفات</td></tr>" +
-    "<tr><td>١ - ٨</td><td>مواضع الكاميرا الجاهزة</td></tr>" +
+    "<tr><td>1 - 8</td><td>مواضع الكاميرا الجاهزة</td></tr>" +
     "<tr><td>+ / -</td><td>سرعة المحاكاة</td></tr>" +
     "<tr><td>Space</td><td>إيقاف مؤقت</td></tr>" +
     "<tr><td>X</td><td>إخراج عربية</td></tr>" +
@@ -628,7 +628,7 @@
     }, 6000);
     if (btnTour) btnTour.classList.add("rec");
     preset(1);
-    say("جولة على ٨ مواضع · كل ٦ ثواني · اضغط تاني للإيقاف");
+    say("جولة على 8 مواضع · كل 6 ثواني · اضغط تاني للإيقاف");
   }
   addEventListener("pointerdown", function (e) {
     if (e.target && e.target.closest && e.target.closest("#mtouch")) return;
@@ -836,7 +836,7 @@
   var panel = document.getElementById("gnum");
   if (!panel || typeof stats !== "function") return;
 
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(m) { if (typeof toast === "function") toast(m); }
 
@@ -898,7 +898,7 @@
 
   function stamp(t) {
     var d = new Date(t);
-    function two(n) { return (n < 10 ? "٠" : "") + num(n); }
+    function two(n) { return (n < 10 ? "0" : "") + num(n); }
     return two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds());
   }
 
@@ -958,7 +958,7 @@
     /* how long the page has been open, in the note line */
     var mins = Math.floor((Date.now() - started) / 60000);
     var secs = Math.floor((Date.now() - started) / 1000) % 60;
-    if (openLine) openLine.textContent = num(mins) + ":" + (secs < 10 ? "٠" : "") + num(secs);
+    if (openLine) openLine.textContent = num(mins) + ":" + (secs < 10 ? "0" : "") + num(secs);
   }
 
   var openLine = null;
@@ -966,7 +966,7 @@
   if (note) {
     var line = document.createElement("div");
     line.style.marginTop = "6px";
-    line.innerHTML = 'الصفحة مفتوحة من <b id="gUp">٠:٠٠</b>';
+    line.innerHTML = 'الصفحة مفتوحة من <b id="gUp">0:00</b>';
     note.parentNode.insertBefore(line, note.nextSibling);
     openLine = line.querySelector("#gUp");
   }
@@ -1019,7 +1019,7 @@
   if (gl && !panel.querySelector(".glegend")) {
     var lg = document.createElement("div");
     lg.className = "glegend";
-    lg.innerHTML = '<u></u><span>الخط = الأماكن المشغولة · آخر ٣ دقايق</span>';
+    lg.innerHTML = '<u></u><span>الخط = الأماكن المشغولة · آخر 3 دقايق</span>';
     gl.parentNode.insertBefore(lg, gl.nextSibling);
   }
 
@@ -1057,7 +1057,7 @@
   var panel = document.getElementById("gnum");
   if (!panel || typeof stats !== "function") return;
 
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
 
   var row = document.createElement("div");
@@ -1114,7 +1114,7 @@
 
   if (typeof stats !== "function" || typeof cars === "undefined") return;
 
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
 
   var css = document.createElement("style");
@@ -1136,7 +1136,7 @@
   var root = document.createElement("div");
   root.id = "gsim";
   root.innerHTML =
-    '<div class="rng"><span>شدة المطر</span><input id="gsimRain" type="range" min="0" max="100" step="5" value="100"><b id="gsimRainV" style="font:600 11px/1 Consolas,monospace;color:#cfe8ff;min-width:30px;text-align:left">١٠٠٪</b></div>' +
+    '<div class="rng"><span>شدة المطر</span><input id="gsimRain" type="range" min="0" max="100" step="5" value="100"><b id="gsimRainV" style="font:600 11px/1 Consolas,monospace;color:#cfe8ff;min-width:30px;text-align:left">100٪</b></div>' +
     '<div class="body">' +
       '<button class="chip" id="gsimFreeze" type="button">تجميد العربية</button>' +
       '<button class="chip" id="gsimStep" type="button">خطوة واحدة</button>' +
@@ -1366,14 +1366,14 @@
     bars.left.style.width = bw + "px"; bars.left.style.height = "100%"; bars.left.style.display = bw ? "block" : "none";
     bars.right.style.width = bw + "px"; bars.right.style.height = "100%"; bars.right.style.display = bw ? "block" : "none";
   }
-  var btnLetter = addBtn("إطار ٩:١٦", "gviewLetter");
+  var btnLetter = addBtn("إطار 9:16", "gviewLetter");
   if (btnLetter) btnLetter.addEventListener("click", function () {
     letterOn = !letterOn;
     buildBars();
     btnLetter.classList.toggle("on", letterOn);
     if (!letterOn) { ["top", "bottom", "left", "right"].forEach(function (s) { bars[s].style.display = "none"; }); }
     else sizeBars();
-    say(letterOn ? "إطار ٩:١٦" : "الإطار اتشال");
+    say(letterOn ? "إطار 9:16" : "الإطار اتشال");
   });
   window.addEventListener("resize", sizeBars);
 
@@ -1483,7 +1483,7 @@
   var strip = document.getElementById("gsim");
   var body = strip && strip.querySelector(".body");
   var bar = strip && strip.querySelector(".bar");
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
 
@@ -1589,7 +1589,7 @@
     row("K / L", "تسجيل وإعادة") + row("S / A / E", "حفظ منظر، المنظر التالي، تصدير") +
     row("Z", "رجوع خطوة للكاميرا") + row("?", "اختصارات") +
     '</table><h2>الأرقام</h2><table>' +
-    row("السعة", "٦٠ مكان في الطابق الأرضي و٢٠ في الدور العلوي") +
+    row("السعة", "60 مكان في الطابق الأرضي و20 في الدور العلوي") +
     row("الطوابق", "أرضي وعلوي، يوصل بينهما رامب حلزوني ومصعد") +
     row("القياس", "كل الأرقام من المحاكاة نفسها، مش أرقام مكتوبة") + '</table>';
   document.body.appendChild(sheet);
@@ -1799,7 +1799,7 @@
   "use strict";
 
   if (typeof cam === "undefined") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -1930,7 +1930,7 @@
   note.style.cssText = "position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:39;max-width:min(720px,94vw);" +
     "padding:6px 12px;border-radius:9px 9px 0 0;background:rgba(8,16,28,.72);border:1px solid rgba(120,180,255,.18);" +
     "border-bottom:0;color:#9fc4eb;font:600 10.5px/1.6 inherit;direction:rtl;text-align:center";
-  note.innerHTML = "ليه المربع بيتقسم لمثلثين؟ كل مثلث بيترسم بـ٣ رؤوس، وWebGL مابيرسمش مربع مباشرة: " +
+  note.innerHTML = "ليه المربع بيتقسم لمثلثين؟ كل مثلث بيترسم بـ3 رؤوس، وWebGL مابيرسمش مربع مباشرة: " +
     "بنقسم المربع قطر واحد فيطلع مسطّحين، وكل مسطّح مثلث برؤوسه. الأرضية كلها والحيطان مبنيين كده.";
   document.body.appendChild(note);
   /* on a phone it is a one-line chip; a tap opens it over the scene */
@@ -1957,7 +1957,7 @@
   "use strict";
 
   if (typeof cam === "undefined") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
 
@@ -2065,7 +2065,7 @@
   "use strict";
 
   if (typeof cam === "undefined" || typeof stats !== "function") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
 
@@ -2251,7 +2251,7 @@
   "use strict";
 
   if (typeof gl === "undefined") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
 
@@ -2365,7 +2365,7 @@
   "use strict";
 
   if (typeof cam === "undefined" || typeof stats !== "function") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
 
@@ -2412,7 +2412,7 @@
     hourBuckets[h] = (hourBuckets[h] || 0) + s.occ;
     if (hourBuckets[h] > hourPeak.v) hourPeak = { h: h, v: hourBuckets[h] };
     figLine.textContent = "متوسط الإشغال " + num(Math.round(occSum / Math.max(1, occSamples))) + "/" + num(s.total) +
-      " · أزحم ساعة " + num(("0" + hourPeak.h).slice(-2)) + ":٠٠ · مستنية بره " + num(s.waiting);
+      " · أزحم ساعة " + num(("0" + hourPeak.h).slice(-2)) + ":00 · مستنية بره " + num(s.waiting);
 
     var a = s.total ? s.occ / s.total : 0, b2 = s.total2 ? s.occ2 / s.total2 : 0;
     deckBar.innerHTML = '<div style="display:flex;align-items:center;gap:6px">' +
@@ -2588,7 +2588,7 @@
   if (cvEl) { if (!cvEl.id) cvEl.id = "glcanvas"; cvEl.setAttribute("tabindex", "0"); }
 
   /* ---- 210: an audit of tap targets under 40 pixels ---- */
-  var btnAudit = addBtn("قياس الزراير", "gaudit", "افحص كل زرار وأصغر من ٤٠ بكسل");
+  var btnAudit = addBtn("قياس الزراير", "gaudit", "افحص كل زرار وأصغر من 40 بكسل");
   btnAudit.addEventListener("click", function () {
     var small = [], nodes = document.querySelectorAll("button, a[href], input[type=range]");
     for (var i = 0; i < nodes.length; i++) {
@@ -2597,7 +2597,7 @@
       if (r.height < 40 || r.width < 40) small.push((n.id || n.textContent.trim().slice(0, 12) || n.tagName) +
         " (" + Math.round(r.width) + "×" + Math.round(r.height) + ")");
     }
-    say(small.length ? num(small.length) + " زرار أصغر من ٤٠ · " + small.slice(0, 2).join("، ") : "كل الزراير ٤٠ بكسل أو أكتر");
+    say(small.length ? num(small.length) + " زرار أصغر من 40 · " + small.slice(0, 2).join("، ") : "كل الزراير 40 بكسل أو أكتر");
     window.__gSmall = small;
   });
 
@@ -2640,7 +2640,7 @@
   "use strict";
 
   if (typeof cam === "undefined") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
 
@@ -2739,11 +2739,11 @@
   "use strict";
 
   if (typeof cam === "undefined" || typeof stats !== "function") return;
-  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(t) { if (typeof toast === "function") toast(t); }
   function digits(t) {
-    return String(t || "").replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+    return String(t || "").replace(/[0-9]/g, function (d) { return String("0123456789".indexOf(d)); });
   }
 
   var strip = document.getElementById("gsim");

@@ -2439,7 +2439,7 @@ function toast(msg) {
    text after the fact leaves Latin digits on screen for a frame. Every number
    written into the HUD goes through fmt() instead. Codes and printed matrix
    values stay Latin on purpose: they are data, not counters. */
-const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const AR_DIGITS = "0123456789";
 function fmt(n) { return String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]); }
 
 function updateStats() {
@@ -2448,8 +2448,8 @@ function updateStats() {
   $("sEnt").textContent = fmt(s.entered); $("sExit").textContent = fmt(s.exited); $("sWait").textContent = fmt(s.waiting);
   $("sBar").style.width = (100 * s.occ / s.total) + "%";
   $("sTotal").textContent = fmt(s.total);
-  /* one call for the whole pair: two calls is how «٢٠ / 10» happened */
-  /* «من» and not a slash: in an RTL line «١٥ / ٢٠» is read either way round */
+  /* one call for the whole pair: two calls is how «20 / 10» happened */
+  /* «من» and not a slash: in an RTL line «15 / 20» is read either way round */
   $("sL2").textContent = fmt(s.free2) + " من " + fmt(s.total2);
   $("sGateIn").className = entryGate.open > 0.5 ? "gate open" : "gate"; $("sGateIn").textContent = entryGate.open > 0.5 ? "مفتوح" : "مقفول";
   $("sGateOut").className = exitGate.open > 0.5 ? "gate open" : "gate"; $("sGateOut").textContent = exitGate.open > 0.5 ? "مفتوح" : "مقفول";

@@ -41,12 +41,13 @@ kbd { display: inline-block; min-width: 12px; padding: 1px 6px; margin-right: 2p
 .occ { height: 4px; border-radius: 3px; background: rgba(60, 255, 150, .35); overflow: hidden; margin-bottom: 9px; }
 .occ u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb23a, #ff5a4a); transition: width .4s ease; }
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: #9fb4cf; margin: 3px 0; }
-/* the counter digits carry meaning at a glance, and Arabic-Indic ٥ and ٠ are
-   a ring and a dot: at 12.5px monospace they read as the same glyph. Larger,
-   and in a face that has the digits. */
-.row b { color: #eaf7ff; font: 700 18px/1.15 "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
+/* Latin digits, by Mohamed's call: Arabic-Indic 5 and 0 are a ring and a dot,
+   and at HUD size they read as the same glyph. A Latin-capable face first, so
+   the digits never fall through to a font that may not carry them; the Arabic
+   labels in the same row still fall through to Noto Sans Arabic. */
+.row b { color: #eaf7ff; font: 700 15px/1.15 "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; }
 .row.small { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(96, 214, 255, .12); font-size: 12px; }
-.row.small b { font-size: 16px; }
+.row.small b { font-size: 14px; }
 b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { color: #6dffa6; }
 
 #mpanel { top: 340px; right: 16px; width: 276px; opacity: 0; pointer-events: none; transform: translateX(14px); max-height: calc(100vh - 360px); overflow: hidden; }
