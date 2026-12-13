@@ -54,10 +54,10 @@ decision).
 [x] 37. A clear message when the browser has no WebGL
 [x] 38. Deferred loading of the map, replay and views files
 [x] 39. A frame rate readout that can be switched on
-[ ] 40. A quality switch that halves the shadow resolution
+[x] 40. A quality switch that halves the shadow resolution
 [x] 41. A quality switch that turns the rain off on weak devices
 [ ] 42. A quality switch that lowers the canvas resolution
-[ ] 43. Measuring the draw call count and showing it in the debug layer
+[x] 43. Measuring the draw call count and showing it in the debug layer
 [ ] 44. A cap on the number of cars that keeps the frame rate stable
 [ ] 45. Caching the texture canvases so a reload is faster
 [ ] 46. A check that the page still runs when localStorage is blocked
@@ -70,8 +70,8 @@ decision).
 
 [x] 51. A panel listing every graded requirement with a button that runs it
 [x] 52. A matrix inspector that can be opened from a button, not only key M
-[ ] 53. An axes overlay that shows X, Y and Z at the origin
-[ ] 54. A grid overlay on the ground to make translation readable
+[x] 53. An axes overlay that shows X, Y and Z at the origin
+[x] 54. A grid overlay on the ground to make translation readable
 [ ] 55. A step-by-step demo that walks through every requirement in order
 [x] 56. A caption bar under the scene naming the current demo step
 [x] 57. A one-page command sheet that prints cleanly
@@ -79,7 +79,7 @@ decision).
 [x] 59. A counter of how many cars are inside, in the demo bar
 [x] 60. A readout of the projection and view matrices as text
 [x] 61. A readout of the car's heading and speed for the follow camera
-[ ] 62. A button that shows the collision boxes
+[x] 62. A button that shows the collision boxes
 [x] 63. A button that shows the bay occupancy grid as numbers
 [x] 64. A short explanation of why the square needs two triangles, on the page
 [ ] 65. A link from the garage to the robot project and back (garage side done, robot side still to do)
@@ -109,11 +109,11 @@ decision).
 ## Data and stats
 
 [x] 82. Average time a car spends parked, shown live
-[ ] 83. Queue length history as a sparkline
+[x] 83. Queue length history as a sparkline
 [x] 84. A count of cars turned away when the garage is full
 [x] 85. Time of day shown against the simulation clock
-[ ] 86. A reset for the counters
-[ ] 87. An export of the counters as CSV
+[x] 86. A reset for the counters
+[x] 87. An export of the counters as CSV
 [x] 88. A record of the longest wait at the gate
 
 ## Accessibility
@@ -223,15 +223,15 @@ Total so far: 98 items.
 
 [x] 176. A line for the average occupancy over the session
 [x] 177. A line for the busiest hour so far
-[ ] 178. A 'free on this deck' number in the deck view
+[x] 178. A 'free on this deck' number in the deck view
 [x] 179. A bay list that can be sorted by how long it has been occupied
 [x] 180. A table of the cars inside, with the bay each one took
 [x] 181. An export of the session numbers as CSV
 [x] 182. An export of the occupancy chart as PNG
 [x] 183. A small log of the last ten events (entered, parked, left)
-[ ] 184. A filter on that log by car type
-[ ] 185. A pause that freezes the numbers as well as the scene
-[ ] 186. A reset of the counters without reloading the page
+[x] 184. A filter on that log by car type
+[x] 185. A pause that freezes the numbers as well as the scene
+[x] 186. A reset of the counters without reloading the page
 [x] 187. A note that says how long the page has been open
 [x] 188. A warning row when the garage is over ninety percent full
 [x] 189. A row that counts the cars waiting outside
@@ -288,7 +288,7 @@ Total so far: 98 items.
 [x] 228. A stop to the render loop when the tab is hidden
 [ ] 229. A check that buffers are freed when the page unloads
 [x] 230. A cap on the number of cars so the frame rate holds
-[ ] 231. A 'low quality' switch that turns off bloom and rain
+[x] 231. A 'low quality' switch that turns off bloom and rain
 [ ] 232. A first-paint panel that reports real progress
 [ ] 233. A console with no warnings, checked file by file
 [ ] 234. A memory note in the README about the textures
@@ -313,9 +313,9 @@ Total so far: 98 items.
 [ ] 250. A check that no file reads a global that another file might not define
 [ ] 251. A debug page that draws every bay with its id on the floor
 [x] 252. A debug overlay that shows the camera numbers live
-[ ] 253. A seed control so the simulation can be reproduced exactly
-[ ] 254. A record and replay of a session as a list of events
-[ ] 255. A small harness that plays a recorded session back at ten times speed
+[x] 253. A seed control so the simulation can be reproduced exactly
+[x] 254. A record and replay of a session as a list of events
+[x] 255. A small harness that plays a recorded session back at ten times speed
 
 
 ## The repository and the docs
@@ -551,22 +551,22 @@ Total so far: 98 items.
 ## More ideas, to reach five hundred
 
 [ ] 456. A compare-two-runs panel: park the same car twice and compare the times
-[ ] 457. A per-bay history strip showing the last five cars that used that bay
+[x] 457. A per-bay history strip showing the last five cars that used that bay
 [ ] 458. A walk-through-the-code mode that highlights the shader line being explained
 [x] 459. A colour picker for the car paint that updates the material live
 [ ] 460. A hard mode where the two lanes share one ramp
-[ ] 461. A traffic light cycle at the entry with a countdown ring
+[x] 461. A traffic light cycle at the entry with a countdown ring
 [ ] 462. Two breakdowns at once, so the tow truck has a queue
 [ ] 463. A slow-motion camera that follows the car up the ramp
 [ ] 464. A night shift where only one lamp is on and cars creep
 [ ] 465. An occupancy heat map over the last hour
 [ ] 466. A bay that floods when it rains and cannot be used
 [ ] 467. A valet mode: cars take the first free bay instead of a random one
-[ ] 468. A measure tool: click two points and read the distance in metres
+[x] 468. A measure tool: click two points and read the distance in metres
 [x] 469. A ruler overlay that draws the bay width on the floor
-[ ] 470. A log of the last ten simulation events in a list
-[ ] 471. A shortcut that copies the current camera state as JSON
-[ ] 472. A box that restores the camera from JSON
+[x] 470. A log of the last ten simulation events in a list
+[x] 471. A shortcut that copies the current camera state as JSON
+[x] 472. A box that restores the camera from JSON
 [ ] 473. A compare-FOV split screen with two field-of-view values side by side
 [ ] 474. A shadows-only view that hides everything but the planar shadows
 [ ] 475. A key-light-only view for a lighting lesson
