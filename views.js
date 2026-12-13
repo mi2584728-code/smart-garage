@@ -2635,7 +2635,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.35";
+  var VERSION = "v.36";
   if (bar) {
     var v = document.createElement("span");
     v.className = "fps";
@@ -2869,4 +2869,39 @@
     }
     requestAnimationFrame(watch);
   })(performance.now());
+})();
+
+/* ==========================================================================
+   32) A DEFENCE MODE
+       One chip that hides everything this layer added, so the page shows the
+       graded work and nothing else. The chip stays on screen; everything else
+       goes, including the numbers panel and the control sheet.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var css = document.createElement("style");
+  css.textContent =
+    "body.gdefence #gnum,body.gdefence #gsim,body.gdefence #gpad,body.gdefence #gcap," +
+    "body.gdefence #gskip,body.gdefence #gbays,body.gdefence #gblistBox,body.gdefence #gmat," +
+    "body.gdefence #gshbox{display:none!important}" +
+    "#gdefence{position:fixed;left:12px;bottom:12px;z-index:62;padding:8px 13px;border-radius:9px;cursor:pointer;" +
+    "background:rgba(8,16,28,.9);border:1px solid rgba(120,180,255,.45);color:#cfe8ff;font:600 11.5px inherit;" +
+    "direction:rtl}";
+  document.head.appendChild(css);
+
+  var chip = document.createElement("button");
+  chip.id = "gdefence";
+  chip.type = "button";
+  chip.textContent = "وضع المناقشة";
+  chip.setAttribute("aria-label", "اخفي الإضافات واعرض الشغل الأساسي");
+  document.body.appendChild(chip);
+
+  chip.addEventListener("click", function () {
+    var on = document.body.classList.toggle("gdefence");
+    chip.textContent = on ? "رجوع للإضافات" : "وضع المناقشة";
+    chip.style.left = on ? "12px" : "12px";
+  });
+
+  window.garageDefence = { toggle: function () { chip.click(); return document.body.classList.contains("gdefence"); } };
 })();
