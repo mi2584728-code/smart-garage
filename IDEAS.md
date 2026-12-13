@@ -546,3 +546,52 @@ Total so far: 98 items.
 [x] 453. An empty state that says so instead of showing nothing
 [x] 454. The panel is one screen too tall at 900 pixels; move the two export buttons into the header row
 [ ] 455. Show the last event on one line when the panel is collapsed
+
+
+## More ideas, to reach five hundred
+
+[ ] 456. A compare-two-runs panel: park the same car twice and compare the times
+[ ] 457. A per-bay history strip showing the last five cars that used that bay
+[ ] 458. A walk-through-the-code mode that highlights the shader line being explained
+[ ] 459. A colour picker for the car paint that updates the material live
+[ ] 460. A hard mode where the two lanes share one ramp
+[ ] 461. A traffic light cycle at the entry with a countdown ring
+[ ] 462. Two breakdowns at once, so the tow truck has a queue
+[ ] 463. A slow-motion camera that follows the car up the ramp
+[ ] 464. A night shift where only one lamp is on and cars creep
+[ ] 465. An occupancy heat map over the last hour
+[ ] 466. A bay that floods when it rains and cannot be used
+[ ] 467. A valet mode: cars take the first free bay instead of a random one
+[ ] 468. A measure tool: click two points and read the distance in metres
+[ ] 469. A ruler overlay that draws the bay width on the floor
+[ ] 470. A log of the last ten simulation events in a list
+[ ] 471. A shortcut that copies the current camera state as JSON
+[ ] 472. A box that restores the camera from JSON
+[ ] 473. A compare-FOV split screen with two field-of-view values side by side
+[ ] 474. A shadows-only view that hides everything but the planar shadows
+[ ] 475. A key-light-only view for a lighting lesson
+[ ] 476. A texture-at-1:1 view that zooms the floor texture to one bay
+[ ] 477. A draw-call budget bar that turns red above four hundred calls
+[ ] 478. A triangle budget bar the same way
+[ ] 479. A long-frame marker that flashes when a frame takes over fifty milliseconds
+[ ] 480. A warm-up button that runs sixty frames and reports the average
+[ ] 481. A button that forces the context loss on purpose, to test the overlay
+[ ] 482. A reset-everything button that clears the saved settings
+[ ] 483. A safe-mode URL flag that turns off the heavy extras
+[ ] 484. A print-the-HUD button that prints only the counters
+[ ] 485. A button that copies the counters as text for a report
+[ ] 486. A paste-a-seed box to reproduce a run exactly
+[ ] 487. A compare-seeds button that runs two seeds for thirty seconds each
+[ ] 488. A car colour legend panel
+[ ] 489. A why-did-this-car-stop tooltip: click a car and read the blocking reason
+[ ] 490. A lane occupancy strip for the two lanes
+[ ] 491. A ramp speed readout for the car climbing
+[ ] 492. A deck weight joke counter that adds up the car weights
+[ ] 493. A car list panel with each car's state and time inside
+[ ] 494. A jump-to-car input by number
+[ ] 495. A freeze-this-car button for a screenshot
+[ ] 496. A ghost trail for the followed car
+[ ] 497. A replay of the last thirty seconds of the followed car only
+[ ] 498. A reduced-data mode that thins the rain and the cars
+[ ] 499. A keyboard-only pass that walks every control with Tab
+[ ] 500. A handover note inside the page that says what is still unfinished
