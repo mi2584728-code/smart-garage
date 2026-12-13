@@ -707,7 +707,7 @@
   E.queueTest = function () {
     for (var i = 0; i < 4; i++) {
       var c = newCar();
-      setLeg(c, legFor([{ x: -74, z: ENTRY_Z }, { x: QUEUE_X, z: ENTRY_Z }], 7.5, 0, { then: "queue" }));
+      setLeg(c, legFor([{ x: -74 - i * 7.5, z: ENTRY_Z }, { x: QUEUE_X, z: ENTRY_Z }], 7.5, 0, { then: "queue" }));
       c.v = 6;
     }
     for (var k = 0; k < 120; k++) updateSim(0.05);
