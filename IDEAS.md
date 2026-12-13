@@ -379,7 +379,7 @@ Total so far: 98 items.
 [ ] 304. An Open Graph image that shows the numbers panel too
 [ ] 305. A share link that carries the deck and the bay
 [x] 306. A copy-link button in the panel that says what it copied
-[ ] 307. A QR code image for the demo link, for the hall
+[x] 307. A QR code image for the demo link, for the hall
 [ ] 308. A one-page PDF about the project, generated from the README
 [x] 309. A cross-link to Lumi on the garage page, which the credit block has
 [x] 310. A cross-link from Lumi back to the garage

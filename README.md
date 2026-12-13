@@ -11,6 +11,13 @@ A car park written in **raw WebGL** — no three.js, no libraries, no build step
 - Pedestrians walk the lanes, rain falls over the whole scene, and the barriers lift only when a car is at them.
 - The HUD counts free and occupied spaces, cars inside, cars waiting and both barrier states, live from the simulation.
 
+## The QR code for the hall
+
+<img src="qr.svg" width="180" alt="QR code to the live demo">
+
+`qr.svg` (and `qr.png` for a print shop) points at the live demo, so a poster on
+the stand opens the garage on a visitor's phone without typing a link.
+
 ## Controls
 
 Mouse drag orbits, the wheel zooms, `1`–`8` fly to camera presets. The full list is in [docs/SHORTCUTS.md](docs/SHORTCUTS.md), and `?` shows the same list over the scene.
