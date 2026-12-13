@@ -35,11 +35,13 @@
  btnRec.className = "mtbtn";
  btnRec.type = "button";
  btnRec.textContent = "تسجيل";
+ btnRec.setAttribute("data-pad", "off");
 
  var btnPlay = document.createElement("button");
  btnPlay.className = "mtbtn";
  btnPlay.type = "button";
  btnPlay.textContent = "تشغيل";
+ btnPlay.setAttribute("data-pad", "off");
 
  if (strip) {
  strip.insertBefore(btnPlay, strip.firstChild);

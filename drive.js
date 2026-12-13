@@ -336,6 +336,7 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
  driveBtn.className = "mtbtn";
  driveBtn.type = "button";
  driveBtn.textContent = "سواقة";
+ driveBtn.setAttribute("data-pad", "drive");
  driveBtn.addEventListener("click", function () { setDriving(!driving); });
  strip.insertBefore(driveBtn, strip.firstChild);
  }

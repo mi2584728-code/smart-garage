@@ -113,6 +113,7 @@
         b.type = "button";
         b.setAttribute("aria-label", "منظر " + NUM[i]);
         b.setAttribute("data-mview", "1");
+        b.setAttribute("data-pad", "views");
         var timer = 0, held = false;
 
         function down() {
@@ -146,6 +147,7 @@
     btnExp.className = "mtbtn";
     btnExp.type = "button";
     btnExp.textContent = "فيديو";
+    btnExp.setAttribute("data-pad", "off");
     strip.appendChild(btnExp);
   }
 
@@ -313,6 +315,7 @@
     btnShot.className = "mtbtn";
     btnShot.type = "button";
     btnShot.textContent = "صورة";
+    btnShot.setAttribute("data-pad", "off");
     btnShot.title = "تحفظ صورة PNG للمشهد";
     btnShot.addEventListener("click", function () {
       try {
@@ -671,16 +674,19 @@
   if (strip) {
     btnPanel = document.createElement("button");
     btnPanel.className = "mtbtn"; btnPanel.type = "button"; btnPanel.textContent = "أرقام";
+    btnPanel.setAttribute("data-pad", "off");
     btnPanel.addEventListener("click", function () { togglePanel(); });
     strip.appendChild(btnPanel);
 
     btnTour = document.createElement("button");
     btnTour.className = "mtbtn"; btnTour.type = "button"; btnTour.textContent = "جولة";
+    btnTour.setAttribute("data-pad", "tools");
     btnTour.addEventListener("click", function () { if (tourOn()) stopTour(); else startTour(); });
     strip.appendChild(btnTour);
 
     btnShare = document.createElement("button");
     btnShare.className = "mtbtn"; btnShare.type = "button"; btnShare.textContent = "انسخ الرابط";
+    btnShare.setAttribute("data-pad", "tools");
     btnShare.addEventListener("click", shareLink);
     strip.appendChild(btnShare);
   }

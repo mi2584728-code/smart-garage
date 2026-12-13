@@ -13,25 +13,27 @@
 (function () {
   "use strict";
 
+  /* The group a button belongs to is carried on the button itself, as
+     data-pad, set where the button is created (mobile.js, drive.js, views.js,
+     replay.js). Nothing here matches on the label text: that is display copy,
+     and it changes - which is exactly how the saved-view slots once came back
+     onto the pad as four «+» cells. data-pad="off" means a phone does not need
+     it: recording and export stay on desktop. */
   var GROUPS = [
-    { label: "التشغيل", match: /^(تسجيل|تشغيل|سواقة|تابع|مطر|إيقاف)$/ },
-    { label: "الكاميرا", match: /^(مصفوفة|سينمائي|منظور|تلقائي)$/ },
-    { label: "تحكم السرعة", match: /^(أبطأ|أسرع)$/ },
-    { label: "المواضع", match: /^[١-٨]$/ },
-    { label: "الأدوات", match: /^(عربية خارجة|فيديو|صورة|أرقام|جولة|انسخ الرابط|وضع المناقشة)$/ }
+    { key: "drive", label: "التشغيل" },
+    { key: "cam", label: "الكاميرا" },
+    { key: "speed", label: "تحكم السرعة" },
+    { key: "views", label: "المواضع" },
+    { key: "tools", label: "الأدوات" }
   ];
 
-  function labelOf(b) {
-    return (b.textContent || "").replace(/\s+/g, " ").trim();
-  }
+  function padOf(b) { return (b.getAttribute && b.getAttribute("data-pad")) || ""; }
 
-  function groupOf(text) {
-    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].match.test(text)) return i;
-    return GROUPS.length; /* anything unknown goes last, still labelled */
+  function groupOf(b) {
+    var k = padOf(b);
+    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === k) return i;
+    return GROUPS.length; /* anything untagged goes last, still labelled */
   }
-
-  /* tools a phone does not need: recording and export stay on desktop */
-  var DESKTOP_ONLY = /^(تسجيل|تشغيل|فيديو|صورة|أرقام)$/;
 
   function arrange() {
     if (window.innerWidth >= 760) return;
@@ -39,30 +41,28 @@
     if (!strip) return;
 
     Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
-      if (DESKTOP_ONLY.test(labelOf(b))) b.style.display = "none";
-    });
-
-    /* the saved-view slots: eight more buttons that read as numbers or "+" */
-    Array.prototype.forEach.call(strip.querySelectorAll(".mtbtn"), function (b) {
-      if (b.hasAttribute("data-mview") || /^view \d+$/.test(b.getAttribute("aria-label") || "")) b.style.display = "none";
+      if (padOf(b) === "off") b.style.display = "none";
     });
 
     /* the defence button belongs in the grid, not on top of it */
     var defence = document.getElementById("gdefence");
-    if (defence && defence.parentNode !== strip) {
-      defence.classList.add("mtbtn");
-      strip.appendChild(defence);
+    if (defence) {
+      defence.setAttribute("data-pad", "tools");
+      if (defence.parentNode !== strip) {
+        defence.classList.add("mtbtn");
+        strip.appendChild(defence);
+      }
     }
 
     var buttons = Array.prototype.filter.call(strip.children, function (el) {
-      return el.tagName === "BUTTON" && el.style.display !== "none";
+      return el.tagName === "BUTTON" && el.style.display !== "none" && padOf(el) !== "off";
     });
     if (!buttons.length) return;
 
     var buckets = GROUPS.map(function () { return []; });
     var extra = [];
     buttons.forEach(function (b) {
-      var g = groupOf(labelOf(b));
+      var g = groupOf(b);
       (g < GROUPS.length ? buckets[g] : extra).push(b);
     });
 
@@ -79,11 +79,13 @@
     });
     /* if it still overflows, the saved views go too, before anything that is
        actually shared from a phone */
-    if (strip.scrollHeight > strip.clientHeight + 4) {
-      buckets[3].forEach(function (b) { b.style.display = "none"; });
-      buckets[3] = [];
+    var viewBucket = -1;
+    GROUPS.forEach(function (g, i) { if (g.key === "views") viewBucket = i; });
+    if (viewBucket >= 0 && strip.scrollHeight > strip.clientHeight + 4) {
+      buckets[viewBucket].forEach(function (b) { b.style.display = "none"; });
+      buckets[viewBucket] = [];
       Array.prototype.forEach.call(strip.querySelectorAll(".mtgroup"), function (l) {
-        if (l.textContent === "المواضع") l.remove();
+        if (l.textContent === GROUPS[viewBucket].label) l.remove();
       });
     }
 

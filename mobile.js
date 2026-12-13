@@ -181,12 +181,16 @@
  var strip = document.createElement("div");
  strip.id = "mtouch";
 
+ /* label, the key it presses, and which group it belongs to on the pad.
+    The group is carried on the button as data-pad so the pad never has to
+    match on the label text, which changes with the copy. */
  var acts = [
- ["تابع", "KeyF"], ["مطر", "KeyR"], ["إيقاف", "Space"], ["مصفوفة", "KeyM"],
- ["سينمائي", "KeyV"], ["منظور", "KeyP"], ["عربية خارجة", "KeyX"], ["تلقائي", "KeyO"],
- ["أبطأ", "Minus"], ["أسرع", "Equal"],
- ["١", "Digit1"], ["٢", "Digit2"], ["٣", "Digit3"], ["٤", "Digit4"],
- ["٥", "Digit5"], ["٦", "Digit6"], ["٧", "Digit7"], ["٨", "Digit8"]
+ ["تابع", "KeyF", "drive"], ["مطر", "KeyR", "drive"], ["إيقاف", "Space", "drive"],
+ ["مصفوفة", "KeyM", "cam"], ["سينمائي", "KeyV", "cam"], ["منظور", "KeyP", "cam"], ["تلقائي", "KeyO", "cam"],
+ ["عربية خارجة", "KeyX", "tools"],
+ ["أبطأ", "Minus", "speed"], ["أسرع", "Equal", "speed"],
+ ["١", "Digit1", "views"], ["٢", "Digit2", "views"], ["٣", "Digit3", "views"], ["٤", "Digit4", "views"],
+ ["٥", "Digit5", "views"], ["٦", "Digit6", "views"], ["٧", "Digit7", "views"], ["٨", "Digit8", "views"]
  ];
 
  function press(code) {
@@ -199,6 +203,7 @@
  b.className = "mtbtn";
  b.type = "button";
  b.textContent = a[0];
+ b.setAttribute("data-pad", a[2]);
  b.addEventListener("click", function () { press(a[1]); });
  strip.appendChild(b);
  });
