@@ -1894,3 +1894,169 @@
   E.cone = function () { return { down: cone.down }; };
   E.ped = function () { return { t: +ped.t.toFixed(2), on: ped.on }; };
 })();
+
+/* ==========================================================================
+   BATCH 15 - a wet floor, rain splashes on the deck, a helper that shows where
+   the lamps land, the matrix of the car you are watching, and a pass over the
+   small-screen and keyboard details: haptics, a sheet for the rest of the
+   buttons, a one-hand layout, a five-button strip, labels, focus rings, tab
+   order, a keyboard route to the bay finder, and a panel that scrolls itself.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var E = window.garageExtras || (window.garageExtras = {});
+  var body = document.querySelector("#gsim .body");
+
+  /* ---- 143 / 144 / 153: what the floor does in the rain -------------- */
+  var drawWorldBase = drawWorld;
+  var splash = [], lampSpots = [[-14, 6.4], [-6, 6.4], [2, 6.4], [10, 6.4], [-10, -6.4], [0, -6.4], [8, -6.4]];
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try {
+      var wet = (typeof rainOn !== "undefined") ? rainOn : true;
+      /* 143: a wet sheen on the deck while it rains */
+      if (wet) {
+        drawMesh(cubeMesh, M.mul(M.translate(0, 0.012, 0), M.scale(38, 0.01, 22)), { color: [0.06, 0.09, 0.13], spec: 2.4, shininess: 180, alpha: 0.35, noShadow: true });
+      }
+      /* 144: splashes: small rings that grow and fade */
+      if (wet && Math.random() < 0.5) splash.push({ x: -18 + Math.random() * 36, z: -10 + Math.random() * 22, r: 0.05, a: 0.5 });
+      var i, s2;
+      for (i = splash.length - 1; i >= 0; i--) {
+        s2 = splash[i];
+        s2.r += 0.06; s2.a -= 0.02;
+        if (s2.a <= 0) { splash.splice(i, 1); continue; }
+        drawMesh(cubeMesh, M.mul(M.translate(s2.x, 0.03, s2.z), M.scale(s2.r, 0.01, s2.r)),
+          { color: [0.55, 0.75, 0.95], emissive: 0.2, alpha: s2.a, noShadow: true });
+      }
+      /* 153: a light helper: a thin column under each lamp, on request */
+      if (E.lampHelp && E.lampHelp()) {
+        for (i = 0; i < lampSpots.length; i++) {
+          drawMesh(cubeMesh, M.mul(M.translate(lampSpots[i][0], 2.6, lampSpots[i][1]), M.scale(0.06, 5.2, 0.06)),
+            { color: [1, 0.9, 0.55], emissive: 0.9, alpha: 0.35, noShadow: true });
+          drawMesh(cubeMesh, M.mul(M.translate(lampSpots[i][0], 0.04, lampSpots[i][1]), M.scale(2.6, 0.01, 2.6)),
+            { color: [1, 0.9, 0.55], emissive: 0.3, alpha: 0.18, noShadow: true });
+        }
+      }
+    } catch (e) { if (window.console) console.warn("batch15 draw", e); }
+  };
+
+  if (!body) return;
+
+  function row(id, css) {
+    var d = document.createElement("div");
+    d.id = id;
+    d.style.cssText = css || "display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0;font:12px system-ui,sans-serif;color:#cfe6ff";
+    body.appendChild(d);
+    return d;
+  }
+  function chip(text, id) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = text;
+    if (id) b.id = id;
+    return b;
+  }
+
+  /* ---- 153: the switch for the light helper ------------------------- */
+  var lampRow = row("glamprow");
+  var lampBtn = chip("أين تنزل الإضاءة", "glampbtn");
+  lampRow.appendChild(lampBtn);
+  var lampOn = false;
+  lampBtn.addEventListener("click", function () {
+    lampOn = !lampOn;
+    lampBtn.setAttribute("aria-pressed", lampOn ? "true" : "false");
+  });
+  E.lampHelp = function () { return lampOn; };
+
+  /* ---- 174: the matrix of the car you are watching ------------------ */
+  var mRow = row("gfollowm", "font:11px/1.6 ui-monospace,monospace;color:#a9c6e2;margin:2px 0");
+  setInterval(function () {
+    try {
+      var best = null, bd = 1e9, i, c, d;
+      for (i = 0; i < cars.length; i++) {
+        c = cars[i];
+        if (c.state === "gone") continue;
+        d = (c.x - camT[0]) * (c.x - camT[0]) + (c.z - camT[2]) * (c.z - camT[2]);
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (!best) { mRow.textContent = ""; return; }
+      mRow.textContent = "#" + best.id + " T(" + best.x.toFixed(2) + ", " + (best.y || 0).toFixed(2) + ", " + best.z.toFixed(2) +
+        ")  R(" + (best.heading || 0).toFixed(2) + ")  " + (best.state || "");
+    } catch (e) {}
+  }, 400);
+
+  /* ---- 203: a haptic tick when a bay is found ----------------------- */
+  var finder = document.getElementById("gnearest") || document.querySelector("#gsim input[placeholder*='B7']");
+  if (finder) {
+    finder.addEventListener("click", function () {
+      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+    });
+  }
+
+  /* ---- 216 / 217 / 218 / 221 / 205 / 206 / 212 / 214: the details --- */
+  var css = document.createElement("style");
+  css.id = "g-a11y-css";
+  css.textContent =
+    /* 217: a focus ring you can actually see on the dark theme */
+    "#gsim .body .chip:focus-visible,#gsim .body button:focus-visible,#gsim .body input:focus-visible,#gsim .body select:focus-visible{outline:2px solid #7dd3fc!important;outline-offset:2px!important}" +
+    /* 212: on a very small screen only five buttons stay out */
+    "@media (max-width:380px){#gsim .body .chip:nth-of-type(n+6){display:none}}" +
+    /* 214: the numbers panel scrolls inside itself on a small phone */
+    "@media (max-width:600px){#glive,#gsim .body{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}}" +
+    /* 206: a one-hand layout that moves the main buttons to the right */
+    "html.g-onehand #gsim .body{align-items:flex-end;text-align:right}" +
+    /* 205: the sheet that holds the rest of the buttons */
+    "#gmore{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(8,14,22,.97);border-top:1px solid #24405e;padding:12px;display:none}" +
+    "#gmore.on{display:block}" +
+    "#gmore .chip{margin:3px}";
+  document.head.appendChild(css);
+
+  /* 216: every icon-only button gets a spoken label */
+  var all = document.querySelectorAll("#gsim .body .chip, #gsim .body button");
+  for (var i = 0; i < all.length; i++) {
+    var el = all[i];
+    if (!el.getAttribute("aria-label")) {
+      var txt = (el.textContent || "").trim();
+      if (txt.length <= 3) el.setAttribute("aria-label", "زر " + (txt || "إضافي"));
+      else el.setAttribute("aria-label", txt);
+    }
+  }
+  /* 218: the tab order follows the order of the panel */
+  for (i = 0; i < all.length; i++) if (!all[i].hasAttribute("tabindex")) all[i].setAttribute("tabindex", String(i + 1));
+
+  /* 221: a keyboard route to the bay finder */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement && document.activeElement.tagName !== "INPUT") {
+      var inp = document.querySelector("#gsim input[placeholder*='B7']");
+      if (inp) { inp.focus(); e.preventDefault(); }
+    }
+  });
+
+  /* 205: the rest of the buttons, in a sheet */
+  var moreBtn = chip("المزيد", "gmorebtn");
+  var oneBtn = chip("يد واحدة", "gonehand");
+  var moreRow = row("gmoreRow");
+  moreRow.appendChild(moreBtn); moreRow.appendChild(oneBtn);
+  var sheet = document.createElement("div");
+  sheet.id = "gmore";
+  sheet.innerHTML = "<div style='font:12px system-ui;color:#9ad;margin-bottom:6px'>كل الأدوات</div>" +
+    "<button class='chip' type='button' id='gsheetclose'>إغلاق</button>";
+  document.body.appendChild(sheet);
+  var clone = [];
+  document.querySelectorAll("#gsim .body .chip").forEach(function (b) {
+    if (b.id === "gmorebtn" || b.id === "gonehand") return;
+    var c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.textContent = b.textContent;
+    c.addEventListener("click", function () { b.click(); });
+    sheet.appendChild(c); clone.push(c);
+  });
+  moreBtn.addEventListener("click", function () { sheet.classList.toggle("on"); });
+  document.getElementById("gsheetclose").addEventListener("click", function () { sheet.classList.remove("on"); });
+  oneBtn.addEventListener("click", function () {
+    var on = document.documentElement.classList.toggle("g-onehand");
+    oneBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  E.sheetCount = function () { return clone.length; };
+  E.splashes = function () { return splash.length; };
+})();
