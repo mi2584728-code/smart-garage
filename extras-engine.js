@@ -17,7 +17,7 @@
   if (typeof cars === "undefined" || typeof bays === "undefined" ||
       typeof drawWorld !== "function" || typeof M === "undefined") return;
 
-  var EXTRA = { tickets: [], tracks: [], hesit: 0, charge: 0, flick: 0, lampT: 0, lampOn: 1, chase: 0 };
+  var EXTRA = { tickets: [], tracks: [], hesit: 0, ticketsTotal: 0, charge: 0, flick: 0, lampT: 0, lampOn: 1 };
 
   function bayById(id) {
     for (var i = 0; i < bays.length; i++) if (bays[i].id === id) return bays[i];
@@ -34,7 +34,8 @@
   stepCar = function (c, dt) {
     var L = c.leg;
     if (L && L.gate && !c.passed && !c.rev) {
-      if (!c.hesDone && c.s > L.stopS - 7 && c.s < L.stopS - 0.3 && c.v < 3.6 && srnd() < 0.05) {
+      var from = Math.max(0, L.stopS - 2.4);
+      if (!c.hesDone && c.s >= from && c.s <= L.stopS + 0.4 && c.v < 3.6 && srnd() < 0.10) {
         c.hesDone = 1;
         c.hesT = 0.6 + srnd() * 1.0;
         EXTRA.hesit++;
@@ -106,6 +107,7 @@
       if (c.state === "enter" && c.x > GATE_X - 0.5 && c.x < GATE_X + 5 && Math.abs(c.z - ENTRY_Z) < 6) {
         c.tk = 1;
         EXTRA.tickets.push({ x: c.x + 0.4, y: 1.05, z: c.z + 1.6, t: 0, r: (hash(c.id) - 0.5) * 0.8 });
+        EXTRA.ticketsTotal++;
       }
     }
     for (var j = EXTRA.tickets.length - 1; j >= 0; j--) {
@@ -324,6 +326,7 @@
     hesitations: function () { return EXTRA.hesit; },
     tracks: function () { return EXTRA.tracks.length; },
     tickets: function () { return EXTRA.tickets.length; },
+    ticketsTotal: function () { return EXTRA.ticketsTotal; },
     charge: function () { return +EXTRA.charge.toFixed(1); },
     reserved: function () { return RESERVED ? RESERVED.id : null; },
     reservedPicked: function () {
