@@ -111,7 +111,7 @@
         var b = document.createElement("button");
         b.className = "mtbtn";
         b.type = "button";
-        b.setAttribute("aria-label", "view " + (i + 1));
+        b.setAttribute("aria-label", "منظر " + NUM[i]);
         var timer = 0, held = false;
 
         function down() {
@@ -2562,8 +2562,8 @@
     setInterval(function () {
       var s = stats();
       chart.setAttribute("aria-label",
-        "مخطط الإشغال لآخر ثلاث دقايق: " + s.occ + " مكان مشغول من " + s.total + " في الطابق الأرضي، و" +
-        s.occ2 + " من " + s.total2 + " في العلوي.");
+        "مخطط الإشغال لآخر ثلاث دقايق: " + num(s.occ) + " مكان مشغول من " + num(s.total) + " في الطابق الأرضي، و" +
+        num(s.occ2) + " من " + num(s.total2) + " في العلوي.");
     }, 4000);
   }
 
