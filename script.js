@@ -233,7 +233,7 @@ void main() {
   // ---- the time of day: a blue day, an orange band at dusk, black at night
   float dayK = smoothstep(0.55, 1.0, uSkyT);
   float duskK = exp(-pow((uSkyT - 0.35) * 3.2, 2.0));
-  col = mix(col, mix(vec3(0.42, 0.60, 0.90), vec3(0.62, 0.74, 0.95), smoothstep(0.0, 0.6, h)), dayK);
+  col = mix(col, mix(vec3(0.52, 0.64, 0.86), vec3(0.62, 0.76, 0.96), smoothstep(0.0, 0.6, h)), dayK);
   col = mix(col, vec3(0.88, 0.42, 0.16) * (0.6 + 0.6 * smoothstep(-0.05, 0.25, h)), duskK * 0.75);
   gl_FragColor = vec4(col, 1.0);
 }`;
