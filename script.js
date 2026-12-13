@@ -189,6 +189,7 @@ uniform float uTanHalf;
 uniform float uAspect;
 uniform float uTime;
 uniform float uFlash;
+uniform float uSkyT;         // 0 = night, 0.35 = orange dusk, 1 = day
 float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise2(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -229,6 +230,11 @@ void main() {
   col += vec3(0.20, 0.30, 0.62) * pow(max(md, 0.0), 10.0) * 0.18;
   // lightning: the whole sky lifts, and the clouds catch the most of it
   col += vec3(0.58, 0.68, 1.0) * uFlash * (0.42 + 2.10 * cl);
+  // ---- the time of day: a blue day, an orange band at dusk, black at night
+  float dayK = smoothstep(0.55, 1.0, uSkyT);
+  float duskK = exp(-pow((uSkyT - 0.35) * 3.2, 2.0));
+  col = mix(col, mix(vec3(0.42, 0.60, 0.90), vec3(0.62, 0.74, 0.95), smoothstep(0.0, 0.6, h)), dayK);
+  col = mix(col, vec3(0.88, 0.42, 0.16) * (0.6 + 0.6 * smoothstep(-0.05, 0.25, h)), duskK * 0.75);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -352,7 +358,7 @@ const progObj = makeProgram(VS_OBJ, FS_OBJ, ["aPos", "aNormal", "aUV"],
   ["uModel", "uViewProj", "uNormalM", "uUVScale", "uUVOff", "uTex", "uUseTex", "uTexAlpha", "uColor",
    "uLamp[0]", "uLampColor", "uSpotPos[0]", "uSpotDir[0]", "uSpotOn[0]", "uKeyDir", "uKeyColor",
    "uEye", "uFog", "uFogK", "uEmissive", "uShininess", "uDebug", "uSpec", "uRim", "uAlpha", "uMirror", "uShadow", "uFlash"]);
-const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"], ["uRight", "uUp", "uFwd", "uMoon", "uTanHalf", "uAspect", "uTime", "uFlash"]);
+const progSky = makeProgram(VS_SKY, FS_SKY, ["aPos"], ["uRight", "uUp", "uFwd", "uMoon", "uTanHalf", "uAspect", "uTime", "uFlash", "uSkyT"]);
 const progSoft = makeProgram(VS_SOFT, FS_SOFT, ["aPos", "aUV"], ["uModel", "uViewProj", "uTex", "uStrength", "uColor"]);
 const progLine = makeProgram(VS_LINE, FS_LINE, ["aPos", "aFade"], ["uVP", "uColor"]);
 const progBright = makeProgram(VS_QUAD, FS_BRIGHT, ["aPos"], ["uTex", "uThreshold", "uKnee"]);
@@ -1021,7 +1027,7 @@ function drawMesh(mesh, model, opts) {
   gl.uniform1f(u.uSpec, opts.spec === undefined ? 0.35 : opts.spec);
   gl.uniform1f(u.uShininess, opts.shininess || 48);
   gl.uniform1f(u.uRim, opts.rim === undefined ? 0.06 : opts.rim);
-  gl.uniform1f(u.uAlpha, shadowPass ? 0.52 : (opts.alpha === undefined ? 1 : opts.alpha));
+  gl.uniform1f(u.uAlpha, shadowPass ? 0.52 * (window.__shadowK === undefined ? 1 : window.__shadowK) : (opts.alpha === undefined ? 1 : opts.alpha));
   gl.uniform1f(u.uShadow, shadowPass ? 1 : 0);
   gl.uniform1f(u.uMirror, mirrorPass ? 1 : 0);
   gl.uniform1f(u.uTexAlpha, opts.texAlpha ? 1 : 0);
