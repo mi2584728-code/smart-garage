@@ -72,4 +72,15 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 #credit a { color: #8ef3ff; text-decoration: none; border-bottom: 1px solid rgba(142, 243, 255, .35); }
 #credit a:hover { color: #e6fdff; }
 #credit a + a { margin-left: 12px; }
-@media (max-width: 759px), (max-height: 520px) { #credit { display: none; } }
+/* A phone used to lose the credit block entirely, and with it the links to the
+   source and to Lumi. It stays on a portrait phone, compact and wrapped; only a
+   short window (landscape phone, small laptop panel) still hides it, because
+   there the panel has no room left. */
+@media (max-width: 759px) {
+  #credit { display: block; margin-top: 8px; padding-top: 6px; font-size: 11px; line-height: 1.7; }
+  #credit b { font-size: 11px; }
+  #credit a { display: inline-block; margin: 2px 0; }
+  #credit a + a { margin-left: 0; margin-inline-end: 10px; }
+  #credit #gcopylink { margin-top: 4px; }
+}
+@media (max-height: 520px) { #credit { display: none; } }
