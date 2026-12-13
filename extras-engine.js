@@ -914,3 +914,73 @@
     return E.views();
   };
 })();
+
+/* ==========================================================================
+   BATCH 7 - the three debug views from the shader, the stars and a moon
+   that follows the clock.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof drawMesh !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var dbg = 0;                                  // 0 normal, 1 normals, 2 depth, 3 texture
+
+  var drawMeshBase = drawMesh;
+  drawMesh = function (mesh, model, opts) {
+    if (dbg && !shadowPass) gl.uniform1f(progObj.u.uDebug, dbg);
+    drawMeshBase(mesh, model, opts);
+    if (dbg && !shadowPass) gl.uniform1f(progObj.u.uDebug, 0);
+  };
+
+  var buf = gl.createBuffer(), pts = [], STARS = [];
+  for (var i = 0; i < 220; i++) {
+    var a = i * 2.399963, r = 60 + (i % 37) * 3.1, h = 40 + (i % 23) * 4.2;
+    STARS.push([Math.cos(a) * r, h, Math.sin(a) * r]);
+  }
+  function drawSky() {
+    var ang = (simClock / 360) * Math.PI * 2;
+    pts.length = 0;
+    for (var i = 0; i < STARS.length; i++) {
+      var s = STARS[i], tw = 0.6 + 0.4 * Math.sin(clock * 1.7 + i);
+      pts.push(s[0], s[1], s[2], tw, s[0], s[1] + 0.9, s[2], tw);
+    }
+    gl.useProgram(progLine.program);
+    gl.uniformMatrix4fv(progLine.u.uVP, false, new Float32Array(viewProj));
+    gl.uniform3fv(progLine.u.uColor, [0.85, 0.9, 1.0]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(progLine.a.aPos);
+    gl.vertexAttribPointer(progLine.a.aPos, 3, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(progLine.a.aFade);
+    gl.vertexAttribPointer(progLine.a.aFade, 1, gl.FLOAT, false, 16, 12);
+    gl.drawArrays(gl.LINES, 0, pts.length / 4);
+    gl.useProgram(progObj.program);
+    var mx = Math.cos(ang) * 95, my = 46 + 22 * Math.sin(ang), mz = Math.sin(ang) * 95;
+    drawMesh(sphereMesh, M.mul(M.translate(mx, my, mz), M.scale(5.5, 5.5, 5.5)),
+      { color: [0.92, 0.94, 1.0], emissive: 1.5, noShadow: true, noMirror: true });
+    drawHalo([mx, my, mz], 14, [0.7, 0.8, 1], 0.5);
+  }
+
+  var drawWorldBase = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBase(t);
+    if (mirrorPass || shadowPass) return;
+    try { drawSky(); } catch (e) { if (window.console) console.warn("sky", e); }
+  };
+
+  function chip(id, label, aria, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = id; b.textContent = label;
+    if (aria) b.setAttribute("aria-label", aria);
+    var body = document.querySelector("#gsim .body");
+    if (body) body.appendChild(b);
+    b.addEventListener("click", function () { var on = fn(); b.classList.toggle("on", on); });
+    return b;
+  }
+  chip("gnormals", "الاتجاهات", "اعرض اتجاه كل سطح بالألوان", function () { dbg = dbg === 1 ? 0 : 1; return dbg === 1; });
+  chip("gdepth", "العمق", "اعرض المسافة من الكاميرا", function () { dbg = dbg === 2 ? 0 : 2; return dbg === 2; });
+  chip("gtexview", "الخامة", "اعرض الخامة الخام من غير إضاءة", function () { dbg = dbg === 3 ? 0 : 3; return dbg === 3; });
+
+  E.debugView = function (n) { dbg = n === undefined ? dbg : (n | 0); return dbg; };
+  E.stars = function () { return STARS.length; };
+})();
