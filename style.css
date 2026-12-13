@@ -153,10 +153,12 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
     background: transparent; border: 0; }
   /* five named groups are taller than the band the pad owns, so the pad
      scrolls inside it instead of growing over the joystick and the dock */
-  #mtouch { height: 200px !important; max-height: 200px !important;
+  #mtouch { box-sizing: border-box; height: 200px !important; max-height: 200px !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch; }
-  #mtouch { gap: 3px !important; padding: 5px !important; }
+  #mtouch { gap: 3px !important; padding: 4px !important; }
+  /* the tagline costs a row on a phone; the name and the links say enough */
+  #credit span { display: none; }
   #mtouch .mtbtn { height: 31px !important; font-size: 11px !important; }
   /* a soft edge so the pad reads as something you can scroll */
   #mtouch::after { content: ""; position: sticky; bottom: 0; grid-column: 1 / -1;
