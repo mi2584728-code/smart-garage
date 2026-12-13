@@ -2038,3 +2038,181 @@
   window.garageGrid = { toggle: function () { if (btnGrid) btnGrid.click(); },
     bad: function () { return bad; } };
 })();
+
+/* ==========================================================================
+   26) TRAFFIC MODES, TIME INSIDE, AND THE PICTURE SWITCHES
+       Rush hour and a quiet night by steering the spawn timer, rain that slows
+       the traffic, the average time a car spends inside, a fill bar for every
+       row, a colour grade, a vignette, a screenshot mode that hides the
+       furniture, and a frame-time graph.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof cam === "undefined" || typeof stats !== "function") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  var bar = strip && strip.querySelector(".bar");
+  if (!body) return;
+
+  function addBtn(label, id, aria) {
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = id; b.textContent = label;
+    b.setAttribute("aria-label", aria || label);
+    body.appendChild(b);
+    return b;
+  }
+
+  /* ---- 112 and 113: the traffic mode ---- */
+  var mode = "normal";
+  var btnMode = addBtn("ساعة زحمة", "gtraffic", "بدّل بين الزحمة والهدوء والوضع العادي");
+  var LABEL = { normal: "ساعة زحمة", rush: "ليلة هادية", quiet: "الوضع عادي" };
+  btnMode.addEventListener("click", function () {
+    mode = mode === "normal" ? "rush" : mode === "rush" ? "quiet" : "normal";
+    btnMode.textContent = LABEL[mode];
+    btnMode.classList.toggle("on", mode !== "normal");
+    say(mode === "rush" ? "زحمة لمدة دقيقة" : mode === "quiet" ? "ليلة هادية" : "رجعنا للعادي");
+    if (mode === "rush") setTimeout(function () { if (mode === "rush") { mode = "normal"; btnMode.textContent = LABEL.normal; btnMode.classList.remove("on"); say("الزحمة خلصت"); } }, 60000);
+  });
+  setInterval(function () {
+    if (typeof spawnTimer === "undefined") return;
+    if (mode === "rush") spawnTimer = Math.min(spawnTimer, 0.25);
+    else if (mode === "quiet") spawnTimer = Math.max(spawnTimer, 1200);
+  }, 120);
+
+  /* ---- 114: rain that slows the traffic ---- */
+  var wetOn = false, savedSpeed = 1;
+  var btnWet = addBtn("المطر يهدّي", "gwet", "خلي العربيات تهدي وقت المطر");
+  btnWet.addEventListener("click", function () {
+    wetOn = !wetOn;
+    btnWet.classList.toggle("on", wetOn);
+    if (wetOn) { savedSpeed = simSpeed; if (typeof rainOn === "undefined" || !rainOn) say("شغّل المطر الأول"); }
+    simSpeed = wetOn ? Math.min(savedSpeed, 0.6) : savedSpeed;
+    say(wetOn ? "العربيات هديت" : "السرعة رجعت");
+  });
+
+  /* ---- 111: how long a car spends inside, on average ---- */
+  var insideAt = {}, insideTotal = 0, insideCount = 0, known = {};
+  setInterval(function () {
+    var now = Date.now(), live = {};
+    for (var i = 0; i < cars.length; i++) {
+      var id = cars[i].id;
+      live[id] = 1;
+      if (!insideAt[id]) insideAt[id] = now;
+      known[id] = 1;
+    }
+    for (var k in insideAt) {
+      if (live[k]) continue;
+      insideTotal += (now - insideAt[k]) / 1000;
+      insideCount++;
+      delete insideAt[k];
+    }
+  }, 1000);
+
+  /* ---- 137: a fill bar for every row ---- */
+  var rowBox = document.createElement("div");
+  rowBox.style.cssText = "width:100%;display:flex;flex-direction:column;gap:2px;font:600 10px/1.5 inherit;color:#9fc4ee;" +
+    "border-top:1px solid rgba(120,180,255,.2);margin-top:2px;padding-top:4px";
+  body.appendChild(rowBox);
+  setInterval(function () {
+    if (!rowBox.offsetParent) return;
+    var rows = {}, order = [];
+    var all = bays.concat(typeof LEVEL2 !== "undefined" ? LEVEL2 : []);
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i], key = (b.row && b.row.id) || "?";
+      if (!rows[key]) { rows[key] = { n: 0, on: 0 }; order.push(key); }
+      rows[key].n++;
+      if (b.state) rows[key].on++;
+    }
+    var html = "";
+    for (var j = 0; j < order.length; j++) {
+      var r = rows[order[j]], pct = Math.round(100 * r.on / r.n);
+      html += '<div style="display:flex;align-items:center;gap:6px"><span style="width:14px">' + order[j] + '</span>' +
+        '<span style="flex:1;height:5px;background:rgba(120,180,255,.16);border-radius:3px;overflow:hidden;display:block">' +
+        '<i style="display:block;height:100%;width:' + pct + '%;background:' + (pct > 85 ? "#ff8a7a" : "#5aa0ff") + '"></i></span>' +
+        '<span style="width:34px;text-align:left">' + num(pct) + '٪</span></div>';
+    }
+    rowBox.innerHTML = html;
+  }, 1200);
+
+  /* ---- 166: a colour grade on the picture ---- */
+  var GRADES = [["محايد", "none"], ["دافي", "saturate(1.15) sepia(.12) contrast(1.05)"],
+                ["بارد", "saturate(1.1) hue-rotate(-12deg) brightness(1.03)"]];
+  var gi = 0;
+  var btnGrade = addBtn("درجة اللون: محايد", "ggrade", "بدّل درجة حرارة الصورة");
+  btnGrade.addEventListener("click", function () {
+    gi = (gi + 1) % GRADES.length;
+    var cv = document.querySelector("canvas");
+    if (cv) cv.style.filter = GRADES[gi][1];
+    btnGrade.textContent = "درجة اللون: " + GRADES[gi][0];
+    btnGrade.classList.toggle("on", gi !== 0);
+  });
+
+  /* ---- 167: a vignette that can be turned off ---- */
+  var vig = document.createElement("div");
+  vig.style.cssText = "position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;transition:opacity .2s;" +
+    "background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)";
+  document.body.appendChild(vig);
+  var btnVig = addBtn("تظليل الحواف", "gvig", "شغّل أو اقفل تظليل الحواف");
+  btnVig.addEventListener("click", function () {
+    var on = vig.style.opacity === "1";
+    vig.style.opacity = on ? "0" : "1";
+    btnVig.classList.toggle("on", !on);
+  });
+
+  /* ---- 168: a screenshot mode that hides every overlay ---- */
+  var shotCss = document.createElement("style");
+  shotCss.textContent = "body.gshot #gnum,body.gshot #gsim,body.gshot #gpad,body.gshot #gcap," +
+    "body.gshot #follow,body.gshot #hud,body.gshot .hud,body.gshot #gskip{display:none!important}";
+  document.head.appendChild(shotCss);
+  var btnShot = addBtn("وضع الصورة", "gshot", "خفي كل الواجهة عشان لقطة نضيفة");
+  btnShot.addEventListener("click", function () {
+    document.body.classList.toggle("gshot");
+    btnShot.classList.toggle("on", document.body.classList.contains("gshot"));
+    say(document.body.classList.contains("gshot") ? "الواجهة اتخفت · أي مفتاح يرجّعها" : "الواجهة رجعت");
+  });
+  window.addEventListener("keydown", function (e) {
+    if (document.body.classList.contains("gshot") && e.key !== "Shift") {
+      document.body.classList.remove("gshot");
+      if (btnShot) btnShot.classList.remove("on");
+    }
+  });
+
+  /* ---- 170: a frame-time graph ---- */
+  if (bar) {
+    var g = document.createElement("canvas");
+    g.width = 116; g.height = 30;
+    g.title = "زمن الإطار";
+    g.style.cssText = "border-radius:5px;background:rgba(6,12,22,.6);border:1px solid rgba(120,180,255,.2)";
+    bar.appendChild(g);
+    var gx = g.getContext("2d"), hist = [], last = performance.now();
+    (function frame(now) {
+      hist.push(Math.min(120, now - last));
+      last = now;
+      if (hist.length > 58) hist.shift();
+      gx.clearRect(0, 0, g.width, g.height);
+      gx.strokeStyle = "#5aa0ff"; gx.lineWidth = 1;
+      gx.beginPath();
+      for (var i = 0; i < hist.length; i++) {
+        var x = i * (g.width / 58), y = g.height - Math.min(g.height - 2, hist[i] / 2);
+        if (i) gx.lineTo(x, y); else gx.moveTo(x, y);
+      }
+      gx.stroke();
+      gx.strokeStyle = "rgba(255,255,255,.18)";
+      gx.beginPath(); gx.moveTo(0, g.height - 8); gx.lineTo(g.width, g.height - 8); gx.stroke();
+      requestAnimationFrame(frame);
+    })(performance.now());
+  }
+
+  /* the average time inside joins the counter line */
+  window.garageTraffic = {
+    mode: function () { return mode; },
+    insideAvg: function () { return insideCount ? Math.round(insideTotal / insideCount) : null; },
+    grade: function () { btnGrade.click(); return GRADES[gi][0]; },
+    shot: function () { btnShot.click(); }
+  };
+})();
