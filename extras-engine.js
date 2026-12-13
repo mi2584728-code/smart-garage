@@ -676,3 +676,47 @@
     return cars.filter(function (c) { return (c.blockT || 0) > 4; }).length;
   };
 })();
+
+/* ==========================================================================
+   BATCH 4 - the badly parked car, and a way to check the queue line.
+   The engine parks a car inline in stepCar (not through placeParked), so the
+   joke has to be applied when the state changes to "parked".
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof cars === "undefined" || typeof stepCar !== "function") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var done = false, info = null;
+
+  var stepCarBase = stepCar;
+  stepCar = function (c, dt) {
+    var was = c.state;
+    stepCarBase(c, dt);
+    if (!done && was !== "parked" && c.state === "parked" && c.bay && !c.bay.row.y) {
+      done = true;
+      c.x += 0.7; c.heading += 0.28; c.badPark = 1;
+      info = { id: c.id, bay: c.bay.id, x: +c.x.toFixed(2), h: +c.heading.toFixed(2) };
+      if (typeof toast === "function") toast("العربية دي واقفة بالعرض");
+    }
+  };
+
+  E.badPark = function () { return info; };
+
+  /* the queue line: four cars sent at the gate at once must keep a car length
+     between them instead of sitting on top of each other */
+  E.queueTest = function () {
+    for (var i = 0; i < 4; i++) {
+      var c = newCar();
+      setLeg(c, legFor([{ x: -74, z: ENTRY_Z }, { x: QUEUE_X, z: ENTRY_Z }], 7.5, 0, { then: "queue" }));
+      c.v = 6;
+    }
+    for (var k = 0; k < 120; k++) updateSim(0.05);
+    var q = cars.filter(function (x) { return x.state === "queue" || x.state === "arrive"; });
+    var min = 99;
+    for (var a = 0; a < q.length; a++) for (var b = a + 1; b < q.length; b++) {
+      var d = Math.hypot(q[a].x - q[b].x, q[a].z - q[b].z);
+      if (d < min) min = d;
+    }
+    return { waiting: q.length, minGap: +min.toFixed(2) };
+  };
+})();
