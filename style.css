@@ -124,7 +124,7 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #glong, #gqlen { display: none !important; }
 
   /* the joystick's own label sat on the first row of thumb buttons */
-  #gpad span { bottom: auto !important; top: -22px !important; }
+  #gpad span { bottom: 6px !important; top: auto !important; font-size: 9px !important; }
 
   /* the dock has a button, two counters and a field to hold in 390px: the
      bay-finder field goes, the numbers stop wrapping, and the example line
