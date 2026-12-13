@@ -189,7 +189,7 @@ Total so far: 98 items.
 [x] 145. A fog distance slider
 [x] 146. Bloom strength that can be changed from the page
 [x] 147. A 'no bloom' switch for slow machines
-[ ] 148. A wireframe view of the whole garage
+[x] 148. A wireframe view of the whole garage
 [x] 149. A normals view that colours each face by its direction
 [x] 150. A depth view, useful in a graphics class
 [x] 151. A grid overlay that shows the bay spacing
@@ -573,7 +573,7 @@ Total so far: 98 items.
 [ ] 476. A texture-at-1:1 view that zooms the floor texture to one bay
 [x] 477. A draw-call budget bar that turns red above four hundred calls
 [x] 478. A triangle budget bar the same way
-[ ] 479. A long-frame marker that flashes when a frame takes over fifty milliseconds
+[x] 479. A long-frame marker that flashes when a frame takes over fifty milliseconds
 [ ] 480. A warm-up button that runs sixty frames and reports the average
 [ ] 481. A button that forces the context loss on purpose, to test the overlay
 [ ] 482. A reset-everything button that clears the saved settings
