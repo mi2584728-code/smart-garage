@@ -2636,7 +2636,7 @@
   var bar = strip && strip.querySelector(".bar");
 
   /* ---- 247: a version stamp, so a cached copy is obvious ---- */
-  var VERSION = "v.49";
+  var VERSION = "v.50";
   if (bar) {
     var v = document.createElement("span");
     v.id = "gver";
