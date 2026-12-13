@@ -1524,3 +1524,262 @@
   E.log = function () { return log.slice(); };
   E.measureOn = function () { return measuring; };
 })();
+
+/* ==========================================================================
+   BATCH 13 - numbers a visitor can read: a queue sparkline, a counters reset
+   and export, the upper deck count, a log filter, a freeze for the numbers,
+   quality switches, a draw-call counter, collision boxes, axes and grid
+   overlays, a seed box, and a record / replay of the session.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (typeof stats !== "function" || typeof bays === "undefined") return;
+  var E = window.garageExtras || (window.garageExtras = {});
+  var body = document.querySelector("#gsim .body");
+  function row(id, css) {
+    var d = document.createElement("div");
+    d.id = id;
+    d.style.cssText = css || "display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0;font:12px system-ui,sans-serif;color:#cfe6ff";
+    if (body) body.appendChild(d);
+    return d;
+  }
+  function chip(text, id) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = text;
+    if (id) b.id = id;
+    return b;
+  }
+
+  /* ---- 83: the queue length as a sparkline --------------------------- */
+  var qRow = row("gqueue");
+  var lbl = document.createElement("span"); lbl.textContent = "طول الطابور";
+  var qc = document.createElement("canvas"); qc.id = "gqspark";
+  qc.width = 120; qc.height = 26;
+  qc.style.cssText = "background:#0b1420;border:1px solid #24405e;border-radius:4px";
+  qRow.appendChild(lbl); qRow.appendChild(qc);
+  var qHist = [];
+  function drawSpark() {
+    var g = qc.getContext("2d"); if (!g) return;
+    g.clearRect(0, 0, 120, 26);
+    var max = 1, i;
+    for (i = 0; i < qHist.length; i++) if (qHist[i] > max) max = qHist[i];
+    g.strokeStyle = "#4fd1c5"; g.lineWidth = 1.5; g.beginPath();
+    for (i = 0; i < qHist.length; i++) {
+      var x = 120 - (qHist.length - 1 - i) * (120 / 60), y = 25 - (qHist[i] / max) * 22;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  setInterval(function () {
+    qHist.push(stats().waiting);
+    while (qHist.length > 60) qHist.shift();
+    drawSpark();
+  }, 1000);
+
+  /* ---- 86 / 186: a counters reset that needs no reload -------------- */
+  var resetRow = row("greset");
+  var resetBtn = chip("صفّر العدادات", "gresetbtn");
+  var csvBtn = chip("العدادات CSV", "gcsvbtn");
+  var deckSpan = document.createElement("span"); deckSpan.id = "gdeckfree";
+  deckSpan.style.cssText = "color:#9ad";
+  resetRow.appendChild(resetBtn); resetRow.appendChild(csvBtn); resetRow.appendChild(deckSpan);
+  resetBtn.addEventListener("click", function () {
+    try {
+      entered = 0; exited = 0; carSerial = 0;
+      toast("العدادات اتصفرت");
+    } catch (e) { toast("مش قادر"); }
+  });
+  /* ---- 87: the counters as a CSV file ------------------------------- */
+  csvBtn.addEventListener("click", function () {
+    var s = stats();
+    var lines = ["metric,value", "cars_inside," + s.inside, "occupied," + s.occ, "free," + s.free,
+      "waiting," + s.waiting, "entered," + s.entered, "exited," + s.exited,
+      "upper_free," + s.free2, "total," + s.total];
+    var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "garage-counters.csv";
+    a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    toast("اتنزلت CSV");
+  });
+  /* ---- 178: how much room is left on the upper deck ------------------ */
+  setInterval(function () {
+    var s = stats();
+    deckSpan.textContent = "الدور العلوي: " + s.free2 + " فاضي من " + s.total2;
+  }, 1200);
+
+  /* ---- 184: a filter on the log by car type ------------------------- */
+  var typeRow = row("gtypefilter");
+  var sel = document.createElement("select");
+  sel.id = "gtypesel";
+  sel.style.cssText = "background:#0b1420;color:#cfe6ff;border:1px solid #24405e;border-radius:6px;padding:2px 4px;font:11px system-ui";
+  var optAll = document.createElement("option"); optAll.value = ""; optAll.textContent = "كل الأنواع";
+  sel.appendChild(optAll);
+  var typeNames = (typeof CAR_TYPES !== "undefined") ? Object.keys(CAR_TYPES) : [];
+  typeNames.forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+  var typeOut = document.createElement("span");
+  typeOut.id = "gtypelist"; typeOut.style.cssText = "font:11px ui-monospace,monospace;color:#a9c6e2";
+  typeRow.appendChild(sel); typeRow.appendChild(typeOut);
+  var typeLog = [], seenBay = {};
+  function keyOf(c) {
+    if (!c || typeof CAR_TYPES === "undefined") return "?";
+    var k = Object.keys(CAR_TYPES), i;
+    for (i = 0; i < k.length; i++) if (CAR_TYPES[k[i]] === c.type) return k[i];
+    return "?";
+  }
+  setInterval(function () {
+    bays.forEach(function (b) {
+      var id = b.car ? b.car.id : 0;
+      if (seenBay[b.id] !== id) {
+        seenBay[b.id] = id;
+        if (id) { typeLog.push({ bay: b.id, car: id, type: keyOf(b.car) }); if (typeLog.length > 40) typeLog.shift(); }
+      }
+    });
+    var want = sel.value;
+    typeOut.textContent = typeLog.filter(function (e) { return !want || e.type === want; })
+      .slice(-6).map(function (e) { return e.bay + "·" + e.type + "#" + e.car; }).join("  ");
+  }, 1100);
+
+  /* ---- 185: a pause that freezes the numbers too -------------------- */
+  var frzRow = row("gfreeze");
+  var frz = document.createElement("input"); frz.type = "checkbox"; frz.id = "gfreezebox";
+  var frzLbl = document.createElement("label"); frzLbl.textContent = "جمّد الأرقام";
+  frzLbl.style.cssText = "font:12px system-ui;color:#cfe6ff";
+  frzRow.appendChild(frz); frzRow.appendChild(frzLbl);
+  var frozen = null;
+  setInterval(function () {
+    if (!frz.checked) { frozen = null; return; }
+    var els = document.querySelectorAll("#glive span, #glive b, #gsim .body [data-live]");
+    if (!frozen) frozen = [];
+    els.forEach(function (el) {
+      if (frozen.indexOf(el) < 0) { frozen.push(el); el.dataset.frz = el.textContent; }
+      if (el.dataset.frz !== undefined) el.textContent = el.dataset.frz;
+    });
+  }, 400);
+
+  /* ---- 231: a low quality switch ------------------------------------ */
+  var qRow2 = row("glowq");
+  var lowBtn = chip("جودة منخفضة", "glowqbtn");
+  qRow2.appendChild(lowBtn);
+  var lowOn = false;
+  lowBtn.addEventListener("click", function () {
+    lowOn = !lowOn;
+    window.__bloomK = lowOn ? 0 : 1;
+    window.__fogK = lowOn ? 0.4 : 1;
+    try { if (typeof rainOn !== "undefined") rainOn = !lowOn; } catch (e) {}
+    lowBtn.textContent = lowOn ? "جودة عالية" : "جودة منخفضة";
+    toast(lowOn ? "خفّفنا الرسم" : "رجعنا الجودة");
+  });
+  /* ---- 40: halve the shadow strength -------------------------------- */
+  var shBtn = chip("ظل أخف", "gshadowbtn");
+  qRow2.appendChild(shBtn);
+  var shLow = false;
+  shBtn.addEventListener("click", function () {
+    shLow = !shLow;
+    window.__shadowK = shLow ? 0.45 : 1;
+    toast(shLow ? "الظل أخف" : "الظل زي الأول");
+  });
+
+  /* ---- 43: the draw call count, measured every frame ----------------- */
+  var calls = 0, lastCalls = 0;
+  var drawBase = drawMesh;
+  drawMesh = function () { calls++; return drawBase.apply(null, arguments); };
+  var callsBox = row("gdrawcalls", "font:11px ui-monospace,monospace;color:#a9c6e2;margin:2px 0");
+  setInterval(function () { lastCalls = calls; calls = 0; callsBox.textContent = "draw calls / ثانية: " + lastCalls; }, 1000);
+
+  /* ---- 62: boxes round the cars ------------------------------------- */
+  var boxBtn = chip("صناديق التلامس", "gboxbtn");
+  qRow2.appendChild(boxBtn);
+  var boxesOn = false;
+  boxBtn.addEventListener("click", function () { boxesOn = !boxesOn; toast(boxesOn ? "الصناديق ظاهرة" : "اتخفت"); });
+  var drawWorldBoxes = drawWorld;
+  drawWorld = function (t) {
+    drawWorldBoxes(t);
+    if (!boxesOn || mirrorPass || shadowPass) return;
+    try {
+      var list = cars || [];
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.state === "gone") continue;
+        var w = 1.9, h = 1.5, l = 4.6;
+        var base = M.mul(M.translate(c.x, (c.y || 0) + h / 2, c.z), M.rotY(c.heading || 0));
+        drawMesh(cubeMesh, M.mul(base, M.scale(w, h, l)), { color: [0.2, 1, 0.6], emissive: 0.5, alpha: 0.16, noShadow: true });
+      }
+    } catch (e) { if (window.console) console.warn("boxes", e); }
+  };
+
+  /* ---- 53 / 54: axes at the origin and a grid on the floor ---------- */
+  var axRow = row("gaxes");
+  var axBox = document.createElement("input"); axBox.type = "checkbox"; axBox.id = "gaxesbox";
+  var axLbl = document.createElement("label"); axLbl.textContent = "محاور + شبكة";
+  axLbl.style.cssText = "font:12px system-ui;color:#cfe6ff";
+  axRow.appendChild(axBox); axRow.appendChild(axLbl);
+  var axesOn = false;
+  axBox.addEventListener("change", function () { axesOn = axBox.checked; });
+  var drawWorldAxes = drawWorld;
+  drawWorld = function (t) {
+    drawWorldAxes(t);
+    if (!axesOn || mirrorPass || shadowPass) return;
+    try {
+      var k;
+      for (k = -20; k <= 20; k += 2) {
+        drawMesh(cubeMesh, M.mul(M.translate(k, 0.02, 0), M.scale(0.03, 0.01, 40)), { color: [0.25, 0.35, 0.45], noShadow: true });
+        drawMesh(cubeMesh, M.mul(M.translate(0, 0.02, k), M.scale(40, 0.01, 0.03)), { color: [0.25, 0.35, 0.45], noShadow: true });
+      }
+      drawMesh(cubeMesh, M.mul(M.translate(2, 0.08, 0), M.scale(4, 0.05, 0.08)), { color: [1, 0.25, 0.25], emissive: 0.6, noShadow: true });
+      drawMesh(cubeMesh, M.mul(M.translate(0, 2, 0), M.scale(0.08, 4, 0.08)), { color: [0.3, 1, 0.35], emissive: 0.6, noShadow: true });
+      drawMesh(cubeMesh, M.mul(M.translate(0, 0.08, 2), M.scale(0.08, 0.05, 4)), { color: [0.35, 0.5, 1], emissive: 0.6, noShadow: true });
+    } catch (e) { if (window.console) console.warn("axes", e); }
+  };
+
+  /* ---- 253: a seed box, so a run can be repeated -------------------- */
+  var seedRow = row("gseed");
+  var seedIn = document.createElement("input");
+  seedIn.id = "gseedin"; seedIn.type = "number"; seedIn.value = (typeof seed !== "undefined" ? seed : 4242);
+  seedIn.style.cssText = "width:88px;background:#0b1420;color:#cfe6ff;border:1px solid #24405e;border-radius:6px;padding:2px 4px;font:11px ui-monospace,monospace";
+  var seedBtn = chip("بذرة", "gseedbtn");
+  var seedOut = document.createElement("span"); seedOut.id = "gseedout"; seedOut.style.cssText = "font:11px ui-monospace;color:#9ad";
+  seedRow.appendChild(seedIn); seedRow.appendChild(seedBtn); seedRow.appendChild(seedOut);
+  seedBtn.addEventListener("click", function () {
+    try {
+      seed = Math.abs(parseInt(seedIn.value, 10)) || 4242;
+      seedOut.textContent = "seed = " + seed;
+      if (E.startSeed) E.startSeed(seed);
+      toast("البذرة اتظبطت");
+    } catch (e) { toast("مش قادر"); }
+  });
+
+  /* ---- 254 / 255: record the session, replay it ten times faster ---- */
+  var recRow = row("grec");
+  var recBtn = chip("سجّل", "grecbtn");
+  var playBtn = chip("شغّل ×10", "gplaybtn");
+  var recOut = document.createElement("span"); recOut.id = "grecout"; recOut.style.cssText = "font:11px ui-monospace;color:#9ad";
+  recRow.appendChild(recBtn); recRow.appendChild(playBtn); recRow.appendChild(recOut);
+  var tape = [], recording = false, t0 = 0;
+  recBtn.addEventListener("click", function () {
+    recording = !recording;
+    if (recording) { tape = []; t0 = Date.now(); }
+    recBtn.textContent = recording ? "وقّف التسجيل" : "سجّل";
+    recOut.textContent = recording ? "بنسجل…" : tape.length + " حدث";
+  });
+  setInterval(function () {
+    if (!recording) return;
+    var s = stats();
+    tape.push({ t: Date.now() - t0, inside: s.inside, occ: s.occ, waiting: s.waiting, entered: s.entered, exited: s.exited });
+    if (tape.length > 600) tape.shift();
+    recOut.textContent = "بنسجل… " + tape.length;
+  }, 500);
+  playBtn.addEventListener("click", function () {
+    if (!tape.length) { toast("مفيش تسجيل"); return; }
+    var i = 0;
+    var timer = setInterval(function () {
+      if (i >= tape.length) { clearInterval(timer); toast("خلص التشغيل"); return; }
+      var e = tape[i++];
+      recOut.textContent = "+" + (e.t / 1000).toFixed(1) + "s · جوّه " + e.inside + " · طابور " + e.waiting;
+    }, 50);
+  });
+
+  E.spark = function () { return qHist.slice(); };
+  E.tape = function () { return tape.slice(); };
+  E.drawCalls = function () { return lastCalls; };
+  E.types = function () { return typeLog.slice(); };
+})();
