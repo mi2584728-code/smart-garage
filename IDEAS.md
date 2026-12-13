@@ -580,14 +580,14 @@ Total so far: 98 items.
 [ ] 483. A safe-mode URL flag that turns off the heavy extras
 [ ] 484. A print-the-HUD button that prints only the counters
 [x] 485. A button that copies the counters as text for a report
-[ ] 486. A paste-a-seed box to reproduce a run exactly
+[x] 486. A paste-a-seed box to reproduce a run exactly
 [ ] 487. A compare-seeds button that runs two seeds for thirty seconds each
 [ ] 488. A car colour legend panel
 [ ] 489. A why-did-this-car-stop tooltip: click a car and read the blocking reason
 [x] 490. A lane occupancy strip for the two lanes
 [ ] 491. A ramp speed readout for the car climbing
 [ ] 492. A deck weight joke counter that adds up the car weights
-[ ] 493. A car list panel with each car's state and time inside
+[x] 493. A car list panel with each car's state and time inside
 [ ] 494. A jump-to-car input by number
 [x] 495. A freeze-this-car button for a screenshot
 [ ] 496. A ghost trail for the followed car
