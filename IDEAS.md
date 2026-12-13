@@ -183,7 +183,7 @@ Total so far: 98 items.
 ## Rendering, light and weather
 
 [x] 141. A sun position that follows the time of day
-[ ] 142. Shadows that soften as the sun goes down
+[x] 142. Shadows that soften as the sun goes down
 [ ] 143. A wet floor that reflects the neon signs
 [ ] 144. Rain that splashes on the deck floor
 [x] 145. A fog distance slider
@@ -198,7 +198,7 @@ Total so far: 98 items.
 [ ] 154. A texture switch that shows the raw bay texture
 [ ] 155. A mipmap toggle, to show what it changes
 [x] 156. An antialiasing note in the HUD when it is off
-[ ] 157. A sky that turns from blue to orange to black over a minute
+[x] 157. A sky that turns from blue to orange to black over a minute
 [x] 158. Stars at night, drawn as points
 [x] 159. A moon that moves
 [x] 160. Headlights that light the floor in front of each car
