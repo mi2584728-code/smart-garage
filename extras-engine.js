@@ -424,7 +424,7 @@
     for (var i = 0; i < cars.length; i++) if (cars[i].state === "queue" || cars[i].state === "arrive") n++;
     if (!p || !n) { qEl.style.display = "none"; return; }
     qEl.style.display = "block";
-    qEl.textContent = n + " في الطابور";
+    qEl.textContent = String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }) + " في الطابور";
     qEl.style.left = p[0] + "px";
     qEl.style.top = p[1] + "px";
   }
