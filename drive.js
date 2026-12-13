@@ -264,8 +264,8 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
 
  var bUp = padBtn("p-up", "\u25B2"), bDown = padBtn("p-down", "\u25BC"),
  bLeft = padBtn("p-left", "\u25C0"), bRight = padBtn("p-right", "\u25B6"),
- bGate = padBtn("p-gate wide", "Gate"), bCam = padBtn("p-cam wide", "Cam"),
- bOff = padBtn("p-off wide", "Exit drive");
+ bGate = padBtn("p-gate wide", "بوابة"), bCam = padBtn("p-cam wide", "كاميرا"),
+ bOff = padBtn("p-off wide", "اطلع من السواقة");
 
  document.body.appendChild(pad);
 
@@ -282,15 +282,15 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
 
  function setGate() {
  gateForced = gateForced === 1 ? -1 : 1;
- bGate.textContent = gateForced === 1 ? "Gate open" : "Gate shut";
- toast(gateForced === 1 ? "Barriers held open" : "Barriers held shut");
+ bGate.textContent = gateForced === 1 ? "البوابة مفتوحة" : "البوابة مقفولة";
+ toast(gateForced === 1 ? "الحواجز مفتوحة" : "الحواجز مقفولة");
  }
  bGate.addEventListener("click", setGate);
 
  bCam.addEventListener("click", function () {
  driveCam = !driveCam;
  bCam.classList.toggle("down", driveCam);
- toast(driveCam ? "Chase camera" : "Free camera");
+ toast(driveCam ? "كاميرا ملاحقة" : "كاميرا حرة");
  });
 
  bOff.addEventListener("click", function () { setDriving(false); });
@@ -322,8 +322,8 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
  cam.dist = Math.max(11, Math.min(18, cam.dist));
  }
  }
- else { gateForced = 0; bGate.textContent = "Gate"; }
- toast(on ? "You are driving · gate and camera on the right" : "Back to the simulation");
+ else { gateForced = 0; bGate.textContent = "بوابة"; }
+ toast(on ? "إنت بتسوق · البوابة والكاميرا على اليمين" : "رجعت للمحاكاة");
  }
 
  // the button that starts driving sits in the existing tap row
@@ -335,7 +335,7 @@ body.mdriving #stats, body.mdriving #mtouch, body.mdriving #mpanel { display: no
  driveBtn.id = "mdrivebtn";
  driveBtn.className = "mtbtn";
  driveBtn.type = "button";
- driveBtn.textContent = "Drive";
+ driveBtn.textContent = "سواقة";
  driveBtn.addEventListener("click", function () { setDriving(!driving); });
  strip.insertBefore(driveBtn, strip.firstChild);
  }
