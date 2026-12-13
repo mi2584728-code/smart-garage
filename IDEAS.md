@@ -99,12 +99,12 @@ decision).
 
 ## Sound and feel
 
-[ ] 76. Optional sound, muted by default
-[ ] 77. A soft engine hum tied to the simulation speed
-[ ] 78. A barrier beep when a car enters
-[ ] 79. A click when a bay fills
-[ ] 80. A mute button that remembers the choice
-[ ] 81. A volume that never starts above a whisper
+[x] 76. Optional sound, muted by default
+[x] 77. A soft engine hum tied to the simulation speed
+[x] 78. A barrier beep when a car enters
+[x] 79. A click when a bay fills
+[x] 80. A mute button that remembers the choice
+[x] 81. A volume that never starts above a whisper
 
 ## Data and stats
 
