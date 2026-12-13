@@ -148,16 +148,16 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   /* one panel for the whole pad, headings as small labels inside it */
   #mtouch { background: rgba(6, 12, 22, .93); border: 1px solid rgba(96, 214, 255, .18);
     border-radius: 12px; padding: 6px; }
-  .mtgroup { grid-column: 1 / -1; text-align: right; padding: 3px 2px 0;
-    font: 600 9.5px/1.15 inherit; color: #7fa3c6; letter-spacing: .3px;
+  .mtgroup { grid-column: 1 / -1; text-align: right; padding: 1px 2px 0;
+    font: 600 9px/1 inherit; color: #7fa3c6; letter-spacing: .3px;
     background: transparent; border: 0; }
   /* five named groups are taller than the band the pad owns, so the pad
      scrolls inside it instead of growing over the joystick and the dock */
   #mtouch { height: 200px !important; max-height: 200px !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch; }
-  #mtouch { gap: 4px !important; }
-  #mtouch .mtbtn { height: 34px !important; font-size: 11px !important; }
+  #mtouch { gap: 3px !important; padding: 5px !important; }
+  #mtouch .mtbtn { height: 31px !important; font-size: 11px !important; }
   /* a soft edge so the pad reads as something you can scroll */
   #mtouch::after { content: ""; position: sticky; bottom: 0; grid-column: 1 / -1;
     height: 10px; margin-top: -10px; pointer-events: none;
