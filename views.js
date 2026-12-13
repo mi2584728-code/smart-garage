@@ -2225,3 +2225,112 @@
     shot: function () { btnShot.click(); }
   };
 })();
+
+/* ==========================================================================
+   27) THE NUMBERS A GRAPHICS CLASS ASKS FOR
+       Draw calls and triangles counted by wrapping the two draw functions,
+       the shader source on screen, an antialiasing note when the context came
+       back without it, and a resolution scale for a slow machine.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (typeof gl === "undefined") return;
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function say(t) { if (typeof toast === "function") toast(t); }
+
+  var strip = document.getElementById("gsim");
+  var body = strip && strip.querySelector(".body");
+  var bar = strip && strip.querySelector(".bar");
+
+  /* ---- 171 and 172: count what the renderer actually asked for ---- */
+  var calls = 0, tris = 0, lastCalls = 0, lastTris = 0;
+  var dA = gl.drawArrays.bind(gl), dE = gl.drawElements.bind(gl);
+  gl.drawArrays = function (mode, first, count) { calls++; tris += count / 3; return dA(mode, first, count); };
+  gl.drawElements = function (mode, count, type, offset) { calls++; tris += count / 3; return dE(mode, count, type, offset); };
+
+  var chip = null;
+  if (bar) {
+    chip = document.createElement("span");
+    chip.className = "fps";
+    chip.style.color = "#b6a8ff";
+    chip.textContent = "— نداء";
+    bar.appendChild(chip);
+  }
+  setInterval(function () {
+    lastCalls = calls; lastTris = Math.round(tris);
+    calls = 0; tris = 0;
+    if (chip) chip.textContent = num(lastCalls) + " نداء · " + num(lastTris) + " مثلث";
+  }, 1000);
+
+  /* ---- 173: the shader source, on screen ---- */
+  if (body) {
+    var btn = document.createElement("button");
+    btn.className = "chip"; btn.type = "button"; btn.id = "gshader"; btn.textContent = "كود الشيدر";
+    btn.setAttribute("aria-label", "اعرض كود الشيدر");
+    body.appendChild(btn);
+    btn.addEventListener("click", function () {
+      var old = document.getElementById("gshbox");
+      if (old) { old.remove(); return; }
+      var src = "";
+      try {
+        src = "// VERTEX\n" + (typeof VS_OBJ !== "undefined" ? VS_OBJ : "?") +
+              "\n\n// FRAGMENT\n" + (typeof FS_OBJ !== "undefined" ? FS_OBJ : "?");
+      } catch (e) { src = "الشيدر مش متاح في الصفحة دي"; }
+      var box = document.createElement("div");
+      box.id = "gshbox";
+      box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:59;" +
+        "max-width:min(760px,94vw);max-height:76vh;overflow:auto;background:rgba(4,9,16,.98);" +
+        "border:1px solid rgba(120,180,255,.4);border-radius:12px;padding:12px 14px;direction:ltr;text-align:left";
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<b style="color:#9fc4ee;font:600 12px Consolas,monospace">SHADERS</b>' +
+        '<button id="gshX" style="background:none;border:1px solid rgba(120,180,255,.4);color:#cfe8ff;' +
+        'border-radius:7px;padding:4px 9px;cursor:pointer;font:600 11px inherit">إغلاق</button></div>' +
+        '<pre style="margin:0;color:#dff0ff;font:10.5px/1.5 Consolas,monospace;white-space:pre-wrap">' +
+        src.replace(/[<>&]/g, function (c) { return ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]; }) + '</pre>';
+      document.body.appendChild(box);
+      document.getElementById("gshX").addEventListener("click", function () { box.remove(); });
+    });
+  }
+
+  /* ---- 156: say so when the context came back without antialiasing ---- */
+  try {
+    var at = gl.getContextAttributes();
+    if (at && at.antialias === false && strip) {
+      var w = document.createElement("div");
+      w.style.cssText = "font:600 10.5px/1.4 inherit;color:#ffd9a2;background:rgba(8,16,28,.9);" +
+        "border:1px solid rgba(255,200,120,.3);border-radius:8px;padding:5px 7px;margin-bottom:5px";
+      w.textContent = "المتصفح شغّل الرسم من غير تنعيم حواف (antialias)، الحواف هتبان مسننة";
+      strip.insertBefore(w, strip.firstChild);
+    }
+  } catch (e) {}
+
+  /* ---- 169: a resolution scale for a slow machine ---- */
+  var scales = [1, 0.75, 0.5];
+  var si = 0;
+  var btnR = null;
+  if (body) {
+    btnR = document.createElement("button");
+    btnR.className = "chip"; btnR.type = "button"; btnR.id = "gres";
+    btnR.textContent = "الدقة: كاملة";
+    btnR.setAttribute("aria-label", "بدّل دقة الرسم");
+    body.appendChild(btnR);
+    btnR.addEventListener("click", function () {
+      si = (si + 1) % scales.length;
+      var cv = document.querySelector("canvas");
+      if (!cv) return;
+      var s = scales[si];
+      cv.width = Math.round(window.innerWidth * s);
+      cv.height = Math.round(window.innerHeight * s);
+      cv.style.width = "100%";
+      cv.style.height = "100%";
+      btnR.textContent = "الدقة: " + (s === 1 ? "كاملة" : num(Math.round(s * 100)) + "٪");
+      btnR.classList.toggle("on", s !== 1);
+      say(s === 1 ? "الدقة كاملة" : "الدقة " + num(Math.round(s * 100)) + "٪");
+    });
+  }
+
+  window.garageGL = { calls: function () { return lastCalls; }, tris: function () { return lastTris; },
+    scale: function () { if (btnR) btnR.click(); return scales[si]; } };
+})();
