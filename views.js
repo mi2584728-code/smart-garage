@@ -480,7 +480,7 @@
     HIST.push({ t: Date.now(), occ: s.occ, free: s.free });
     var cut = Date.now() - SPAN;
     while (HIST.length && HIST[0].t < cut) HIST.shift();
-    elPeak.textContent = "أعلى " + num(peak) + " / " + num(total);
+    elPeak.textContent = "أعلى " + num(peak) + " من " + num(total);
     elNow.textContent = "مشغول " + num(s.occ) + " · فاضي " + num(s.free);
     var p1 = (s.total - s.total2) ? (s.occ - s.occ2) / (s.total - s.total2) : 0;
     var p2 = s.total2 ? s.occ2 / s.total2 : 0;

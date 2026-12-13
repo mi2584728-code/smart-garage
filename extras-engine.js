@@ -2141,7 +2141,7 @@
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function paint() {
     var s = STEPS[no];
-    document.getElementById("gstepno").textContent = "خطوة " + (no + 1) + " / " + STEPS.length;
+    document.getElementById("gstepno").textContent = "خطوة " + String(no + 1).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }) + " من " + String(STEPS.length).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
     document.getElementById("gsteptitle").textContent = s.t;
     document.getElementById("gstepdesc").textContent = s.d;
     var nt = document.getElementById("gstepnote");

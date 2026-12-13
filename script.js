@@ -2449,7 +2449,8 @@ function updateStats() {
   $("sBar").style.width = (100 * s.occ / s.total) + "%";
   $("sTotal").textContent = fmt(s.total);
   /* one call for the whole pair: two calls is how «٢٠ / 10» happened */
-  $("sL2").textContent = fmt(s.free2) + " / " + fmt(s.total2);
+  /* «من» and not a slash: in an RTL line «١٥ / ٢٠» is read either way round */
+  $("sL2").textContent = fmt(s.free2) + " من " + fmt(s.total2);
   $("sGateIn").className = entryGate.open > 0.5 ? "gate open" : "gate"; $("sGateIn").textContent = entryGate.open > 0.5 ? "مفتوح" : "مقفول";
   $("sGateOut").className = exitGate.open > 0.5 ? "gate open" : "gate"; $("sGateOut").textContent = exitGate.open > 0.5 ? "مفتوح" : "مقفول";
   $("sSpd").textContent = fmt(simSpeed) + "×" + (paused ? " (متوقف)" : "");
