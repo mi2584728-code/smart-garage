@@ -21,8 +21,8 @@
  top: 8px; left: 8px; right: 8px; padding: 9px 96px 9px 12px;
  font-size: 12px; z-index: 7;
  }
- #hud h1 { font-size: 15px; letter-spacing: 3px; margin: 0; }
- #hud h1 span { display: none; }
+ #hud h1 { font-size: 15px; letter-spacing: .5px; margin: 0; }
+ #hud h1 span { display: block; font-size: 8px; letter-spacing: 1.4px; margin-top: 1px; }
  #hud ul { display: none; margin-top: 8px; max-height: 34vh; overflow-y: auto; }
  #hud.open ul { display: block; }
 
