@@ -161,6 +161,19 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
   #gsim .bar canvas, #gsimFps { display: none !important; }
   #gsim .bar .fps { min-width: 0; font-size: 10px; }
   #gsim .bar .chip { padding: 6px 7px; font-size: 11px; }
+
+  /* The numbers panel and the session log used to float over the status card
+     on a phone: the panel is 286px wide and fixed to the bottom left, which on
+     a 390px screen lands on top of the counters. On a portrait phone it takes
+     its own band between the counters and the dock, full width, and scrolls
+     inside it. The toast moves under the header instead of the bottom edge,
+     where it sat on the panel. */
+  #gnum { left: 8px !important; right: 8px !important; width: auto !important;
+    top: 208px !important; bottom: auto !important; max-height: 200px !important;
+    overflow-y: auto !important; z-index: 30 !important; }
+  #toast { left: 8px !important; right: 8px !important; bottom: auto !important;
+    top: 104px !important; transform: none !important; width: auto !important;
+    margin: 0 !important; text-align: center; z-index: 60 !important; }
 }
 
 /* group label rows inside the phone keypad, and the defence button as a cell */
