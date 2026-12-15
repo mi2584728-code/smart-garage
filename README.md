@@ -1,5 +1,7 @@
 # Smart Garage — a two-level parking simulation
 
+![smart-garage](https://mi2584728-code.github.io/assets/shots/garage.jpg)
+
 **Live: https://mi2584728-code.github.io/smart-garage/**
 
 A car park written in **raw WebGL** — no three.js, no libraries, no build step. Every matrix in the scene is built by hand and the page can show them to you.
