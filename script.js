@@ -26,6 +26,9 @@
 // =============================================================================
 
 window.onerror = function (m, f, l) {
+  /* The no-WebGL path throws on purpose to stop this file; the visitor is
+     already told, in Arabic, and a red banner under it is noise. */
+  if (window.__garageNoWebGL) return;
   var d = document.createElement("div");
   d.style.cssText = "position:fixed;left:0;bottom:0;z-index:99;color:#ff6666;background:#000;font:12px monospace;padding:8px;max-width:100%";
   d.textContent = "JS ERROR: " + m + " @" + l;
@@ -37,9 +40,22 @@ const gl = canvas.getContext("webgl", {
   premultipliedAlpha: false, preserveDrawingBuffer: true
 });
 if (!gl) {
-  document.body.innerHTML = "<h1 style='color:#fff;font:20px sans-serif;padding:40px'>This browser does not support WebGL.</h1>";
+  /* Nothing else on the page can work without a context, and every other file
+     reads globals this one has not reached yet, so they would each throw their
+     own ReferenceError and stack a red banner on top of the message. The flag
+     tells them to stay out, and tells the error handler this is expected. */
+  window.__garageNoWebGL = true;
+  document.body.innerHTML =
+    "<div style='color:#e8eefc;font:18px/1.7 system-ui,sans-serif;padding:48px;max-width:640px'>" +
+    "<h1 style='font-size:24px;margin:0 0 12px'>الجراج محتاج WebGL</h1>" +
+    "<p style='margin:0 0 8px'>المتصفح اللي فاتح منه الصفحة دي مش بيدعم WebGL، فالجراج مش هيقدر يرسم.</p>" +
+    "<p style='margin:0;color:#8ea0bf;font-size:14px'>Try a recent version of Chrome, Edge, Firefox or Safari on a device with hardware acceleration on.</p>" +
+    "</div>";
   throw new Error("WebGL is not available");
 }
+/* Everything after this point needs a context, so the files loaded after this
+   one check this flag before they touch a global that may never exist. */
+window.garageScene = true;
 const ANISO = gl.getExtension("EXT_texture_filter_anisotropic");
 
 // -----------------------------------------------------------------------------
