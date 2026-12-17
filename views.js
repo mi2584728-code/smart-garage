@@ -405,7 +405,11 @@
   /* ------------------------------- styling -------------------------------- */
   var css = document.createElement("style");
   css.textContent = [
-    "#gnum{position:fixed;left:16px;bottom:16px;width:286px;z-index:40;display:none;",
+    /* The panel grows upward from the bottom edge, so on a short screen its top
+       ran off the page and the header and the top of the chart were cut. It is
+       capped at the window now and scrolls inside itself instead: everything in
+       it stays reachable, on any height. */
+    "#gnum{position:fixed;left:16px;bottom:16px;width:286px;z-index:40;display:none;box-sizing:border-box;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;",
     "padding:11px 13px 12px;border-radius:14px;color:#cfe9f7;font:12.5px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;",
     "background:linear-gradient(160deg,rgba(12,20,44,.9),rgba(8,12,28,.84));border:1px solid rgba(96,214,255,.28);",
     "box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(140,230,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}",
