@@ -81,8 +81,18 @@
       };
       recorder.start();
       $('gp-rec').textContent = 'إيقاف التسجيل';
-      $('gp-rec').onclick = function () { recorder.stop(); $('gp-rec').textContent = 'ابدأ التسجيل'; };
-      setTimeout(function () { if (recorder.state === 'recording') recorder.stop(); }, 30000);
+      $('gp-rec').onclick = function () {
+        if (recorder.state === 'recording') recorder.stop();
+        $('gp-rec').textContent = 'ابدأ التسجيل';
+      };
+      /* The recording stops itself at thirty seconds, and the button has to say
+         so: it used to keep reading "إيقاف التسجيل" over a recorder that had
+         already stopped and saved the file. */
+      setTimeout(function () {
+        if (recorder.state === 'recording') recorder.stop();
+        var button = $('gp-rec');
+        if (button) button.textContent = 'ابدأ التسجيل';
+      }, 30000);
     };
     $('gp-full').onclick = function () {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -109,9 +119,16 @@
     };
     box.onclick = function (event) { if (event.target === box) close(); };
 
+    /* One measuring loop per painted panel. paint() runs again every time a
+       button rebuilds the panel, and each run used to leave its own loop
+       behind, so ten presses of "advance" meant ten loops reading the canvas
+       and rewriting the same two boxes. The token retires the old ones. */
     var frames = 0;
     var last = performance.now();
+    var loop = (paint.loop || 0) + 1;
+    paint.loop = loop;
     (function tick() {
+      if (paint.loop !== loop) return;
       var now = performance.now();
       frames += 1;
       if (now - last > 800) {
