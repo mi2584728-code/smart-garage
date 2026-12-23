@@ -8,7 +8,7 @@
   function css() {
     var style = document.createElement('style');
     style.textContent = [
-      '#gpro-btn { position: fixed; left: 14px; bottom: 14px; z-index: 60; font: 700 12px/1 Tahoma, Arial; padding: 10px 14px; border-radius: 12px; cursor: pointer; color: #eaf6ff; background: rgba(6, 18, 34, .88); border: 1px solid rgba(96, 214, 255, .4); }',
+      '#gpro-btn { position: fixed; left: 14px; bottom: 56px; z-index: 60; font: 700 12px/1 Tahoma, Arial; padding: 10px 14px; border-radius: 12px; cursor: pointer; color: #eaf6ff; background: rgba(6, 18, 34, .88); border: 1px solid rgba(96, 214, 255, .4); }',
       '#gpro { position: fixed; inset: 0; z-index: 61; display: none; background: rgba(4, 10, 20, .84); padding: 4vh 12px; overflow: auto; }',
       '#gpro.on { display: block; }',
       '#gpro .panel { max-width: 780px; margin: 0 auto; background: #0a1628; color: #e9f4ff; border: 1px solid rgba(96,214,255,.28); border-radius: 18px; padding: 18px; font-family: Tahoma, Arial, sans-serif; }',
