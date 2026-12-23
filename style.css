@@ -119,7 +119,12 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
    here: they are developer numbers, and on a phone they only sat on top of
    the dock and the controls button. */
 @media (max-width: 700px) and (orientation: portrait) {
-  #hud { padding: 7px 88px 7px 10px; }
+  /* The shortcut list is a keyboard list, and a phone has no keyboard. It wrapped
+     into nine rows at this width and made the title panel 394px tall - measured
+     at 390x844, y 16 to 410 - so the panel lay over the counters band that starts
+     at 148. The same keys are behind the "المفاتيح" button. */
+  #hud ul { display: none; }
+  #hud { padding: 8px 10px 7px; }
   #credit { margin-top: 6px; padding-top: 5px; font-size: 10.5px; line-height: 1.4; }
   #credit b { font-size: 11px; }
   #credit span { font-size: 10.5px; }
