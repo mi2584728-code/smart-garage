@@ -2,7 +2,11 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('glcanvas');
-  var E = window.garageExtras || {};
+  /* The extras are injected by script.js after this file has loaded, so a copy
+     taken here is always the empty object: every number in the panel read "—"
+     and the advance buttons did nothing because E.advance was never there.
+     Read it when it is used instead. */
+  var E = function () { return window.garageExtras || {}; };
   var open = false;
 
   function css() {
@@ -26,11 +30,11 @@
 
   function numbers() {
     return [
-      ['تذاكر صادرة', E.tickets ? E.tickets() : '—'],
-      ['إجمالي التذاكر', E.ticketsTotal ? E.ticketsTotal() : '—'],
-      ['إجمالي الرسوم', E.charge ? E.charge() : '—'],
-      ['وقفات تردد', E.hesitations ? E.hesitations() : '—'],
-      ['مسارات مسجلة', E.tracks ? E.tracks() : '—']
+      ['تذاكر صادرة', E().tickets ? E().tickets() : '—'],
+      ['إجمالي التذاكر', E().ticketsTotal ? E().ticketsTotal() : '—'],
+      ['إجمالي الرسوم', E().charge ? E().charge() : '—'],
+      ['وقفات تردد', E().hesitations ? E().hesitations() : '—'],
+      ['مسارات مسجلة', E().tracks ? E().tracks() : '—']
     ];
   }
 
@@ -54,8 +58,8 @@
       '</div></div>';
 
     $('gp-close').onclick = close;
-    $('gp-adv').onclick = function () { if (E.advance) E.advance(30); paint(); };
-    $('gp-adv2').onclick = function () { if (E.advance) E.advance(60); paint(); };
+    $('gp-adv').onclick = function () { if (E().advance) E().advance(30); paint(); };
+    $('gp-adv2').onclick = function () { if (E().advance) E().advance(60); paint(); };
     $('gp-shot').onclick = function () {
       var a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
