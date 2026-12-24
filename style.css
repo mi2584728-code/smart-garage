@@ -253,3 +253,13 @@ html.still, html.still body { overflow: hidden; height: 100%; }
      page, and the note touches its bottom edge by 12px behind it. */
   #gwhy { bottom: 108px !important; max-width: min(520px, 34vw) !important; border-radius: 9px; }
 }
+
+/* ---- the credit line sat behind the dock ----------------------------------
+   #brand is a fixed line at the bottom centre and #gsim is the dock at the
+   bottom right. Measured 24 Dec: at 760 the dock covered the line's middle by
+   85x10. Below 1000px the line moves to the left margin, where the dock never
+   reaches it and the numbers panel (which now stops above the note) does not
+   either. Above 1000 there is room for both where they are. */
+@media (max-width: 1000px) {
+  #brand { left: 16px; transform: none; text-align: left; }
+}

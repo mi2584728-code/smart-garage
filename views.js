@@ -840,6 +840,28 @@
   var panel = document.getElementById("gnum");
   if (!panel || typeof stats !== "function") return;
 
+  /* ---- below 1000px the numbers panel takes the free band -----------------
+     Measured 24 Dec at 760 and 900: opened below 1000 the panel went full
+     width and landed on the title panel (462x216 at 760, 602x216 at 900) and
+     on the teaching note, and the note touched its bottom edge by 33px and
+     12px. It now starts under the title panel and stops above the note, and
+     scrolls inside that band, so nothing covers anything. Above 1000 nothing
+     changes: the panel is a 286px column that overlaps nothing. */
+  function band() {
+    if (innerWidth >= 1000) { panel.style.top = ""; panel.style.bottom = ""; panel.style.maxHeight = ""; return; }
+    if (!panel.classList.contains("on")) return;
+    var hud = document.getElementById("hud"), note = document.getElementById("gwhy");
+    var top = hud ? Math.round(hud.getBoundingClientRect().bottom) + 8 : 120;
+    var floor = note ? Math.round(note.getBoundingClientRect().top) - 8 : innerHeight - 120;
+    var h = Math.max(140, floor - top);
+    panel.style.top = top + "px";
+    panel.style.bottom = "auto";
+    panel.style.maxHeight = h + "px";
+  }
+  try { new MutationObserver(band).observe(panel, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+  addEventListener("resize", band);
+  band();
+
   var AR = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function say(m) { if (typeof toast === "function") toast(m); }
