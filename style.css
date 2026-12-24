@@ -221,3 +221,15 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 /* 24 Dec: the poster page owns the viewport - the scene's own HUD and the page
    behind it must not add a second scrollbar to a phone screen. */
 html.still, html.still body { overflow: hidden; height: 100%; }
+
+/* ---- the title panel and the counters panel met each other ----------------
+   Measured 24 Dec at 760, 900, 1024 and 1200: #hud is 656 wide (the credit
+   strip decides that width) and #stats is 250 wide, anchored 16 from the right.
+   Between 760 and 937 the two boxes overlapped - 178px at 760, 38px at 900,
+   nothing at 1024 - so the counters sat on the title text. The title panel now
+   gives up the width the counters need instead of both owning the same pixels.
+   The links in the credit strip wrap as whole links, never mid-word. */
+@media (min-width: 760px) and (max-width: 940px) {
+  #hud { max-width: calc(100vw - 318px); }
+  #credit { white-space: normal; }
+}
