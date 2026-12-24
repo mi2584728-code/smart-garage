@@ -100,7 +100,7 @@
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");
-    s.src = files[i] + ".js?v=105";
+    s.src = files[i] + ".js?v=106";
     s.onload = function () { next(i + 1); };
     s.onerror = function () { next(i + 1); };
     document.body.appendChild(s);

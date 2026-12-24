@@ -20,8 +20,14 @@
  /* phone: nearer and steeper, aimed at the deck rather than the road above */
  var TALL = { yaw: -0.90, pitch: 0.70, dist: 40, tx: -5, ty: 1.5, tz: 3 };
 
+ /* 24 Dec: a switch for the diagnosis of the narrow-width freeze. Loading the
+    page with ?pose=wide keeps the desktop opening pose on every screen, so the
+    phone pose can be taken out of the picture without a second deploy. */
+ var FORCE_WIDE = /[?&]pose=wide\b/.test(location.search);
+
  function endPose() {
  try {
+ if (FORCE_WIDE) return WIDE;
  return window.matchMedia(PHONE).matches ? TALL : WIDE;
  } catch (e) {
  return WIDE;
