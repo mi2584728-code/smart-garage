@@ -92,7 +92,11 @@
    than ship a page that hangs, the narrow screen gets a still of the garage and
    a button that starts the 3D when the visitor asks for it. The wide screen is
    untouched, and ?scene=on starts the 3D on any width, so the phone view can
-   still be tried (and diagnosed) without editing the page. */
+   still be tried (and diagnosed) without editing the page.
+   24 Dec, later: the button that pointed at ?scene=on froze the tab at 690px
+   (answered once, then stopped taking a connection), so it is gone. A button
+   that wedges the page is worse than no button; ?scene=on stays as the
+   diagnostic door for a developer, not a promise on the poster. */
 (function () {
   var narrow = false;
   try { narrow = window.matchMedia("(max-width: 759px)").matches; } catch (e) {}
@@ -106,8 +110,7 @@
     "<img src='og-garage.jpg' alt='الجراج من فوق: الأدوار والرامبات والعربيات'>" +
     "<div class='gstill-copy'>" +
     "<h2>الجراج على شاشة ضيقة</h2>" +
-    "<p>الشاشة دي أضيق من إن الجراج ثلاثي الأبعاد يشتغل عليها بسلاسة، فالصورة دي لمحة. تقدر تشغّله برضه لو حابب.</p>" +
-    "<a class='gstill-btn' href='?scene=on'>شغّل الجراج ثلاثي الأبعاد</a>" +
+    "<p>الشاشة دي أضيق من إن الجراج ثلاثي الأبعاد يشتغل عليها، فالصورة دي لمحة عن الشكل. افتح الصفحة على شاشة أعرض من 760 بكسل تشوف الجراج بيتحرك.</p>" +
     "</div>";
   document.addEventListener("DOMContentLoaded", function () {
     document.body.appendChild(still);
