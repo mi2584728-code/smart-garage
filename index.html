@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://mi2584728-code.github.io/smart-garage/og-garage.jpg">
 <meta name="twitter:title" content="الجراج الذكي · محاكاة جراج بـ WebGL خام">
 <meta name="twitter:description" content="محاكاة جراج بطابقين مكتوبة بـ WebGL خام: 60 مكان، رامب حلزوني، أسانسير عربيات، وعدادات بتتحدث لحظيًا. مشروع حاسبات لـ Mohamed Ibrahem.">
-<link rel="stylesheet" href="style.css?v=108">
+<link rel="stylesheet" href="style.css?v=109">
 </head>
 <body>
 
@@ -99,6 +99,7 @@
   var asked = /[?&]scene=on\b/.test(location.search);
   if (!narrow || asked) return;
   window.__garageStill = true;
+  document.documentElement.className += " still";
   var still = document.createElement("div");
   still.id = "gstill";
   still.innerHTML =
@@ -110,6 +111,15 @@
     "</div>";
   document.addEventListener("DOMContentLoaded", function () {
     document.body.appendChild(still);
+    /* pro.js loads on every page and puts its operator button over the poster; the
+       button opens a panel for a scene that is not running here, so it goes. It is
+       created after this script runs, so watch for it instead of hiding it once. */
+    var drop = function () {
+      var b = document.getElementById("gpro-btn");
+      if (b) b.remove();
+    };
+    drop();
+    new MutationObserver(drop).observe(document.body, { childList: true });
   });
 })();
 </script>
