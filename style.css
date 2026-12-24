@@ -261,5 +261,9 @@ html.still, html.still body { overflow: hidden; height: 100%; }
    reaches it and the numbers panel (which now stops above the note) does not
    either. Above 1000 there is room for both where they are. */
 @media (max-width: 1000px) {
-  #brand { left: 16px; transform: none; text-align: left; }
+  /* moving it to the left margin only moved the problem: measured at 760 it
+     then sat behind the competition-mode chip at the bottom left. Below 1000px
+     the line goes; the same words are in the title panel's credit block
+     ("مشروع حاسبات · WebGL"), which is the block that also carries the links. */
+  #brand { display: none; }
 }
