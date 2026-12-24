@@ -228,8 +228,11 @@ html.still, html.still body { overflow: hidden; height: 100%; }
    Between 760 and 937 the two boxes overlapped - 178px at 760, 38px at 900,
    nothing at 1024 - so the counters sat on the title text. The title panel now
    gives up the width the counters need instead of both owning the same pixels.
-   The links in the credit strip wrap as whole links, never mid-word. */
+   The links in the credit strip wrap as whole links, never mid-word, and the
+   title panel stops 16px short of the counters rather than touching them:
+   318 left the boxes flush at 760 (hud 478 wide, right edge 494, counters at
+   494), so it is 334. */
 @media (min-width: 760px) and (max-width: 940px) {
-  #hud { max-width: calc(100vw - 318px); }
+  #hud { max-width: calc(100vw - 334px); }
   #credit { white-space: normal; }
 }
