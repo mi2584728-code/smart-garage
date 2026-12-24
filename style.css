@@ -246,5 +246,10 @@ html.still, html.still body { overflow: hidden; height: 100%; }
    1024 both read no overlaps once it sits at 108px (100px still touched the
    dock by 3px). Its bottom corners are rounded now that it is not at the edge. */
 @media (min-width: 760px) {
-  #gwhy { bottom: 108px !important; border-radius: 9px; }
+  /* 24 Dec, third pass: at 108px the note was clear of the dock but its right
+     edge landed on the bay-grid panel (#gnum, left-anchored) - 46x76 at
+     1024x800. Narrowed to 34vw it reads clean at 1024 and 1280 (measured with
+     the rule injected); at 900 the numbers panel opens full-width over the
+     page, and the note touches its bottom edge by 12px behind it. */
+  #gwhy { bottom: 108px !important; max-width: min(520px, 34vw) !important; border-radius: 9px; }
 }
