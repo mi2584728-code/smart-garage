@@ -236,3 +236,15 @@ html.still, html.still body { overflow: hidden; height: 100%; }
   #hud { max-width: calc(100vw - 334px); }
   #credit { white-space: normal; }
 }
+
+/* ---- the teaching note sat on the simulator dock --------------------------
+   #gwhy is a bar pinned to the bottom edge and #gsim is the dock, also at the
+   bottom. Measured 24 Dec: at 760 the note covered the left 180px of the dock
+   over its full height (182x85 at 760, 116x64 at 1024), so half the dock's
+   buttons were behind it and the credit line at bottom 12 was behind both.
+   Above the dock the note is clear: measured with the rule injected, 760 and
+   1024 both read no overlaps once it sits at 108px (100px still touched the
+   dock by 3px). Its bottom corners are rounded now that it is not at the edge. */
+@media (min-width: 760px) {
+  #gwhy { bottom: 108px !important; border-radius: 9px; }
+}
