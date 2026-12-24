@@ -218,7 +218,6 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
 .gstill-copy{color:#dceaff;font:14px/1.7 "Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
 .gstill-copy h2{margin:0 0 6px;font-size:17px;color:#8ef3ff}
 .gstill-copy p{margin:0 0 12px;color:#9fb4d0}
-.gstill-btn{display:inline-block;padding:11px 16px;border-radius:999px;background:#7fe6ff;color:#04121f;font-weight:700;text-decoration:none}
 /* 24 Dec: the poster page owns the viewport - the scene's own HUD and the page
    behind it must not add a second scrollbar to a phone screen. */
 html.still, html.still body { overflow: hidden; height: 100%; }
