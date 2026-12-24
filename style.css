@@ -208,3 +208,12 @@ b.gate { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; } b.gate.open { c
     width: auto !important; height: 44px !important; font: 600 12px/1 inherit !important;
     display: flex !important; align-items: center !important; justify-content: center !important; }
 }
+
+/* 24 Dec: the still the narrow screen gets instead of the 3D scene, so the page
+   always paints. The button in it starts the scene with ?scene=on. */
+#gstill{position:fixed;inset:0;z-index:50;background:#050b14;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px;overflow:auto}
+#gstill img{width:100%;border-radius:14px;border:1px solid rgba(96,214,255,.35);display:block}
+.gstill-copy{color:#dceaff;font:14px/1.7 "Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
+.gstill-copy h2{margin:0 0 6px;font-size:17px;color:#8ef3ff}
+.gstill-copy p{margin:0 0 12px;color:#9fb4d0}
+.gstill-btn{display:inline-block;padding:11px 16px;border-radius:999px;background:#7fe6ff;color:#04121f;font-weight:700;text-decoration:none}

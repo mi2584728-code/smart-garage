@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://mi2584728-code.github.io/smart-garage/og-garage.jpg">
 <meta name="twitter:title" content="الجراج الذكي · محاكاة جراج بـ WebGL خام">
 <meta name="twitter:description" content="محاكاة جراج بطابقين مكتوبة بـ WebGL خام: 60 مكان، رامب حلزوني، أسانسير عربيات، وعدادات بتتحدث لحظيًا. مشروع حاسبات لـ Mohamed Ibrahem.">
-<link rel="stylesheet" href="style.css?v=106">
+<link rel="stylesheet" href="style.css?v=107">
 </head>
 <body>
 
@@ -86,7 +86,36 @@
 <div id="brand">مشروع حاسبات &middot; WebGL خام من غير مكتبات</div>
 <div id="bars"><i class="top"></i><i class="bot"></i></div>
 
-<script src="script.js?v=105"></script>
+<script>
+/* 24 Dec: a phone-width page never painted - the scene froze before its first
+   frame at every width under 760, and nothing in the layout explained it. Rather
+   than ship a page that hangs, the narrow screen gets a still of the garage and
+   a button that starts the 3D when the visitor asks for it. The wide screen is
+   untouched, and ?scene=on starts the 3D on any width, so the phone view can
+   still be tried (and diagnosed) without editing the page. */
+(function () {
+  var narrow = false;
+  try { narrow = window.matchMedia("(max-width: 759px)").matches; } catch (e) {}
+  var asked = /[?&]scene=on\b/.test(location.search);
+  if (!narrow || asked) return;
+  window.__garageStill = true;
+  var still = document.createElement("div");
+  still.id = "gstill";
+  still.innerHTML =
+    "<img src='og-garage.jpg' alt='الجراج من فوق: الأدوار والرامبات والعربيات'>" +
+    "<div class='gstill-copy'>" +
+    "<h2>الجراج على شاشة ضيقة</h2>" +
+    "<p>الشاشة دي أضيق من إن الجراج ثلاثي الأبعاد يشتغل عليها بسلاسة، فالصورة دي لمحة. تقدر تشغّله برضه لو حابب.</p>" +
+    "<a class='gstill-btn' href='?scene=on'>شغّل الجراج ثلاثي الأبعاد</a>" +
+    "</div>";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.appendChild(still);
+  });
+})();
+</script>
+<script>
+  if (!window.__garageStill) document.write('<script src="script.js?v=105"><\/script>');
+</script>
 <script src="pro.js?v=4"></script>
 <script>
 /* The eight files below all build on what script.js sets up, and every one of
